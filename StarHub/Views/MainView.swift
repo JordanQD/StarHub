@@ -61,9 +61,10 @@ struct MainView: View {
     
 
     private var navigationTitleText: String {
+        if navigation.viewingOnlineMod != nil { return "" }
         if currentTab == .saves && navigation.editingSave != nil { return navigation.editingSave!.playerName }
         if currentTab == .mods && navigation.editingModConfig != nil { return navigation.editingModConfig!.name }
-        if currentTab == .mods && navigation.viewingModDetail != nil { return navigation.viewingModDetail!.name }
+        if currentTab == .mods && navigation.viewingModDetail != nil { return "" }
         // Le titre de base — exhaustif, **jamais de `default:`** : une
         // destination ajoutée sans titre est une erreur de build, pas une
         // fenêtre qui s'intitule « Accueil » sans qu'on le remarque.
@@ -92,6 +93,7 @@ struct MainView: View {
             navigation.setEditingSave(nil)
             navigation.setEditingModConfig(nil)
             navigation.setViewingModDetail(nil)
+            navigation.setViewingOnlineMod(nil)
 
             // …sauf ce qu'une intention en attente demande d'ouvrir. Les
             // trois n'ont pas le même sort — la traduction survit (la vue la
@@ -131,13 +133,12 @@ struct MainView: View {
                     switch currentTab {
                     case .mods:
                         if let mod = navigation.editingModConfig {
-                            // L'onglet visuel par défaut : c'est celui qui montre
-                            // les réglages du mod, l'onglet de code étant le repli
-                            // pour ce que l'écran ne sait pas rendre.
-                            // C4-T13 — le réglage précis demandé par le
-                            // rapport de raccourcis, s'il y en a un.
                             ModConfigEditorView(vm: vm, localization: localization, mod: mod,
                                                 focusKeyPath: navigation.pendingConfigFocusKeyPath)
+                        } else if let online = navigation.viewingOnlineMod {
+                            OnlineModDetailView(vm: vm, localization: localization, hit: online,
+                                                sidebarVisibility: $columnVisibility)
+                                .id(online.modId)
                         } else if let mod = navigation.viewingModDetail {
                             ModDetailView(vm: vm, localization: localization, mod: mod,
                                           sidebarVisibility: $columnVisibility)
@@ -160,13 +161,22 @@ struct MainView: View {
                     case .quarantine:
                         QuarantineView(vm: vm, localization: localization)
                     case .discover:
-                        DiscoverView(vm: vm, localization: localization, section: Binding(
-                            get: { discoverySection },
-                            set: {
-                                discoverySection = $0
-                                forwardDiscoverySection = nil
-                            }
-                        ))
+                        if let mod = navigation.editingModConfig {
+                            ModConfigEditorView(vm: vm, localization: localization, mod: mod,
+                                                focusKeyPath: navigation.pendingConfigFocusKeyPath)
+                        } else if let online = navigation.viewingOnlineMod {
+                            OnlineModDetailView(vm: vm, localization: localization, hit: online,
+                                                sidebarVisibility: $columnVisibility)
+                                .id(online.modId)
+                        } else {
+                            DiscoverView(vm: vm, localization: localization, section: Binding(
+                                get: { discoverySection },
+                                set: {
+                                    discoverySection = $0
+                                    forwardDiscoverySection = nil
+                                }
+                            ))
+                        }
                     case .frenchTranslations:
                         FrenchTranslationsView(viewModel: vm, localization: localization, currentTab: $currentTab)
                     case .logs:
@@ -187,6 +197,11 @@ struct MainView: View {
 
     /// « Retour » : ‹ de la barre, ✕ d'une fiche, ⌘[ — une seule règle.
     private func stepBack() {
+        if navigation.editingModConfig != nil {
+            navigation.setEditingModConfig(nil)
+            return
+        }
+        if navigation.popOnlineMod() { return }
         if currentTab == .discover, let discoverySection {
             forwardDiscoverySection = discoverySection
             self.discoverySection = nil
@@ -218,7 +233,7 @@ struct MainView: View {
                 Label(localization.L(L10n.Main.navBack), systemImage: "chevron.backward")
             }
             .help(localization.L(L10n.Main.navBack))
-            .disabled(discoverySection == nil && !history.canGoBack(from: openDetail))
+            .disabled(navigation.viewingOnlineMod == nil && discoverySection == nil && !history.canGoBack(from: openDetail))
 
             Button(action: stepForward) {
                 Label(localization.L(L10n.Main.navForward), systemImage: "chevron.forward")
@@ -288,7 +303,7 @@ struct MainView: View {
             .toolbar { ToolbarItem(placement: .navigation) { navHistoryButtons } }.helpLauncher(navigation: navigation, currentTab: currentTab, localization: localization)
             .frame(minWidth: 560, minHeight: 400).focusSection().archiveDropTarget(viewModel: vm, localization: localization).bulkToggleProgress(viewModel: vm, localization: localization)
             .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
-            .toolbarBackground(currentTab == .discover ? .hidden : .visible, for: .windowToolbar)
+            .toolbarBackground((currentTab == .discover && navigation.viewingOnlineMod == nil) ? .hidden : .visible, for: .windowToolbar)
         }
         
             // Application d'un profil : le voile couvre toute la fenêtre, pas

@@ -261,7 +261,7 @@ struct DiscoverView: View {
             neutralBadge: row.hit.tags.contains(NexusModSearch.frenchTag) ? "FR" : nil,
             endorsements: row.hit.endorsements,
             L: localization.L,
-            action: { detailRow = row }
+            action: { vm.navigationStore.setViewingOnlineMod(row.hit) }
         )
     }
 

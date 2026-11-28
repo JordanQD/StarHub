@@ -265,6 +265,17 @@ struct StarHubTHApp: App {
                     .keyboardShortcut("u", modifiers: [.command, .shift])
                     .disabled(vm.isCheckingNexusUpdates)
             }
+            CommandGroup(after: .toolbar) {
+                Picker(localization.L(L10n.A11y.configEditorMode), selection: Binding(
+                    get: { navigation.configEditorTab },
+                    set: { navigation.configEditorTab = $0 }
+                )) {
+                    Text(localization.L(L10n.Settings.configVisualEditor)).tag(0)
+                    Text(localization.L(L10n.Settings.configCodeEditor)).tag(1)
+                }
+                .pickerStyle(.inline)
+                .disabled(navigation.editingModConfig == nil)
+            }
             CommandGroup(replacing: .help) {
                 HelpCommands(navigation: navigation, localization: localization)
             }

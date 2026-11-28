@@ -96,6 +96,40 @@ enum L10n {
         static let launchVanilla              = "home_launch_vanilla"
     }
 
+    // MARK: - Unified App Store Mod Detail
+    enum ModStoreDetail {
+        static let metricEndorsements  = "detail_metric_endorsements"
+        static let metricAge           = "detail_metric_age"
+        static let metricDownloads     = "detail_metric_downloads"
+        static let metricAuthor        = "detail_metric_author"
+        static let metricLanguages     = "detail_metric_languages"
+        static let metricSize          = "detail_metric_size"
+        static let ageAll              = "detail_age_all"
+        static let ageAdult            = "detail_age_adult"
+        static let whatsNew            = "detail_whats_new"
+        static let versionHistory      = "detail_version_history"
+        static let preview             = "detail_preview"
+        static let more                = "detail_more"
+        static let less                = "detail_less"
+        static let website             = "detail_website"
+        static let support             = "detail_support"
+        static let information         = "detail_information"
+        static let infoProvider        = "detail_info_provider"
+        static let infoSize            = "detail_info_size"
+        static let infoCategory        = "detail_info_category"
+        static let infoCompatibility   = "detail_info_compatibility"
+        static let infoLanguages       = "detail_info_languages"
+        static let infoAgeRating       = "detail_info_age_rating"
+        static let infoIdentifier      = "detail_info_identifier"
+        static let moreByAuthor        = "detail_more_by_author"
+        static let youMightLike        = "detail_you_might_like"
+        static let langMoreCount       = "detail_lang_more_count"
+        static let getMod              = "detail_get_mod"
+        static let openNexus           = "detail_open_nexus"
+        static let enabledAction       = "detail_enabled_action"
+        static let disabledAction      = "detail_disabled_action"
+    }
+
     // MARK: - Keybinds
     enum Keybinds {
         static let title              = "keybinds_title"

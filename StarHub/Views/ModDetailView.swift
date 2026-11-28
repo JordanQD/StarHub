@@ -69,6 +69,13 @@ struct ModDetailView: View {
     /// Profil B de la comparaison (A = l'actif).
     @State private var compareProfile: ModProfile?
 
+    /// Unified App Store metadata & recommendations fetched via keyless Nexus GraphQL v2.
+    @State private var storeRaw: ModDetailRaw?
+    @State private var byAuthorRecs: [NexusModCardSummary] = []
+    @State private var similarRecs: [NexusModCardSummary] = []
+    @State private var expandLanguages = false
+    @State private var showStickyToolbar = false
+
     enum FetchStatus: Equatable {
         case idle
         case loading
@@ -81,28 +88,50 @@ struct ModDetailView: View {
     private var isTranslating: Bool { selectedTab == .translation }
 
     var body: some View {
-        BackToTopScrollView(localization) {
-            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                // Hero, état (I-T14) et mise à jour (I-T13) défilent avec la
-                // fiche pour libérer la hauteur utile en fenêtre compacte ;
-                // seule la barre d'onglets reste épinglée au sommet.
-                if !(focusMode && isTranslating) {
-                    heroBanner
-                    if let anomaly = vm.anomaly(for: live), case let target = DetailArrival.tab(for: .anomalyBanner(dependencyOnly: anomaly.isDependencyOnly)), selectedTab != target {
-                        ModAnomalyBanner(anomaly: anomaly, vm: vm, localization: localization) { selectedTab = target }
+        ScrollViewReader { proxy in
+            BackToTopScrollView(localization) {
+                VStack(spacing: 0) {
+                    if !(focusMode && isTranslating) {
+                        appStoreHeroBanner(proxy: proxy)
+                            .id(ModDetailAnchor.top)
+                        if let anomaly = vm.anomaly(for: live), case let target = DetailArrival.tab(for: .anomalyBanner(dependencyOnly: anomaly.isDependencyOnly)), selectedTab != target {
+                            ModAnomalyBanner(anomaly: anomaly, vm: vm, localization: localization) { selectedTab = target }
+                                .padding(.horizontal, 32)
+                                .padding(.top, 12)
+                        }
+                        if let pending = PendingModUpdates.current(vm).pending(for: live) {
+                            ModUpdateBanner(pending: pending, vm: vm, localization: localization)
+                                .padding(.horizontal, 32)
+                                .padding(.top, 12)
+                        }
                     }
-                    if let pending = PendingModUpdates.current(vm).pending(for: live) { ModUpdateBanner(pending: pending, vm: vm, localization: localization) }
-                }
-                Section {
-                    content
-                        .frame(maxWidth: (focusMode && isTranslating) ? .infinity : 700, alignment: .leading)
-                        .padding(AppDesign.Spacing.xl)
-                        .frame(maxWidth: .infinity)
-                } header: {
-                    tabBar
+
+                    if isTranslating {
+                        HStack {
+                            Spacer()
+                            TranslationFocusControls(focusMode: $focusMode,
+                                                     sidebarVisibility: $sidebarVisibility,
+                                                     localization: localization)
+                        }
+                        .padding(.horizontal, 32)
+                        .padding(.top, 12)
+                    }
+
+                    if selectedTab == .overview {
+                        overviewStoreContent
+                            .padding(.top, 20)
+                            .padding(.bottom, 24)
+                    } else {
+                        content
+                            .frame(maxWidth: (focusMode && isTranslating) ? .infinity : 760, alignment: .leading)
+                            .padding(AppDesign.Spacing.xl)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
             }
+            .coordinateSpace(name: "localDetailScroll")
         }
+        .background(AppDesign.Color.windowBg)
         .onAppear {
             seedDraft()
             noteDraft = vm.modNote(for: mod) ?? ""
@@ -157,10 +186,35 @@ struct ModDetailView: View {
         }
         // Chevrons dans la zone de navigation ; SwiftUI fusionne les ToolbarItems.
         .toolbar {
-            ToolbarItem(placement: .navigation) {
-                pagerControls
+            ToolbarItem(placement: .principal) {
+                Picker(localization.L(L10n.A11y.detailTabs), selection: $selectedTab) {
+                    Text(localization.L(L10n.Mods.tabOverview)).tag(DetailTab.overview)
+                    Text(localization.L(L10n.Mods.tabHealth)).tag(DetailTab.health)
+                    Text(DependencyTreeView.tabTitle(viewModel: vm, mod: mod, localization: localization))
+                        .tag(DetailTab.dependencies)
+                    Text(localization.L(L10n.Mods.diffTab)).tag(DetailTab.translation)
+                    Text(localization.L(L10n.Mods.tabManagement)).tag(DetailTab.management)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
             }
-            nexusToolbarItem
+            if let url = URL(string: vm.nexusLink(for: mod)), !vm.nexusLink(for: mod).isEmpty {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        NSWorkspace.shared.open(url)
+                    } label: {
+                        Text(localization.L(L10n.ModStoreDetail.openNexus))
+                            .padding(.horizontal, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                ToolbarItem(placement: .automatic) {
+                    ShareLink(item: url)
+                        .help(localization.L(L10n.ModStoreDetail.website))
+                }
+            }
         }
         .sheet(isPresented: $showReportConflict) {
             ReportConflictSheet(vm: vm, localization: localization, modFolderName: mod.folderName,
@@ -183,6 +237,7 @@ struct ModDetailView: View {
                 }
             }
             unloadableLocaleFiles = await vm.unloadableLocaleFiles(for: mod)
+            await loadStoreMetadata()
             // Seulement si rien de FR : sinon inutile de fouiller.
             guard !vm.activeTranslationLanguage.matchesModLanguages(mod.languages) else { return }
             backupTranslation = await vm.backupTranslation(for: mod)
@@ -206,32 +261,316 @@ struct ModDetailView: View {
                 tabPicker
             }
         }
-        .frame(maxWidth: 700)
-        .padding(.horizontal, AppDesign.Spacing.xl)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity)
-        .background(Color(nsColor: .windowBackgroundColor))
-        .overlay(alignment: .bottom) { Divider() }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .background {
+            if #available(macOS 26.0, *) {
+                Color.clear
+            } else {
+                Rectangle().fill(.ultraThinMaterial)
+            }
+        }
     }
 
+    @ViewBuilder
     private var tabPicker: some View {
-        Picker(localization.L(L10n.A11y.detailTabs), selection: $selectedTab) {
+        let picker = Picker(localization.L(L10n.A11y.detailTabs), selection: $selectedTab) {
             Text(localization.L(L10n.Mods.tabOverview)).tag(DetailTab.overview)
             Text(localization.L(L10n.Mods.tabHealth)).tag(DetailTab.health)
             Text(DependencyTreeView.tabTitle(viewModel: vm, mod: mod, localization: localization))
                 .tag(DetailTab.dependencies)
-            // Toujours offerte : un mod sans i18n est précisément celui qui
-            // reste à traduire, et l'éditeur sait afficher un état vide.
             Text(localization.L(L10n.Mods.diffTab)).tag(DetailTab.translation)
-            Text(localization.L(L10n.Mods.tabHistory)).tag(DetailTab.history)
             Text(localization.L(L10n.Mods.tabManagement)).tag(DetailTab.management)
         }
         .pickerStyle(.segmented)
         .labelsHidden()
+        .fixedSize()
+
+        if #available(macOS 26.0, *) {
+            picker.glassEffect(.regular, in: .capsule)
+        } else {
+            picker
+        }
     }
 
     // MARK: Hero (bandeau image) + bande fine + chiffres clés — le motif
     // Découvrir, tenu par les composants partagés.
+
+    // MARK: - Unified App Store Hero + Metric Strip + Overview
+
+    private func appStoreHeroBanner(proxy: ScrollViewProxy) -> some View {
+        let localLangs = live.languages
+        let nexusLangs = storeRaw?.extractedLanguages ?? []
+        let effectiveLangs = !localLangs.isEmpty ? localLangs : nexusLangs
+        let primaryLang = effectiveLangs.first.map { String($0.prefix(2)).uppercased() } ?? "EN"
+        let authorName = storeRaw?.author ?? (mod.author == "Unknown" ? "" : mod.author)
+        let sizeBytes = vm.sizeOnDisk(of: live) ?? storeRaw?.fileSizeKB.map { Int64($0) * 1024 }
+        let subtitle = storeRaw?.summary ?? (mod.description.isEmpty ? heroSubtitle : mod.description)
+
+        return VStack(spacing: 0) {
+            ModDetailHeroSection(
+                title: mod.name,
+                subtitle: subtitle,
+                coverURL: heroPictureURL,
+                thumbnailURL: heroPictureURL
+            ) {
+                localHeroActions
+            }
+            .background(
+                GeometryReader { geo in
+                    Color.clear
+                        .onChange(of: geo.frame(in: .named("localDetailScroll")).maxY) { _, maxY in
+                            let shouldShow = maxY < 24
+                            if shouldShow != showStickyToolbar {
+                                withAnimation(.easeInOut(duration: 0.15)) {
+                                    showStickyToolbar = shouldShow
+                                }
+                            }
+                        }
+                }
+            )
+
+            ModDetailMetricStrip(
+                endorsements: storeRaw?.endorsements ?? vm.modExtra(for: mod)?.endorsements,
+                adultContent: storeRaw?.adultContent ?? false,
+                downloads: storeRaw?.downloads,
+                author: authorName,
+                primaryLanguageCode: primaryLang,
+                extraLanguageCount: max(effectiveLangs.count - 1, 0),
+                sizeBytes: sizeBytes,
+                localization: localization
+            ) { target in
+                handleLocalMetricTap(target, proxy: proxy)
+            }
+        }
+    }
+
+    private var localHeroActions: some View {
+        HStack(spacing: 12) {
+            if isTopLevel {
+                Toggle(isOn: Binding(
+                    get: { live.isEnabled },
+                    set: { newValue in
+                        guard newValue != live.isEnabled else { return }
+                        toggleLiveMod()
+                    }
+                )) {
+                    Text(localization.L(live.isEnabled ? L10n.ModStoreDetail.enabledAction : L10n.ModStoreDetail.disabledAction))
+                        .font(.subheadline.weight(.medium))
+                }
+                .toggleStyle(.switch)
+                .tint(AppDesign.Color.installed)
+                .disabled(vm.pendingToggleFolder == mod.folderName)
+
+                if !live.isGroup && live.hasConfigFile {
+                    Button {
+                        vm.navigationStore.setEditingModConfig(live)
+                    } label: {
+                        Label(localization.L(L10n.Settings.configModSettings), systemImage: "slider.horizontal.3")
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.regular)
+                }
+
+                Menu {
+                    Button {
+                        let folder = URL(fileURLWithPath: (vm.gameDir as NSString).appendingPathComponent("Mods"))
+                            .appendingPathComponent(live.physicalFolderName)
+                        NSWorkspace.shared.open(folder)
+                    } label: {
+                        Label(localization.L(L10n.Mods.revealInFinder), systemImage: "folder")
+                    }
+                    Button {
+                        vm.navigationStore.openBackups(for: live.folderName)
+                    } label: {
+                        Label(localization.L(L10n.Mods.backupsOfMod), systemImage: "clock.arrow.circlepath")
+                    }
+                    Button {
+                        reportConflictTargetFolder = nil
+                        reportConflictNote = ""
+                        showReportConflict = true
+                    } label: {
+                        Label(localization.L(L10n.Conflicts.reportButton), systemImage: "exclamationmark.triangle")
+                    }
+                    if !(live.isStarHubProbe || live.isSmapiBundled) {
+                        Divider()
+                        Button(role: .destructive) {
+                            showDeleteConfirm = true
+                        } label: {
+                            Label(localization.L(L10n.Mods.deleteMod), systemImage: "trash")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+            }
+        }
+    }
+
+    private func toggleLiveMod() {
+        if !live.isEnabled {
+            if vm.activationWarning(for: live) != nil {
+                pendingActivation = live
+                return
+            }
+            if let other = vm.conflictWarning(for: live) {
+                pendingConflict = ConflictActivation(mod: live, other: other)
+                return
+            }
+        }
+        vm.toggleMod(live)
+    }
+
+    private func handleLocalMetricTap(_ target: ModDetailMetricTarget, proxy: ScrollViewProxy) {
+        let link = vm.nexusLink(for: mod)
+        switch target {
+        case .nexusPage:
+            if let url = URL(string: link), !link.isEmpty { NSWorkspace.shared.open(url) }
+        case .nexusFiles:
+            if let url = URL(string: link + "?tab=files"), !link.isEmpty { NSWorkspace.shared.open(url) }
+        case .authorRecommendations:
+            selectedTab = .overview
+            withAnimation(.easeInOut(duration: 0.25)) {
+                proxy.scrollTo(ModDetailAnchor.recommendations, anchor: .top)
+            }
+        case .languages:
+            selectedTab = .translation
+        case .information:
+            selectedTab = .overview
+            withAnimation(.easeInOut(duration: 0.25)) {
+                proxy.scrollTo(ModDetailAnchor.information, anchor: .top)
+            }
+        }
+    }
+
+    private var overviewStoreContent: some View {
+        let link = vm.nexusLink(for: mod)
+        let nexusURL = link.isEmpty ? nil : URL(string: link)
+        let supportURL = link.isEmpty ? nil : URL(string: link + "?tab=bugs")
+        let authorName = storeRaw?.author ?? (mod.author == "Unknown" ? "" : mod.author)
+        let categoryName = vm.category(for: mod)?.localizedName(localization.L)
+            ?? storeRaw?.categoryName
+            ?? localization.L(L10n.ModTag.key(for: vm.inferredTagKey(for: mod)))
+        let sizeBytes = vm.sizeOnDisk(of: live) ?? storeRaw?.fileSizeKB.map { Int64($0) * 1024 }
+        let localLangs = live.languages
+        let nexusLangs = storeRaw?.extractedLanguages ?? []
+        let allLangs = !localLangs.isEmpty ? localLangs : nexusLangs
+        let compatTags = storeRaw?.extractedCompatibilityTags ?? []
+        let descriptionText = storeRaw?.description ?? mod.description
+        let changelogEntries = storeRaw?.parsedChangelogEntries ?? []
+        let screenshots = storeRaw?.extractedScreenshots ?? (heroPictureURL.map { [$0] } ?? [])
+        let installedIds = Set(vm.scanStore.mods.flattenedMods.compactMap { Int(vm.resolvedNexusModId(for: $0)) })
+
+        return VStack(alignment: .leading, spacing: 26) {
+            if live.isStarHubProbe {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
+                    ProbeManualSection(localization: localization)
+                    ProbeOptionsSection(localization: localization, mod: live, vm: vm)
+                }
+                .padding(.horizontal, 32)
+            }
+
+            if mod.isGroup {
+                packContentsSection
+                    .padding(.horizontal, 32)
+            }
+
+            ModUpdateDeltaSection(vm: vm, localization: localization, mod: mod,
+                                  onOpenConfig: { vm.navigationStore.setEditingModConfig(mod) },
+                                  onOpenTranslation: {
+                                      vm.navigationStore.pendingTranslationDiffFilter = .state(.missing)
+                                      selectedTab = .translation
+                                  })
+                .padding(.horizontal, 32)
+
+            if !changelogEntries.isEmpty {
+                ModDetailWhatsNewSection(
+                    entries: changelogEntries,
+                    fallbackVersion: vm.displayVersion(for: mod),
+                    fallbackDate: storeRaw?.updatedAt ?? vm.nexusLastUpdated(for: mod),
+                    localization: localization
+                )
+                .id(ModDetailAnchor.whatsNew)
+                Divider().padding(.horizontal, 32)
+            }
+
+            if !screenshots.isEmpty {
+                ModDetailScreenshotGallery(urls: screenshots, localization: localization)
+                    .id(ModDetailAnchor.screenshots)
+                Divider().padding(.horizontal, 32)
+            }
+
+            ModDetailDescriptionSection(
+                descriptionText: descriptionText,
+                author: authorName,
+                nexusURL: nexusURL,
+                supportURL: supportURL,
+                vm: vm,
+                localization: localization
+            )
+            .id(ModDetailAnchor.description)
+
+            Divider().padding(.horizontal, 32)
+
+            ModDetailInfoGrid(
+                provider: authorName,
+                sizeBytes: sizeBytes,
+                category: categoryName,
+                compatibilitySummary: compatTags.first ?? "SMAPI",
+                compatibilityDetails: compatTags,
+                languages: allLangs,
+                adultContent: storeRaw?.adultContent ?? false,
+                identifierText: live.uniqueId.isEmpty ? live.folderName : live.uniqueId,
+                expandLanguages: $expandLanguages,
+                localization: localization
+            )
+            .id(ModDetailAnchor.information)
+
+            if isTopLevel {
+                SupplementSection(vm: vm, localization: localization, mod: live)
+                    .padding(.horizontal, 32)
+            }
+
+            if !byAuthorRecs.isEmpty || !similarRecs.isEmpty {
+                Divider().padding(.horizontal, 32)
+                ModDetailRecommendationsSection(
+                    authorName: storeRaw?.uploaderName ?? authorName,
+                    byAuthor: byAuthorRecs,
+                    similar: similarRecs,
+                    installedModIds: installedIds,
+                    localization: localization
+                ) { card in
+                    vm.navigationStore.setViewingOnlineMod(card.asSearchHit())
+                }
+                .id(ModDetailAnchor.recommendations)
+            }
+        }
+    }
+
+    private func loadStoreMetadata() async {
+        guard let nexusId = Int(vm.resolvedNexusModId(for: live)), nexusId > 0 else { return }
+        if let cached = ModDetailCache.load(modId: nexusId) {
+            storeRaw = cached
+        }
+        if storeRaw?.downloads == nil || storeRaw?.uploaderId == nil {
+            if let fresh = await NexusModDetailV2.fetchDetail(modId: nexusId) {
+                storeRaw = fresh
+            }
+        }
+        let recs = await NexusModDetailV2.fetchRecommendations(
+            uploaderId: storeRaw?.uploaderId,
+            categoryName: storeRaw?.categoryName,
+            excludingModId: nexusId
+        )
+        byAuthorRecs = recs.byAuthor
+        similarRecs = recs.similar
+    }
 
     private var heroBanner: some View {
         VStack(spacing: 0) {

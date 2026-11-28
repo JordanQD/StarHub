@@ -56,22 +56,7 @@ struct ModBulkToggleMenu: View {
         }
         .help(localization.L(L10n.Mods.activationActions))
         .sheet(isPresented: $showsHistory) {
-            VStack(spacing: 0) {
-                ScrollView {
-                    ActivationHistorySection(viewModel: viewModel, localization: localization)
-                        .padding(AppDesign.Spacing.lg)
-                }
-                Divider()
-                HStack {
-                    Spacer()
-                    Button(localization.L(L10n.Main.ok)) { showsHistory = false }
-                        .keyboardShortcut(.defaultAction)
-                }
-                .padding(AppDesign.Spacing.md)
-            }
-            .frame(minWidth: 560, idealWidth: 640, minHeight: 360, idealHeight: 520)
-            // « OK » porte Entrée ; Échap ferme aussi.
-            .onExitCommand { showsHistory = false }
+            ActivationHistorySheet(viewModel: viewModel, localization: localization, isPresented: $showsHistory)
         }
     }
 }

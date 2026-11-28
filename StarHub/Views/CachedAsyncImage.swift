@@ -30,6 +30,7 @@ private final class AsyncImageCache {
 
 struct CachedAsyncImage: View {
     let url: URL?
+    var contentMode: ContentMode = .fill
     @State private var image: Image?
     @State private var loadError: Error?
 
@@ -47,7 +48,7 @@ struct CachedAsyncImage: View {
             AsyncImage(request: URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad)) { phase in
                 switch phase {
                 case .success(let loaded):
-                    loaded.resizable().scaledToFill()
+                    loaded.resizable().aspectRatio(contentMode: contentMode)
                 case .failure:
                     Color.clear.frame(height: 0)
                 case .empty:
@@ -65,7 +66,7 @@ struct CachedAsyncImage: View {
     private var legacyBody: some View {
         Group {
             if let image = image {
-                image.resizable().scaledToFill()
+                image.resizable().aspectRatio(contentMode: contentMode)
             } else if loadError != nil {
                 Color.clear.frame(height: 0)
             } else {

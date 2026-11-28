@@ -1,235 +1,196 @@
 import SwiftUI
 
+/// Native `Table` row model for `ModProfilesView`, matching `ModListView`'s
+/// Finder-style table architecture.
+private struct ProfileTableEntry: Identifiable {
+    let profile: ModProfile
+    let isActive: Bool
+    let modCount: Int
+    let issueCount: Int
+    let configCount: Int
+    let hasOrphanConfigs: Bool
+    let translation: ProfileTranslationSummary?
+
+    var id: UUID { profile.id }
+    var name: String { profile.name }
+    var activeRank: Int { isActive ? 0 : 1 }
+}
+
 struct ModProfilesView: View {
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
-    /// Bound to `MainView.currentTab` so "Manage mods" can jump to the Mods page.
     @Binding var currentTab: SidebarDestination
+
+    @State private var searchText = ""
+    @State private var searchPresented = false
+    @State private var selection: Set<UUID> = []
+    @State private var sortOrder: [KeyPathComparator<ProfileTableEntry>] = [
+        .init(\.activeRank, order: .forward),
+        .init(\.name, order: .forward)
+    ]
 
     @State private var isShowingNewProfileAlert = false
     @State private var newProfileName = ""
     @State private var renamingProfile: ModProfile?
     @State private var renameText = ""
     @State private var profileToDelete: ModProfile?
-    /// La feuille du profil et la section où elle s'ouvre (R4).
     @State private var profileSheet: ProfileDiagnosticsView.Request?
-    /// Profil pour lequel un import de favoris attend confirmation. Seulement
-    /// renseigné quand le profil est **actif** : y importer active les mods sur
-    /// le disque dans la foulée, ce qui n'est pas un simple changement de
-    /// données. Sur un profil inactif l'import part directement.
     @State private var profileImportingFavorites: ModProfile?
-
-    /// Symétrique de `profileImportingFavorites` : profil **actif** pour
-    /// lequel on a demandé un import des mods « à écarter », en attente de
-    /// confirmation. La feuille de confirmation vit dans `body`.
     @State private var profileImportingBlacklisted: ModProfile?
+    @State private var showHistorySheet = false
 
-    /// Aiguille l'import : rien à importer, profil actif (confirmation), ou
-    /// simple changement de données.
-    private func importFavorites(into profile: ModProfile) {
-        guard !vm.favoriteMods.isEmpty else {
-            // Ne rien faire silencieusement laisserait croire à un bouton
-            // cassé : dire où l'on marque un favori.
-            vm.showModal(message: localization.L(L10n.Profiles.importFavoritesNone))
-            return
-        }
-        if vm.activeProfileId == profile.id {
-            profileImportingFavorites = profile
-        } else {
-            runFavoriteImport(into: profile)
-        }
+    private var trimmedSearch: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Symétrique de `importFavorites(into:)` — même aiguillage, même
-    /// filet de sécurité, même message d'absence. Le bouton de menu dit
-    /// « importer les écarter » et la marque `blacklistedMods` se traduit en
-    /// `UniqueID` exactement comme la favorite.
-    private func importBlacklisted(into profile: ModProfile) {
-        guard !vm.blacklistedMods.isEmpty else {
-            vm.showModal(message: localization.L(L10n.Profiles.importBlacklistedNone))
-            return
+    private var tableEntries: [ProfileTableEntry] {
+        let scanned = vm.scanStore.mods
+        let flattened = scanned.flattenedMods
+        let installedIds = scanned.allUniqueIds
+        let needle = trimmedSearch
+
+        let filtered = needle.isEmpty
+            ? profiles
+            : profiles.filter { $0.name.localizedCaseInsensitiveContains(needle) }
+
+        let entries = filtered.map { profile -> ProfileTableEntry in
+            let missingCount = ProfileDiagnostics.missingMods(
+                in: profile,
+                installedUniqueIds: installedIds,
+                backupNames: [:],
+                nexusHints: [:]
+            ).count
+            let gapCount = ProfileDiagnostics.dependencyGaps(
+                in: profile,
+                installedMods: flattened
+            ).count
+            let configs = ProfileConfigOverview.load(profileId: profile.id, installed: flattened)
+            return ProfileTableEntry(
+                profile: profile,
+                isActive: vm.activeProfileId == profile.id,
+                modCount: profile.enabledModIds.count,
+                issueCount: missingCount + gapCount,
+                configCount: configs.total,
+                hasOrphanConfigs: !configs.orphans.isEmpty,
+                translation: vm.translationSummary(for: profile)
+            )
         }
-        if vm.activeProfileId == profile.id {
-            profileImportingBlacklisted = profile
-        } else {
-            runBlacklistedImport(into: profile)
-        }
+        return entries.sorted(using: sortOrder)
     }
 
-    /// Importe, puis **dit ce qui s'est passé** — combien sont entrés, et
-    /// nommément ceux qui n'ont pas pu. Un import muet laisserait croire qu'il
-    /// a tout pris.
-    private func runFavoriteImport(into profile: ModProfile) {
-        let result = vm.importFavorites(into: profile.id)
-        var lines: [String] = []
-        if result.ids.isEmpty {
-            lines.append(String(format: localization.L(L10n.Profiles.importFavoritesNothingNew), profile.name))
-        } else {
-            lines.append(String(format: localization.L(L10n.Profiles.importFavoritesDone),
-                                result.ids.count, profile.name))
+    private var toolbarTargetEntry: ProfileTableEntry? {
+        let entries = tableEntries
+        if selection.count == 1, let id = selection.first,
+           let match = entries.first(where: { $0.id == id }) {
+            return match
         }
-        if !result.unresolved.isEmpty {
-            lines.append(String(format: localization.L(L10n.Profiles.importFavoritesUnresolved),
-                                result.unresolved.count,
-                                result.unresolved.joined(separator: ", ")))
-        }
-        vm.showModal(message: lines.joined(separator: "\n\n"))
-    }
-
-    /// Symétrique de `runFavoriteImport(into:)` : les mêmes trois lignes
-    /// (comptes / aucun nouveau / non résolus), avec les libellés dédiés à
-    /// la marque « à écarter ».
-    private func runBlacklistedImport(into profile: ModProfile) {
-        let result = vm.importBlacklisted(into: profile.id)
-        var lines: [String] = []
-        if result.ids.isEmpty {
-            lines.append(String(format: localization.L(L10n.Profiles.importBlacklistedNothingNew), profile.name))
-        } else {
-            lines.append(String(format: localization.L(L10n.Profiles.importBlacklistedDone),
-                                result.ids.count, profile.name))
-        }
-        if !result.unresolved.isEmpty {
-            lines.append(String(format: localization.L(L10n.Profiles.importBlacklistedUnresolved),
-                                result.unresolved.count,
-                                result.unresolved.joined(separator: ", ")))
-        }
-        vm.showModal(message: lines.joined(separator: "\n\n"))
-    }
-
-    /// La phrase de confirmation de suppression. Hissée hors du `message:`
-    /// le 2026-09-10 : la concaténation en une expression a fait franchir au
-    /// `body` le seuil de saturation du type-checker (piège CLAUDE.md).
-    private var profileDeletionMessage: String {
-        var lines = [localization.L(L10n.Profiles.deleteNote),
-                     localization.L(L10n.Profiles.deleteKeepsMods)]
-        if deletionConfigCount > 0 {
-            lines.append("\n" + String(format: localization.L(L10n.Profiles.deleteDropsConfigs),
-                                       Int64(deletionConfigCount)))
-        }
-        return lines.joined(separator: "\n")
-    }
-
-    /// La rangée d'un profil. Extraite du `ForEach` le 2026-09-10 : la
-    /// longue liste d'arguments avec closures saturaient le
-    /// type-checker au sein du `body` (piège CLAUDE.md).
-    private func profileRow(_ profile: ModProfile, issueCount: Int, flattened: [ModItem]) -> some View {
-        ProfileRow(
-            profile: profile,
-            isActive: vm.activeProfileId == profile.id,
-            modCount: profile.enabledModIds.count,
-            issueCount: issueCount
-                + ProfileDiagnostics.dependencyGaps(in: profile,
-                                                    installedMods: flattened).count,
-            translation: vm.translationSummary(for: profile),
-            isMeasuringTranslation: vm.isMeasuringProfileTranslation,
-            vm: vm,
-            localization: localization,
-            onApply: { vm.applyProfile(id: profile.id) },
-            onManage: {
-                vm.applyProfile(id: profile.id)
-                currentTab = .mods
-            },
-            onRename: { renamingProfile = profile; renameText = profile.name },
-            onDuplicate: { vm.duplicateProfile(id: profile.id) },
-            onImportFavorites: { importFavorites(into: profile) },
-            onImportBlacklisted: { importBlacklisted(into: profile) },
-            onShowDetails: { focus in
-                profileSheet = .init(profile: profile, focus: focus)
-            },
-            onDelete: { profileToDelete = profile }
-        )
+        return entries.first(where: \.isActive) ?? entries.first
     }
 
     var body: some View {
-        // Patron page de liste du dépôt (CLAUDE.md « UI ») : en-tête fixe
-        // au-dessus d'une liste qui défile. Le titre de page, retiré en
-        // septembre, revient avec l'en-tête commun des pages (audit UX
-        // 2026-10-02) : il porte désormais le profil actif.
         VStack(spacing: 0) {
             KeybindPlanProfileBanner(viewModel: vm, localization: localization)
-            // ── Liste ────────────────────────────────────────────────────
-            BackToTopScrollView(localization, showsIndicators: false) {
-                if profiles.isEmpty {
-                    VStack(spacing: AppDesign.Spacing.lg) {
-                        IconTile(icon: "person.2.slash", tint: AppDesign.Color.accent, size: 64)
-                        Text(localization.L(L10n.Profiles.noProfiles))
-                            .font(AppDesign.Font.body)
-                            .foregroundColor(.secondary)
-                        Button(localization.L(L10n.Profiles.addProfile)) { presentNewProfileAlert() }
-                            .buttonStyle(.borderedProminent).focusRing()
-                            .pointingHandCursor()
+
+            if profiles.isEmpty {
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Profiles.noProfiles), systemImage: "person.2.slash")
+                } actions: {
+                    Button(localization.L(L10n.Profiles.addProfile)) {
+                        presentNewProfileAlert()
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 40)
-                } else {
-                    let scanned = vm.scanStore.mods
-                    let flattened = scanned.flattenedMods
-                    let installedIds = scanned.allUniqueIds
-                    LazyVStack(spacing: AppDesign.Spacing.sm) {
-                        ForEach(profiles) { profile in
-                            // Compte brut, hissé hors de l'initialiseur le
-                            // 2026-09-10 : les littéraux [:] dans une longue
-                            // liste d'arguments saturaient le type-checker
-                            // (piège CLAUDEmd). L'enrichissement (sauvegardes,
-                            // cache Nexus) lit le disque et n'a lieu qu'à
-                            // l'ouverture de la feuille.
-                            let issueCount = ProfileDiagnostics.missingMods(
-                                in: profile,
-                                installedUniqueIds: installedIds,
-                                backupNames: [:],
-                                nexusHints: [:]).count
-                            let isActive = vm.activeProfileId == profile.id
-                            self.profileRow(profile, issueCount: issueCount, flattened: flattened)
-                                .cardSurface(padding: 0)
-                                .overlay(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
-                                    .stroke(AppDesign.Color.accent, lineWidth: isActive ? 1.5 : 0))
-                                .animation(Motion.animation(.snappy), value: isActive)
-                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                    Button(role: .destructive) {
-                                        profileToDelete = profile
-                                    } label: {
-                                        Label(localization.L(L10n.Profiles.delete), systemImage: "trash")
-                                    }
-                                    Button {
-                                        vm.duplicateProfile(id: profile.id)
-                                    } label: {
-                                        Label(localization.L(L10n.Profiles.duplicate), systemImage: "doc.on.doc")
-                                    }
-                                    .tint(.accentColor)
-                                }
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, AppDesign.Spacing.lg)
+                    .buttonStyle(.borderedProminent)
                 }
-                ActivationHistorySection(viewModel: vm, localization: localization) // R5
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, AppDesign.Spacing.lg)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                let entries = tableEntries
+                if entries.isEmpty {
+                    ContentUnavailableView {
+                        Label(localization.L(L10n.Discovery.noMatch), systemImage: "magnifyingglass")
+                    } actions: {
+                        Button(localization.L(L10n.Discovery.clearSearch)) {
+                            searchText = ""
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    profilesTable(entries)
+                }
             }
-            .optionalSwipeActionsContainer()
         }
-        .background(Color(nsColor: .controlBackgroundColor))
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !profiles.isEmpty {
+                statusBar
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppDesign.Color.windowBg)
         .navigationSubtitle(headerSummary)
+        .searchable(text: $searchText, isPresented: $searchPresented,
+                    placement: .toolbar, prompt: localization.L(L10n.Mods.searchMods))
+        .background {
+            Button(localization.L(L10n.Mods.searchMods)) { searchPresented = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { presentNewProfileAlert() } label: {
+            if let target = toolbarTargetEntry {
+                ToolbarItemGroup(placement: .automatic) {
+                    if !target.isActive {
+                        Button {
+                            vm.applyProfile(id: target.id)
+                        } label: {
+                            Text(localization.L(L10n.Profiles.activate))
+                                .padding(.horizontal, 6)
+                        }
+                        .disabled(vm.isApplyingProfile)
+                    }
+
+                    Button {
+                        vm.applyProfile(id: target.id)
+                        currentTab = .mods
+                    } label: {
+                        Text(localization.L(L10n.Profiles.manageMods))
+                            .padding(.horizontal, 6)
+                    }
+                    .disabled(vm.isApplyingProfile)
+
+                    Menu {
+                        profileContextActions(for: target)
+                    } label: {
+                        Label(localization.L(L10n.Mods.moreActions), systemImage: "ellipsis.circle")
+                    }
+                    .help(localization.L(L10n.Mods.moreActions))
+                }
+            }
+
+            ToolbarItemGroup(placement: .automatic) {
+                Button {
+                    showHistorySheet = true
+                } label: {
+                    Label(localization.L(L10n.Mods.tabHistory), systemImage: "clock.arrow.circlepath")
+                }
+                .help(localization.L(L10n.Mods.tabHistory))
+
+                Button {
+                    presentNewProfileAlert()
+                } label: {
                     Label(localization.L(L10n.Profiles.addProfile), systemImage: "plus")
                 }
-                .prominentToolbarAction()
                 .help(localization.L(L10n.Profiles.addProfile))
             }
+
+            if #available(macOS 26.0, *) {
+                DefaultToolbarItem(kind: .search, placement: .automatic)
+            }
+        }
+        .sheet(isPresented: $showHistorySheet) {
+            ActivationHistorySheet(viewModel: vm, localization: localization, isPresented: $showHistorySheet)
         }
         // Create
         .alert(localization.L(L10n.Profiles.createNewProfile), isPresented: $isShowingNewProfileAlert) {
             TextField(localization.L(L10n.Profiles.profileNamePlaceholder), text: $newProfileName)
-            // Deux boutons plutôt qu'un : le contenu du profil se décide ici,
-            // et « vide » vient en premier — c'est le cas courant, préparer une
-            // autre configuration sans figer celle en cours.
-            // Désactivés tant que le nom est vide. Avant, ils se contentaient
-            // de ne rien faire : les deux boutons de création agissaient donc
-            // exactement comme « Annuler », sans que rien ne le dise. Le champ
-            // arrive de toute façon pré-rempli (voir le bouton « Ajouter »),
-            // donc le cas ne se présente qu'à qui efface délibérément.
             Button(localization.L(L10n.Profiles.createEmpty)) { createProfile(seed: .empty) }
                 .disabled(trimmedNewProfileName.isEmpty)
             Button(localization.L(L10n.Profiles.createFromCurrent)) { createProfile(seed: .currentlyEnabledMods) }
@@ -275,8 +236,7 @@ struct ModProfilesView: View {
         } message: { _ in
             Text(profileDeletionMessage)
         }
-        // Import des favoris dans le profil **actif** : les mods s'activeront
-        // sur le disque immédiatement, il faut le dire avant.
+        // Import favorites confirmation (active profile)
         .confirmationDialog(
             profileImportingFavorites.map {
                 String(format: localization.L(L10n.Profiles.importFavoritesConfirm), $0.name)
@@ -293,9 +253,7 @@ struct ModProfilesView: View {
             }
             Button(localization.L(L10n.Profiles.cancel), role: .cancel) { profileImportingFavorites = nil }
         }
-        // Import des mods « à écarter » dans le profil **actif** —
-        // exactement la même porte que les favoris : les mods s'activeront sur
-        // le disque dans la foulée, il faut le dire avant.
+        // Import blacklisted confirmation (active profile)
         .confirmationDialog(
             profileImportingBlacklisted.map {
                 String(format: localization.L(L10n.Profiles.importBlacklistedConfirm), $0.name)
@@ -312,11 +270,9 @@ struct ModProfilesView: View {
             }
             Button(localization.L(L10n.Profiles.cancel), role: .cancel) { profileImportingBlacklisted = nil }
         }
-        // La couverture française lit les fichiers de traduction de tous les
-        // mods des profils : elle se mesure ici, à l'ouverture de la page, et
-        // jamais au scan — le lancement est déjà le moment le plus chargé.
         .task { vm.refreshProfileTranslationCoverage() }
-        .onAppear(perform: consumePreviewRequest).onChange(of: navigation.pendingProfilePreview) { _, _ in consumePreviewRequest() }
+        .onAppear(perform: consumePreviewRequest)
+        .onChange(of: navigation.pendingProfilePreview) { _, _ in consumePreviewRequest() }
         .sheet(item: $profileSheet) { request in
             ProfileDiagnosticsView(
                 viewModel: vm,
@@ -328,28 +284,251 @@ struct ModProfilesView: View {
                     vm.openTranslation(forFolder: folderName)
                     currentTab = .mods
                 },
-                focus: request.focus)
+                focus: request.focus
+            )
         }
     }
 
-    /// Le profil à proposer après la suppression : le profil par défaut, ou à
-    /// défaut le premier qui reste.
-    ///
-    /// `nil` — donc pas de bouton — quand le profil visé n'est **pas** actif
-    /// (le disque ne lui appartient pas, il n'y a rien à reprendre) ou qu'il ne
-    /// resterait aucun autre profil.
-    /// Combien de configs le profil qu'on s'apprête à supprimer retient.
-    /// `0` quand il n'y a rien à perdre — la confirmation se tait alors.
+    // MARK: - Native Finder-Style Table (matching ModListView+Table)
+
+    private func profilesTable(_ entries: [ProfileTableEntry]) -> some View {
+        let byId = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
+
+        return Table(entries, selection: $selection, sortOrder: $sortOrder) {
+            TableColumn(localization.L(L10n.Mods.tableEnabled), value: \.activeRank) { row in
+                Group {
+                    if vm.applyingProfileId == row.id {
+                        ProgressView().controlSize(.mini)
+                    } else if row.isActive {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(AppDesign.Color.installed)
+                            .help(localization.L(L10n.Profiles.active))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+            }
+            .width(min: 44, ideal: 52, max: 64)
+
+            TableColumn(localization.L(L10n.Mods.tableName), value: \.name) { row in
+                HStack(spacing: 6) {
+                    Text(row.profile.name)
+                        .font(.body.weight(row.isActive ? .semibold : .regular))
+                        .lineLimit(1)
+                    if let anomaly = vm.profileAnomaly(for: row.profile) {
+                        Button {
+                            vm.remedy(anomaly, for: row.profile)
+                        } label: {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(AppDesign.Color.warning)
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(vm.isApplyingProfile)
+                    }
+                }
+            }
+            .width(min: 180, ideal: 280)
+
+            TableColumn(localization.L(L10n.Profiles.colMods), value: \.modCount) { row in
+                Button {
+                    profileSheet = .init(profile: row.profile, focus: .preview)
+                } label: {
+                    Text("\(row.modCount)")
+                        .monospacedDigit()
+                        .foregroundStyle(.primary)
+                }
+                .buttonStyle(.plain)
+                .pointingHandCursor()
+                .help(localization.L(L10n.ProfilePreview.columnHelp))
+            }
+            .width(min: 60, ideal: 80)
+
+            TableColumn(localization.L(L10n.Profiles.colIssues), value: \.issueCount) { row in
+                Button {
+                    profileSheet = .init(profile: row.profile, focus: nil)
+                } label: {
+                    HStack(spacing: 4) {
+                        if row.issueCount > 0 {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption2)
+                                .foregroundStyle(AppDesign.Color.warning)
+                        }
+                        Text("\(row.issueCount)")
+                            .monospacedDigit()
+                            .foregroundStyle(row.issueCount > 0 ? AppDesign.Color.warning : .secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .pointingHandCursor()
+            }
+            .width(min: 60, ideal: 80)
+
+            TableColumn(localization.L(L10n.Profiles.colConfigs)) { row in
+                Button {
+                    profileSheet = .init(profile: row.profile, focus: .configs)
+                } label: {
+                    Text(row.configCount > 0 ? "\(row.configCount)" : "—")
+                        .monospacedDigit()
+                        .foregroundStyle(row.hasOrphanConfigs ? AppDesign.Color.warning : .secondary)
+                }
+                .buttonStyle(.plain)
+                .disabled(row.configCount == 0)
+                .pointingHandCursor()
+            }
+            .width(min: 60, ideal: 80)
+
+            TableColumn(localization.L(L10n.Mods.diffTab)) { row in
+                if let summary = row.translation, !summary.isEmpty {
+                    Text("\(summary.displayPercent)%")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                } else if vm.isMeasuringProfileTranslation {
+                    ProgressView().controlSize(.mini)
+                } else {
+                    Text("—").foregroundStyle(.secondary)
+                }
+            }
+            .width(min: 64, ideal: 80)
+        }
+        .contextMenu(forSelectionType: UUID.self) { ids in
+            if ids.count == 1, let id = ids.first, let row = byId[id] {
+                if !row.isActive {
+                    Button(localization.L(L10n.Profiles.activate)) { vm.applyProfile(id: row.id) }
+                        .disabled(vm.isApplyingProfile)
+                }
+                Button(localization.L(L10n.Profiles.manageMods)) {
+                    vm.applyProfile(id: row.id)
+                    currentTab = .mods
+                }
+                .disabled(vm.isApplyingProfile)
+                Divider()
+                profileContextActions(for: row)
+            }
+        } primaryAction: { ids in
+            guard ids.count == 1, let id = ids.first, let row = byId[id] else { return }
+            profileSheet = .init(profile: row.profile, focus: .preview)
+        }
+    }
+
+    @ViewBuilder
+    private func profileContextActions(for row: ProfileTableEntry) -> some View {
+        Button(localization.L(L10n.ProfilePreview.menuEntry)) {
+            profileSheet = .init(profile: row.profile, focus: .preview)
+        }
+        Button(localization.L(L10n.Profiles.rename)) {
+            renamingProfile = row.profile
+            renameText = row.profile.name
+        }
+        Button(localization.L(L10n.Profiles.duplicate)) {
+            vm.duplicateProfile(id: row.id)
+        }
+        Divider()
+        Button(localization.L(L10n.Profiles.importFavorites)) {
+            importFavorites(into: row.profile)
+        }
+        .disabled(vm.isApplyingProfile)
+        Button(localization.L(L10n.Profiles.importBlacklisted)) {
+            importBlacklisted(into: row.profile)
+        }
+        .disabled(vm.isApplyingProfile)
+        if !vm.isDefaultProfile(row.id) {
+            Divider()
+            Button(localization.L(L10n.Profiles.delete), role: .destructive) {
+                profileToDelete = row.profile
+            }
+        }
+    }
+
+    private var statusBar: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack {
+                Text(headerSummary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.xs)
+        }
+        .background(.bar)
+    }
+
+    // MARK: - Helpers & Actions
+
+    private func importFavorites(into profile: ModProfile) {
+        guard !vm.favoriteMods.isEmpty else {
+            vm.showModal(message: localization.L(L10n.Profiles.importFavoritesNone))
+            return
+        }
+        if vm.activeProfileId == profile.id {
+            profileImportingFavorites = profile
+        } else {
+            runFavoriteImport(into: profile)
+        }
+    }
+
+    private func importBlacklisted(into profile: ModProfile) {
+        guard !vm.blacklistedMods.isEmpty else {
+            vm.showModal(message: localization.L(L10n.Profiles.importBlacklistedNone))
+            return
+        }
+        if vm.activeProfileId == profile.id {
+            profileImportingBlacklisted = profile
+        } else {
+            runBlacklistedImport(into: profile)
+        }
+    }
+
+    private func runFavoriteImport(into profile: ModProfile) {
+        let result = vm.importFavorites(into: profile.id)
+        var lines: [String] = []
+        if result.ids.isEmpty {
+            lines.append(String(format: localization.L(L10n.Profiles.importFavoritesNothingNew), profile.name))
+        } else {
+            lines.append(String(format: localization.L(L10n.Profiles.importFavoritesDone),
+                                result.ids.count, profile.name))
+        }
+        if !result.unresolved.isEmpty {
+            lines.append(String(format: localization.L(L10n.Profiles.importFavoritesUnresolved),
+                                result.unresolved.count,
+                                result.unresolved.joined(separator: ", ")))
+        }
+        vm.showModal(message: lines.joined(separator: "\n\n"))
+    }
+
+    private func runBlacklistedImport(into profile: ModProfile) {
+        let result = vm.importBlacklisted(into: profile.id)
+        var lines: [String] = []
+        if result.ids.isEmpty {
+            lines.append(String(format: localization.L(L10n.Profiles.importBlacklistedNothingNew), profile.name))
+        } else {
+            lines.append(String(format: localization.L(L10n.Profiles.importBlacklistedDone),
+                                result.ids.count, profile.name))
+        }
+        if !result.unresolved.isEmpty {
+            lines.append(String(format: localization.L(L10n.Profiles.importBlacklistedUnresolved),
+                                result.unresolved.count,
+                                result.unresolved.joined(separator: ", ")))
+        }
+        vm.showModal(message: lines.joined(separator: "\n\n"))
+    }
+
+    private var profileDeletionMessage: String {
+        var lines = [localization.L(L10n.Profiles.deleteNote),
+                     localization.L(L10n.Profiles.deleteKeepsMods)]
+        if deletionConfigCount > 0 {
+            lines.append("\n" + String(format: localization.L(L10n.Profiles.deleteDropsConfigs),
+                                       Int64(deletionConfigCount)))
+        }
+        return lines.joined(separator: "\n")
+    }
+
     private var deletionConfigCount: Int {
         guard let target = profileToDelete else { return 0 }
         return ProfileConfigOverview.load(profileId: target.id, installed: vm.mods.flattenedMods).total
     }
 
-    /// Les profils qu'on peut activer à la place de celui qu'on supprime.
-    ///
-    /// Vide quand le profil supprimé n'est pas l'actif : rien ne change de
-    /// propriétaire, il n'y a rien à réactiver. Vide aussi s'il ne reste
-    /// aucun profil.
     private var deletionSuccessors: [ModProfile] {
         guard let target = profileToDelete, vm.activeProfileId == target.id else { return [] }
         return profiles.filter { $0.id != target.id }
@@ -359,12 +538,6 @@ struct ModProfilesView: View {
         newProfileName.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Ouvre la création avec un nom déjà là.
-    ///
-    /// Un champ vide était le chemin vers un bouton muet : « Créer un profil
-    /// vide » ne faisait rien et refermait l'alerte, indiscernable d'un clic
-    /// sur « Annuler ». Proposer un nom supprime le cas au lieu de le
-    /// signaler, et laisse le champ prêt à être réécrit.
     private func presentNewProfileAlert() {
         newProfileName = localization.L(L10n.Profiles.defaultNewName)
         isShowingNewProfileAlert = true
@@ -377,7 +550,6 @@ struct ModProfilesView: View {
         newProfileName = ""
     }
 
-    /// N-12 — l'aperçu demandé par la palette (↩), page déjà ouverte ou non.
     private func consumePreviewRequest() {
         guard let id = navigation.pendingProfilePreview else { return }
         navigation.pendingProfilePreview = nil

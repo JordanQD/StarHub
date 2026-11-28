@@ -10,22 +10,9 @@ struct HelpLauncher: ViewModifier {
     @Environment(\.openWindow) private var openWindow
 
     func body(content: Content) -> some View {
-        content.toolbar {
-            if currentTab != .discover {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        navigation.pendingHelpSection = HelpTopic.section(
-                            for: currentTab,
-                            diagnosticsSegment: navigation.diagnosticsSegment,
-                            alertsSegment: navigation.alertsSegment)
-                        openWindow(id: AppWindowID.help)
-                    } label: {
-                        Label(localization.L(L10n.Help.pageButton), systemImage: "questionmark.circle")
-                    }
-                    .help(localization.L(L10n.Help.pageButton))
-                }
-            }
-        }
+        // Help remains accessible from the macOS Help menu bar (`⌘?`), keeping
+        // window toolbars uncluttered.
+        content
     }
 }
 

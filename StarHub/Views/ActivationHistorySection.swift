@@ -1,15 +1,43 @@
 import SwiftUI
 
-/// R5 — les états d'avant chaque geste de masse, et le retour à l'un d'eux.
-///
-/// La différence avec l'état actuel ne se calcule qu'à la confirmation : une
-/// ligne par instantané (50 au plus) fois ~900 mods à chaque rendu ne
-/// servirait à rien tant que personne ne clique.
+struct ActivationHistorySheet: View {
+    var viewModel: StarHubTHViewModel
+    @ObservedObject var localization: LocalizationStore
+    @Binding var isPresented: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Mods.tabHistory))
+                    .font(.headline)
+                Spacer()
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+
+            Divider()
+
+            ActivationHistorySection(viewModel: viewModel, localization: localization)
+
+            Divider()
+
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Main.ok)) { isPresented = false }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+        }
+        .frame(width: 560, height: 440)
+        .onExitCommand { isPresented = false }
+    }
+}
+
 struct ActivationHistorySection: View {
     var viewModel: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
-    /// Observée pour la garde de « Revenir » : la bissection publie son état
-    /// en `ObservableObject`, que la lecture via le ViewModel ne suit pas.
     @ObservedObject private var bisection: BisectionRunner
     @State private var showsAll = false
     @State private var pendingRestore: PendingRestore?
@@ -20,7 +48,7 @@ struct ActivationHistorySection: View {
         let pausing: Int
     }
 
-    private static let collapsedCount = 5
+    private static let collapsedCount = 10
 
     init(viewModel: StarHubTHViewModel, localization: LocalizationStore) {
         self.viewModel = viewModel
@@ -30,36 +58,58 @@ struct ActivationHistorySection: View {
 
     var body: some View {
         let snapshots = viewModel.activationHistory.snapshots
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-            SectionHeader(title: localization.L(L10n.ActivationHistory.title),
-                          countText: "\(snapshots.count)",
-                          moreTitle: snapshots.count > Self.collapsedCount
-                              ? localization.L(showsAll ? L10n.ActivationHistory.showLess
-                                                        : L10n.ActivationHistory.showAll)
-                              : nil,
-                          moreDisabled: false) { showsAll.toggle() }
-            Text(localization.L(L10n.ActivationHistory.subtitle))
-                .font(.caption).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            // Écrit, pas seulement en infobulle : elle n'est pas garantie sur
-            // un bouton grisé.
-            if let blocking {
-                Text(String(format: localization.L(L10n.ActivationHistory.blocked), localization.name(of: blocking)))
-                    .font(.caption).foregroundStyle(AppDesign.Color.warning)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let failure = viewModel.activationHistory.failure {
-                Text(String(format: localization.L(L10n.ActivationHistory.writeFailed), failure))
-                    .font(.caption).foregroundStyle(AppDesign.Color.error)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if snapshots.isEmpty {
-                Text(localization.L(L10n.ActivationHistory.empty))
-                    .font(AppDesign.Font.body).foregroundStyle(.secondary)
+
+        Group {
+            if snapshots.isEmpty && blocking == nil && viewModel.activationHistory.failure == nil {
+                ContentUnavailableView(
+                    localization.L(L10n.ActivationHistory.empty),
+                    systemImage: "clock.arrow.circlepath"
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ForEach(showsAll ? snapshots : Array(snapshots.prefix(Self.collapsedCount))) { snapshot in
-                    row(snapshot).cardSurface(padding: AppDesign.Spacing.sm)
+                Form {
+                    if let blocking {
+                        Section {
+                            Label(
+                                String(format: localization.L(L10n.ActivationHistory.blocked), localization.name(of: blocking)),
+                                systemImage: AppDesign.Status.warning.symbol
+                            )
+                            .foregroundStyle(AppDesign.Color.warning)
+                        }
+                    }
+
+                    if let failure = viewModel.activationHistory.failure {
+                        Section {
+                            Label(
+                                String(format: localization.L(L10n.ActivationHistory.writeFailed), failure),
+                                systemImage: "exclamationmark.octagon.fill"
+                            )
+                            .foregroundStyle(AppDesign.Color.error)
+                        }
+                    }
+
+                    Section {
+                        if snapshots.isEmpty {
+                            Text(localization.L(L10n.ActivationHistory.empty))
+                                .foregroundStyle(.secondary)
+                        } else {
+                            let visible = showsAll ? snapshots : Array(snapshots.prefix(Self.collapsedCount))
+                            ForEach(visible) { snapshot in
+                                snapshotRow(snapshot)
+                            }
+                            if snapshots.count > Self.collapsedCount {
+                                Button(localization.L(showsAll ? L10n.ActivationHistory.showLess
+                                                               : L10n.ActivationHistory.showAll)) {
+                                    showsAll.toggle()
+                                }
+                                .buttonStyle(.link)
+                            }
+                        }
+                    } header: {
+                        Text(localization.L(L10n.ActivationHistory.title))
+                    }
                 }
+                .formStyle(.grouped)
             }
         }
         .confirmationDialog(confirmTitle, isPresented: Binding(
@@ -75,40 +125,46 @@ struct ActivationHistorySection: View {
         }
     }
 
-    private func row(_ snapshot: ActivationSnapshot) -> some View {
-        HStack(spacing: AppDesign.Spacing.sm) {
-            Button {
-                viewModel.activationHistory.setPinned(snapshot.id, !snapshot.pinned)
-            } label: {
-                Image(systemName: snapshot.pinned ? "pin.fill" : "pin")
-                    .foregroundStyle(snapshot.pinned ? AppDesign.Color.accent : .secondary)
-                    .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain).focusRing()
-            .iconHelp(localization.L(snapshot.pinned ? L10n.ActivationHistory.unpinHelp
-                                                 : L10n.ActivationHistory.pinHelp))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(gestureLabel(snapshot)).font(AppDesign.Font.body).lineLimit(2)
-                Text(snapshot.takenAt.formatted(date: .abbreviated, time: .shortened)
-                     + " · " + String(format: localization.L(L10n.ActivationHistory.activeCount),
-                                      snapshot.enabledFolders.count))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: AppDesign.Spacing.sm)
+    private func snapshotRow(_ snapshot: ActivationSnapshot) -> some View {
+        LabeledContent {
             Button(localization.L(L10n.ActivationHistory.restore)) {
                 let moves = ActivationRestore.moves(to: snapshot, installed: viewModel.scanStore.mods)
                 pendingRestore = PendingRestore(
                     snapshot: snapshot,
                     enabling: moves.filter { $0.direction == .enable }.count,
-                    pausing: moves.filter { $0.direction == .disable }.count)
+                    pausing: moves.filter { $0.direction == .disable }.count
+                )
             }
-            // R5 — ni pendant une bascule ou une application de profil, ni
-            // pendant qu'une opération tient le parc sous son instantané.
+            .buttonStyle(.bordered)
+            .controlSize(.small)
             .disabled(viewModel.bulkToggleProgress != nil || viewModel.isApplyingProfile || blocking != nil)
             .help(blocking.map { String(format: localization.L(L10n.ActivationHistory.blocked),
                                         localization.name(of: $0)) }
                   ?? localization.L(L10n.ActivationHistory.restoreHelp))
+        } label: {
+            HStack(spacing: 10) {
+                Button {
+                    viewModel.activationHistory.setPinned(snapshot.id, !snapshot.pinned)
+                } label: {
+                    Image(systemName: snapshot.pinned ? "pin.fill" : "pin")
+                        .foregroundStyle(snapshot.pinned ? Color.accentColor : .secondary)
+                        .frame(width: 20, height: 20)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help(localization.L(snapshot.pinned ? L10n.ActivationHistory.unpinHelp
+                                                     : L10n.ActivationHistory.pinHelp))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(gestureLabel(snapshot))
+                        .lineLimit(1)
+                    Text(snapshot.takenAt.formatted(date: .abbreviated, time: .shortened)
+                         + " · " + String(format: localization.L(L10n.ActivationHistory.activeCount),
+                                          snapshot.enabledFolders.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
     }
 
@@ -136,7 +192,6 @@ struct ActivationHistorySection: View {
         guard let pending = pendingRestore else { return "" }
         var message = String(format: localization.L(L10n.ActivationHistory.confirmMessage),
                              pending.enabling, pending.pausing)
-        // Même règle que `restoreActivation` : le profil d'alors, s'il existe encore.
         let profiles = viewModel.modProfiles
         let returning = profiles.first { $0.id == pending.snapshot.activeProfileId }
         let active = profiles.first { $0.id == viewModel.activeProfileId }

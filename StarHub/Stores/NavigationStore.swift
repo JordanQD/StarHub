@@ -306,6 +306,35 @@ final class NavigationStore {
         onModDetailOpen?(mod)
     }
 
+    /// Online mod pushed in-place from Discovery or Recommendations (unified App Store detail).
+    private(set) var viewingOnlineMod: NexusModSearch.Hit?
+    private(set) var onlineModStack: [NexusModSearch.Hit] = []
+
+    func setViewingOnlineMod(_ hit: NexusModSearch.Hit?) {
+        guard let hit else {
+            viewingOnlineMod = nil
+            onlineModStack = []
+            return
+        }
+        if let current = viewingOnlineMod, current.modId != hit.modId {
+            onlineModStack.append(current)
+        }
+        viewingOnlineMod = hit
+    }
+
+    @discardableResult
+    func popOnlineMod() -> Bool {
+        if let previous = onlineModStack.popLast() {
+            viewingOnlineMod = previous
+            return true
+        }
+        if viewingOnlineMod != nil {
+            viewingOnlineMod = nil
+            return true
+        }
+        return false
+    }
+
     /// Le mod dont l'éditeur de configuration est ouvert. **X66 — toute
     /// écriture dans un `config.json` périme le rapport de raccourcis**, et
     /// la fermeture de l'éditeur en est une : seule la transition
@@ -316,10 +345,13 @@ final class NavigationStore {
     /// seul exemplaire vit dans `rescanKeybindsAfterConfigWrite()` (VM) ;
     /// le canal ci-dessous n'est que l'un de ses appelants.
     private(set) var editingModConfig: ModItem?
+    /// Mod config editor mode: `0` = Visual, `1` = Raw JSON (controlled via View menu bar).
+    var configEditorTab: Int = 0
 
     func setEditingModConfig(_ mod: ModItem?) {
         let oldValue = editingModConfig
         editingModConfig = mod
+        if mod != nil { configEditorTab = 0 }
         guard oldValue != nil, editingModConfig == nil else { return }
         onConfigEditorClosed?()
     }
