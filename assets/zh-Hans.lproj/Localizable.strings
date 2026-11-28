@@ -167,6 +167,7 @@
 "discovery_endorsements" = "%d 个推荐";
 "discovery_error" = "无法连接 Nexus。";
 "discovery_french" = "法语精选";
+"discovery_language_selection" = "%@精选";
 "discovery_hide_installed" = "隐藏已安装的模组";
 "discovery_install" = "安装";
 "discovery_installed_badge" = "已安装";
@@ -2407,6 +2408,14 @@
 "maintenance_header_total" = "StarHub 在此 Mac 上占用 %@。";
 "maintenance_free_space_title" = "释放空间";
 "quarantine_subtitle_short" = "扫描时隔离的文件";
+"quarantine_col_reason" = "原因";
+"quarantine_col_date" = "隔离时间";
+"quarantine_reason_os_junk_file" = "系统元数据文件";
+"quarantine_reason_os_junk_folder" = "系统临时文件夹";
+"quarantine_reason_apple_double" = "macOS 资源文件";
+"quarantine_reason_empty_folder" = "空文件夹";
+"quarantine_reason_orphan_folder" = "缺少 manifest.json";
+"quarantine_reason_nested_mods" = "嵌套的 Mods 目录";
 "logs_header_no_smapi" = "尚未安装 SMAPI";
 "logs_header_no_log" = "尚未读取日志";
 "logs_header_log_date" = "%@ 的日志";

@@ -167,6 +167,7 @@
 "discovery_endorsements" = "%d approbations";
 "discovery_error" = "Impossible de joindre Nexus.";
 "discovery_french" = "Sélection française";
+"discovery_language_selection" = "Sélection (%@)";
 "discovery_hide_installed" = "Masquer les installés";
 "discovery_install" = "Installer";
 "discovery_installed_badge" = "Installé";
@@ -2407,6 +2408,14 @@
 "maintenance_header_total" = "StarHub occupe %@ sur ce Mac.";
 "maintenance_free_space_title" = "Libérer de la place";
 "quarantine_subtitle_short" = "Ce que les analyses ont mis à l'écart.";
+"quarantine_col_reason" = "Motif";
+"quarantine_col_date" = "Date";
+"quarantine_reason_os_junk_file" = "Fichier système";
+"quarantine_reason_os_junk_folder" = "Dossier système";
+"quarantine_reason_apple_double" = "Fichier AppleDouble";
+"quarantine_reason_empty_folder" = "Dossier vide";
+"quarantine_reason_orphan_folder" = "Sans manifest.json";
+"quarantine_reason_nested_mods" = "Dossier Mods imbriqué";
 "logs_header_no_smapi" = "SMAPI non installé";
 "logs_header_no_log" = "aucun journal lu";
 "logs_header_log_date" = "journal du %@";

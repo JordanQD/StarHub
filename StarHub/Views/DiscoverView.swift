@@ -204,7 +204,12 @@ struct DiscoverView: View {
         switch kind {
         case .trending: return localization.L(L10n.Discovery.trending)
         case .recent: return localization.L(L10n.Discovery.recent)
-        case .french: return localization.L(L10n.Discovery.french)
+        case .french:
+            let lang = vm.activeTranslationLanguage
+            if lang == .fr { return localization.L(L10n.Discovery.french) }
+            let locale = Locale(identifier: localization.currentLanguage)
+            let langName = locale.localizedString(forLanguageCode: lang.smapiCode) ?? lang.nativeName
+            return String(format: localization.L(L10n.Discovery.languageSelection), langName)
         }
     }
 
@@ -253,12 +258,16 @@ struct DiscoverView: View {
 
     /// Adapte une ligne de la vitrine aux valeurs qu'attend `ModCard`.
     private func card(_ row: StarHubTHViewModel.DiscoveryRow) -> some View {
-        ModCard(
+        let lang = vm.activeTranslationLanguage
+        let hasLangTag = row.hit.tags.contains {
+            $0.caseInsensitiveCompare(lang.nexusTag) == .orderedSame
+        }
+        return ModCard(
             title: row.hit.name,
             thumbnailURL: row.hit.thumbnailUrl.flatMap { URL(string: $0) },
             installedLabel: row.installed ? localization.L(L10n.Discovery.installedBadge) : nil,
             category: row.hit.categoryId.flatMap(NexusCategory.from(id:)),
-            neutralBadge: row.hit.tags.contains(NexusModSearch.frenchTag) ? "FR" : nil,
+            neutralBadge: hasLangTag ? lang.badgeLabel : nil,
             endorsements: row.hit.endorsements,
             L: localization.L,
             action: { vm.navigationStore.setViewingOnlineMod(row.hit) }

@@ -496,9 +496,13 @@ public enum NexusModSearch {
     /// **française**. Coût : ~1 traduction FR sur 20 écartée à tort (tag
     /// 77/80) ; le compte « x sur y » le signale. Vitrine seulement.
     public static func vitrineEligible(_ hit: Hit) -> Bool {
+        vitrineEligible(hit, languageTag: frenchTag)
+    }
+
+    public static func vitrineEligible(_ hit: Hit, languageTag: String) -> Bool {
         guard hit.isTranslation else { return true }
         return hit.tags.contains {
-            $0.caseInsensitiveCompare(frenchTag) == .orderedSame
+            $0.caseInsensitiveCompare(languageTag) == .orderedSame
         }
     }
 

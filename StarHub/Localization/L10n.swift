@@ -2291,6 +2291,7 @@ enum L10n {
         static let trending          = "discovery_trending"
         static let recent            = "discovery_recent"
         static let french            = "discovery_french"
+        static let languageSelection = "discovery_language_selection"
         static let hideInstalled     = "discovery_hide_installed"
         static let installedBadge    = "discovery_installed_badge"
         static let shownOfTotal      = "discovery_shown_of_total"

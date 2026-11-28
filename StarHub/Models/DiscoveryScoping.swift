@@ -30,12 +30,13 @@ enum DiscoveryScoping {
                      installedNexusIds: Set<Int>,
                      installedTitles: Set<String>,
                      hidingInstalled: Bool,
-                     francophoneOnly: Bool) -> [Row] {
+                     francophoneOnly: Bool,
+                     languageTag: String = NexusModSearch.frenchTag) -> [Row] {
         hits
-            // Contenu adulte (spec §8) et traductions non françaises en
+            // Contenu adulte (spec §8) et traductions hors langue cible en
             // vitrine : deux écarts avant même de regarder le parc.
             .filter { !$0.adultContent
-                && (!francophoneOnly || NexusModSearch.vitrineEligible($0)) }
+                && (!francophoneOnly || NexusModSearch.vitrineEligible($0, languageTag: languageTag)) }
             .map { hit in
                 let installed = installedNexusIds.contains(hit.modId)
                     || installedTitles.contains { NexusModSearch.namesMatch($0, hit.name) }

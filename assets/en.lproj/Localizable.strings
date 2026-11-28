@@ -167,6 +167,7 @@
 "discovery_endorsements" = "%d endorsements";
 "discovery_error" = "Couldn't reach Nexus.";
 "discovery_french" = "French selection";
+"discovery_language_selection" = "%@ selection";
 "discovery_hide_installed" = "Hide installed";
 "discovery_install" = "Install";
 "discovery_installed_badge" = "Installed";
@@ -2407,6 +2408,14 @@
 "maintenance_header_total" = "StarHub uses %@ on this Mac.";
 "maintenance_free_space_title" = "Free up space";
 "quarantine_subtitle_short" = "What scans have set aside.";
+"quarantine_col_reason" = "Reason";
+"quarantine_col_date" = "Date";
+"quarantine_reason_os_junk_file" = "OS metadata file";
+"quarantine_reason_os_junk_folder" = "OS junk folder";
+"quarantine_reason_apple_double" = "macOS resource file";
+"quarantine_reason_empty_folder" = "Empty folder";
+"quarantine_reason_orphan_folder" = "Missing manifest.json";
+"quarantine_reason_nested_mods" = "Nested Mods folder";
 "logs_header_no_smapi" = "SMAPI not installed";
 "logs_header_no_log" = "no log read yet";
 "logs_header_log_date" = "log of %@";

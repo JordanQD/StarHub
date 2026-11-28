@@ -27,9 +27,13 @@ public struct ModCatalog {
             }
         }
 
-        /// Le filtre de tag de la section — la sélection FR seule en porte un.
+        /// Le filtre de tag de la section — la sélection de langue seule en porte un.
         public var defaultTag: String? {
             self == .french ? NexusModSearch.frenchTag : nil
+        }
+
+        public func tag(for language: TranslationTargetLanguage.Resolved) -> String? {
+            self == .french ? language.nexusTag : nil
         }
     }
 
@@ -95,15 +99,21 @@ public struct ModCatalog {
     /// cette distinction, revenir à « toutes les catégories » resservirait la
     /// liste filtrée pendant 24 h. Le cas sans filtre garde sa clé d'origine —
     /// les fichiers déjà écrits restent lisibles.
-    private func sectionKey(_ kind: SectionKind, _ category: Int?) -> String {
-        guard let category else { return "section.\(kind.rawValue)" }
-        return "section.\(kind.rawValue).cat\(category)"
+    private func sectionKey(_ kind: SectionKind, _ category: Int?, language: String? = nil) -> String {
+        let langSuffix: String
+        if kind == .french, let language, !language.isEmpty, language != "fr" {
+            langSuffix = ".lang.\(language)"
+        } else {
+            langSuffix = ""
+        }
+        guard let category else { return "section.\(kind.rawValue)\(langSuffix)" }
+        return "section.\(kind.rawValue)\(langSuffix).cat\(category)"
     }
     private func detailKey(_ modId: Int) -> String { "detail.\(modId)" }
 
     /// L'état d'une section : ce qu'on a, et s'il vaut encore.
-    public func state(_ kind: SectionKind, category: Int? = nil) -> SectionState {
-        guard let data = load(sectionKey(kind, category)),
+    public func state(_ kind: SectionKind, category: Int? = nil, language: String? = nil) -> SectionState {
+        guard let data = load(sectionKey(kind, category, language: language)),
               let entry = try? Self.decoder.decode(Entry.self, from: data)
         else { return .empty(.neverLoaded) }
         let age = now().timeIntervalSince(entry.savedAt)
@@ -114,7 +124,7 @@ public struct ModCatalog {
     /// jamais rendre deux fois le même mod dans une même bande (spec §6).
     /// Réapparaître dans une **autre** section est normal : elles ne lisent
     /// pas les mêmes fichiers.
-    public func record(_ kind: SectionKind, category: Int? = nil,
+    public func record(_ kind: SectionKind, category: Int? = nil, language: String? = nil,
                        page: NexusModSearch.Page) {
         var seen = Set<Int>()
         let unique = page.hits.filter { seen.insert($0.modId).inserted }
@@ -124,7 +134,7 @@ public struct ModCatalog {
             receivedCount: received == unique.count ? nil : received)
         guard let data = try? Self.encoder.encode(Entry(savedAt: now(), page: deduped))
         else { return }
-        save(sectionKey(kind, category), data)
+        save(sectionKey(kind, category, language: language), data)
     }
 
     /// Ajoute une page à la suite de ce qui est déjà en cache — « voir plus ».
@@ -137,12 +147,12 @@ public struct ModCatalog {
     /// La date de sauvegarde est **remise à l'heure de l'ajout** : la bande
     /// entière vient d'être confirmée par le serveur, la vieillir à sa
     /// première moitié périmerait un contenu tout juste rendu.
-    public func append(_ kind: SectionKind, category: Int? = nil,
+    public func append(_ kind: SectionKind, category: Int? = nil, language: String? = nil,
                        page: NexusModSearch.Page) {
-        let existing = state(kind, category: category).page
+        let existing = state(kind, category: category, language: language).page
         let batchCount = page.receivedCount ?? page.hits.count
         let received = (existing?.receivedCount ?? existing?.hits.count ?? 0) + batchCount
-        record(kind, category: category,
+        record(kind, category: category, language: language,
                page: NexusModSearch.Page(hits: (existing?.hits ?? []) + page.hits,
                                          totalCount: page.totalCount,
                                          receivedCount: batchCount == 0 ? max(received, page.totalCount) : received))

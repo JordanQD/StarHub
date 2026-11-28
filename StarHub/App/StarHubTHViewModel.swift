@@ -1501,6 +1501,9 @@ final class StarHubTHViewModel {
         frenchCoverage = FrenchCoveragePass.State()
         recomputeFrenchCoverage()
         refreshTranslationLinkProposals()
+        if !discoveryStore.sections.isEmpty {
+            loadDiscovery()
+        }
     }
 
     var saveToDuplicate: SaveGameInfo? = nil
@@ -5000,8 +5003,9 @@ final class StarHubTHViewModel {
     func loadDiscovery(force: Bool = false) {
         // Remet la panne précédente à zéro : sinon bandeau d'erreur permanent.
         discoveryStore.startLoad()
+        let language = activeTranslationLanguage
         for kind in ModCatalog.SectionKind.allCases {
-            let state = discoveryCatalog.state(kind, category: discoveryCategory?.id)
+            let state = discoveryCatalog.state(kind, category: discoveryCategory?.id, language: language.smapiCode)
             discoveryStore.setSection(kind, to: state)
             switch state {
             case .fresh where !force: continue
@@ -5012,23 +5016,26 @@ final class StarHubTHViewModel {
 
     private func fetchDiscoverySection(_ kind: ModCatalog.SectionKind) {
         discoveryStore.beginFetch()
-        // Catégorie retenue : une réponse tardive va dans **son** cache sans
+        // Catégorie et langue retenues : une réponse tardive va dans **son** cache sans
         // s'afficher.
         let category = discoveryCategory
-        NexusSearchClient.listing(sort: kind.defaultSort, tag: kind.defaultTag,
+        let language = activeTranslationLanguage
+        NexusSearchClient.listing(sort: kind.defaultSort, tag: kind.tag(for: language),
                                   category: category?.englishName, count: ModCatalog.previewLimit) { [weak self] result in
                                       Task { @MainActor in
                 guard let self else { return }
                 self.discoveryStore.finishFetch()
                 let stillWanted = self.discoveryStore.isStillWanted(category: category)
+                    && self.activeTranslationLanguage == language
                 switch result {
                 case .success(let page):
-                    self.discoveryCatalog.record(kind, category: category?.id, page: page)
+                    self.discoveryCatalog.record(kind, category: category?.id, language: language.smapiCode, page: page)
                     // Relu du cache : page dédoublonnée.
                     guard stillWanted else { return }
                     self.discoveryStore.setSection(kind,
                                                    to: self.discoveryCatalog.state(kind,
-                                                                                   category: category?.id))
+                                                                                   category: category?.id,
+                                                                                   language: language.smapiCode))
                 case .failure(let error):
                     guard stillWanted else { return }
                     // Panne toujours dite (spec §8) : sinon des lignes de la veille mentent.
@@ -5053,7 +5060,8 @@ final class StarHubTHViewModel {
                               installedNexusIds: installedNexusIds(),
                               installedTitles: Set(mods.map(\.name)),
                               hidingInstalled: hidingInstalled,
-                              francophoneOnly: francophoneOnly)
+                              francophoneOnly: francophoneOnly,
+                              languageTag: activeTranslationLanguage.nexusTag)
     }
 
     /// Cartes visibles et offset serveur de la page suivante.
@@ -5069,22 +5077,25 @@ final class StarHubTHViewModel {
     func loadMoreDiscovery(_ kind: ModCatalog.SectionKind) {
         guard !discoveryLoading, let offset = discovery[kind]?.page?.nextOffset else { return }
         let category = discoveryCategory
+        let language = activeTranslationLanguage
         discoveryStore.startLoad()
         discoveryStore.beginFetch()
-        NexusSearchClient.listing(sort: kind.defaultSort, tag: kind.defaultTag,
+        NexusSearchClient.listing(sort: kind.defaultSort, tag: kind.tag(for: language),
                                   category: category?.englishName,
                                   offset: offset) { [weak self] result in
                                       Task { @MainActor in
                 guard let self else { return }
                 self.discoveryStore.finishFetch()
                 guard self.discoveryStore.isStillWanted(category: category),
+                      self.activeTranslationLanguage == language,
                       self.discovery[kind]?.page?.nextOffset == offset else { return }
                 switch result {
                 case .success(let next):
-                    self.discoveryCatalog.append(kind, category: category?.id, page: next)
+                    self.discoveryCatalog.append(kind, category: category?.id, language: language.smapiCode, page: next)
                     self.discoveryStore.setSection(kind,
                                                    to: self.discoveryCatalog.state(kind,
-                                                                                   category: category?.id))
+                                                                                   category: category?.id,
+                                                                                   language: language.smapiCode))
                 case .failure(let error):
                     // Bande déjà là inchangée ; le bandeau dit pourquoi.
                     self.discoveryStore.recordFailure(error)
