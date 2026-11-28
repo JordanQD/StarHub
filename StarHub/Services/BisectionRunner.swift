@@ -127,9 +127,9 @@ final class BisectionRunner: ObservableObject {
         // Détection des candidats déportée hors du thread principal : ouvrir un
         // énumérateur de fichiers par dossier de mod (pour chercher un .dll) sur
         // ~900 mods gèlerait l'interface.
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let list = Self.candidates(from: mods, gameDir: gameDir)
-            Task { @MainActor [weak self] in self?.continueStart(with: list, from: mods) }
+            Task { @MainActor in self?.continueStart(with: list, from: mods) }
         }
     }
 

@@ -86,8 +86,8 @@ public final class FolderArchiveStore {
         phase = .running(progress: nil, startedAt: startedAt)
 
         Task.detached(priority: .userInitiated) { [weak self] in
-            let outcome = zipRun.execute { progress in
-                Task { @MainActor in self?.publish(progress, startedAt: startedAt) }
+            let outcome = zipRun.execute { [weak self] progress in
+                Task { @MainActor [weak self] in self?.publish(progress, startedAt: startedAt) }
             }
             await self?.finish(outcome, kind: kind, archive: archive, temporary: temporary,
                                destinationFolder: destinationFolder, sourceBytes: sourceBytes,

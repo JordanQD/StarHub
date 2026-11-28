@@ -51,7 +51,7 @@ struct ConfigBackupCompareSheet: View {
         }
     }
 
-    private static func text(_ url: URL?) -> String? {
+    nonisolated private static func text(_ url: URL?) -> String? {
         guard let url else { return nil }
         do { return try String(contentsOf: url, encoding: .utf8) } catch { return nil }
     }

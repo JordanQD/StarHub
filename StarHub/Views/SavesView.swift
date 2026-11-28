@@ -393,7 +393,7 @@ struct SavesView: View {
                     includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey],
                     options: []
                 ) {
-                    for case let fileURL as URL in enumerator {
+                    while let fileURL = enumerator.nextObject() as? URL {
                         if let vals = try? fileURL.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]),
                            vals.isRegularFile == true,
                            let size = vals.fileSize {

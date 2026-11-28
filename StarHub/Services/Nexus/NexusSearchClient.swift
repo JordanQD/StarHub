@@ -32,7 +32,7 @@ enum NexusSearchClient {
         send(body: NexusModSearch.queryBody(name: name,
                                             gameId: NexusRequestBuilder.gameId,
                                             tag: tag, category: category, offset: offset),
-             decode: NexusModSearch.decode,
+             decode: { NexusModSearch.decode($0) },
              completion: completion)
     }
 
@@ -48,7 +48,7 @@ enum NexusSearchClient {
         send(body: NexusModSearch.listingBody(sort: sort, tag: tag, category: category,
                                               gameId: NexusRequestBuilder.gameId,
                                               count: count, offset: offset),
-             decode: NexusModSearch.decode,
+             decode: { NexusModSearch.decode($0) },
              completion: completion)
     }
 
@@ -57,7 +57,7 @@ enum NexusSearchClient {
                        completion: @escaping @Sendable (Result<NexusModSearch.Detail, SearchError>) -> Void) {
         send(body: NexusModSearch.detailBody(modId: modId,
                                              gameId: NexusRequestBuilder.gameId),
-             decode: NexusModSearch.decodeDetail,
+             decode: { NexusModSearch.decodeDetail($0) },
              completion: completion)
     }
 
@@ -66,7 +66,7 @@ enum NexusSearchClient {
                           completion: @escaping @Sendable (Result<NexusModSearch.RequiringPage, SearchError>) -> Void) {
         send(body: NexusModSearch.requiringBody(modId: modId, gameId: NexusRequestBuilder.gameId,
                                                 offset: offset),
-             decode: NexusModSearch.decodeRequiring,
+             decode: { NexusModSearch.decodeRequiring($0) },
              completion: completion)
     }
 
@@ -74,7 +74,7 @@ enum NexusSearchClient {
     static func mods(ids: [Int],
                      completion: @escaping @Sendable (Result<NexusModSearch.Page, SearchError>) -> Void) {
         send(body: NexusModSearch.modsByIdsBody(ids, gameId: NexusRequestBuilder.gameId),
-             decode: NexusModSearch.decode,
+             decode: { NexusModSearch.decode($0) },
              completion: completion)
     }
 
@@ -83,7 +83,7 @@ enum NexusSearchClient {
     static func modDetailRaw(modId: Int,
                              completion: @escaping @Sendable (Result<ModDetailRaw, SearchError>) -> Void) {
         send(body: NexusModDetailV2.body(modId: modId, gameId: NexusRequestBuilder.gameId),
-             requiresKey: false, decode: NexusModDetailV2.decode, completion: completion)
+             requiresKey: false, decode: { NexusModDetailV2.decode($0) }, completion: completion)
     }
 
     /// L'entonnoir commun : clé, requête, quota, 429, 200-avec-`errors`.

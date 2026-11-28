@@ -20,8 +20,8 @@ public struct ModFolderRepairer {
 
     // MARK: - Report types
 
-    public struct Item: Equatable, Codable {
-        public enum Kind: String, Equatable, Codable {
+    public struct Item: Equatable, Codable, Sendable {
+        public enum Kind: String, Equatable, Codable, Sendable {
             case osJunkFile
             case osJunkFolder
             case appleDouble
@@ -42,7 +42,7 @@ public struct ModFolderRepairer {
         }
     }
 
-    public struct Duplicate: Equatable {
+    public struct Duplicate: Equatable, Sendable {
         public let uniqueId: String
         public let enabledFolder: String
         public let disabledFolder: String
@@ -54,7 +54,7 @@ public struct ModFolderRepairer {
         }
     }
 
-    public struct Report: Equatable {
+    public struct Report: Equatable, Sendable {
         /// Items moved to quarantine during this repair run.
         public let quarantined: [Item]
         /// Duplicate UniqueIDs found across an enabled (`X`) and a disabled

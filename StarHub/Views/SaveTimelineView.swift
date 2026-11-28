@@ -136,7 +136,9 @@ struct SaveTimelineView: View {
 
     private func loadBackups() {
         vm.listBackups(for: save) { fetched in
-            backups = fetched
+            Task { @MainActor in
+                backups = fetched
+            }
         }
     }
 }

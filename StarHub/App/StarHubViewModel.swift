@@ -1198,8 +1198,8 @@ final class StarHubTHViewModel {
                 guard let coverage = TranslationCoverage.coverage(forModAt: directory,
                                                                    locale: locale) else {
                     // Sans ce journal, l'échec rendrait le même défaut sans trace.
-                    await self?.log("Couverture non recalculée pour \(folderName) : "
-                                    + "\(directory.path) illisible", level: .warning)
+                    self?.log("Couverture non recalculée pour \(folderName) : "
+                              + "\(directory.path) illisible", level: .warning)
                     return
                 }
                 let isStale = TranslationFreshness.staleness(forModAt: directory,
@@ -1685,7 +1685,9 @@ final class StarHubTHViewModel {
                 completion: { [weak self] _ in
                     // Les lignes « à savoir » n'ont pas d'autre déclencheur au **premier**
                     // lancement (cache absent au scan) : sinon alertes muettes.
-                    self?.refreshModWarnings()
+                    Task { @MainActor [weak self] in
+                        self?.refreshModWarnings()
+                    }
                 }
             )
             // A2-T7 — liste des mods malveillants, séparée du dump : deux TTL
@@ -1883,8 +1885,8 @@ final class StarHubTHViewModel {
             DispatchQueue.main.async { [weak self] in
                 self?.launchStep = self?.localization.L(L10n.Main.launchStepNexus) ?? ""
                 self?.launchProgress = 0.90
+                self?.seedNexusAndUserData()
             }
-            self.seedNexusAndUserData()
             // Startup marker — confirms LogsView is receiving entries.
             self.log(self.localization.L(L10n.VM.started), level: .info)
 
@@ -2606,9 +2608,8 @@ final class StarHubTHViewModel {
         }
     }
     
-    /// Shared formatter. `nonisolated(unsafe)` : `DateFormatter` est
-    /// thread-safe en formatage ; configuré une fois ici, puis seulement lu.
-    nonisolated(unsafe) private static let logTimeFormatter: DateFormatter = {
+    /// Shared formatter.
+    nonisolated private static let logTimeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateFormat = "HH:mm:ss"
         return f
@@ -2643,13 +2644,13 @@ final class StarHubTHViewModel {
     /// Loads SMAPI-latest.txt off main, on demand (no polling). `completion`
     /// runs on main **after** diagnostics are published.
     func loadSmapiLog(completion: (@Sendable () -> Void)? = nil) {
+        let path = smapiLogPath
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            self?.parseAndAppendSmapiLog(completion: completion)
+            self?.parseAndAppendSmapiLog(path: path, completion: completion)
         }
     }
 
-    private func parseAndAppendSmapiLog(completion: (() -> Void)? = nil) {
-        let path = smapiLogPath
+    nonisolated private func parseAndAppendSmapiLog(path: String, completion: (@Sendable () -> Void)? = nil) {
         guard FileManager.default.fileExists(atPath: path),
               let data = FileManager.default.contents(atPath: path),
               let text = String(data: data, encoding: .utf8) else { return }
@@ -4266,7 +4267,7 @@ final class StarHubTHViewModel {
         }
     }
 
-    static func computeLinkProposals(packs: [ModItem], gameDir: String,
+    nonisolated static func computeLinkProposals(packs: [ModItem], gameDir: String,
                                      registry: InstalledTranslationRegistry,
                                      dismissed: Set<String>,
                                      language: TranslationTargetLanguage.Resolved = .fr) -> [String: TranslationLinkProposal] {
@@ -4323,13 +4324,13 @@ final class StarHubTHViewModel {
         return byPack
     }
 
-    private static func linkKeySet(at path: String) -> Set<String>? {
+    nonisolated private static func linkKeySet(at path: String) -> Set<String>? {
         guard let data = FileManager.default.contents(atPath: path),
               let entries = try? I18nLenientParser.parse(data) else { return nil }
         return Set(entries.keys)
     }
 
-    private static func linkValues(at path: String) -> [String]? {
+    nonisolated private static func linkValues(at path: String) -> [String]? {
         guard let data = FileManager.default.contents(atPath: path),
               let entries = try? I18nLenientParser.parse(data) else { return nil }
         return Array(entries.values)

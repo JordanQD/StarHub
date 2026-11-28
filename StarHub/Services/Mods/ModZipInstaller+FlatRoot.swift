@@ -39,8 +39,7 @@ extension ModZipInstaller {
         let manifestPath = dir.appendingPathComponent("manifest.json").path
         guard let data = FileManager.default.contents(atPath: manifestPath),
               let raw = String(data: data, encoding: .utf8),
-              let json = ManifestJSON.decode(raw),
-              let dict = json as? [String: Any] else { return nil }
+              let dict = ManifestJSON.decode(raw) else { return nil }
         return ModManifest(dict: dict)
     }
 }

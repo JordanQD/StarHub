@@ -3,7 +3,7 @@ import Foundation
 /// Ce que `loadBackupsWithIndexState()` rend : les sauvegardes, et le fait
 /// que `loadBackups()` seul ne pouvait pas dire — **a-t-on décodé un index ?**
 /// Absent et corrompu sont les deux faces du même « non ».
-public struct BackupsRead: Equatable {
+public struct BackupsRead: Equatable, Sendable {
     public let backups: [ModInstallBackup]
     public let indexWasReadable: Bool
 

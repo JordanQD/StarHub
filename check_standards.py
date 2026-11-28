@@ -104,7 +104,7 @@ def count_shared(text: str) -> tuple[int, int]:
 # absent mesure 0 par construction — le cliquet applaudirait la disparition de
 # la règle qu'il protège (cadrage §5).
 LOT_FILES = (
-    "StarHub/App/StarHubTHViewModel.swift",
+    "StarHub/App/StarHubViewModel.swift",
     "StarHub/Stores/GameEnvironmentStore.swift",
     "StarHub/Stores/NexusMetadataStore.swift",
     "StarHub/Stores/SavesStore.swift",
@@ -244,12 +244,12 @@ def _computed_bodies(path: str) -> list[tuple[int, str]]:
 
 def _rule_vm_stored_state(_: str) -> int:
     return sum(1 for _n, stored, _p, _l in
-               class_members_with_lines("StarHub/App/StarHubTHViewModel.swift")
+               class_members_with_lines("StarHub/App/StarHubViewModel.swift")
                if stored)
 
 
 def _rule_vm_facades_to_combine(_: str) -> int:
-    path = "StarHub/App/StarHubTHViewModel.swift"
+    path = "StarHub/App/StarHubViewModel.swift"
     return sum(any(re.search(rf"\b{inst}\.\w+", body) for inst in COMBINE_INSTANCES)
                for _ln, body in _computed_bodies(path))
 

@@ -69,7 +69,7 @@ struct MissingDependenciesSheet: View {
     private func actionButton(_ dep: MissingDependency) -> some View {
         if dep.isSmapi {
             EmptyView()
-        } else if let nexusId = dep.nexusId, hasDirectDownload {
+        } else if dep.nexusId != nil, hasDirectDownload {
             Button {
                 vm.downloadMissingDependency(dep)
                 isPresented = false
