@@ -49,19 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
-    /// Claims the main window before macOS ever puts it on screen.
-    ///
-    /// Hiding it from SwiftUI's `.onAppear` is already too late: the window has
-    /// been presented by then, so it flashes for a frame before being ordered
-    /// out. This runs before any window is displayed, and watches for the
-    /// window's creation so it can be hidden the instant it exists.
     func applicationWillFinishLaunching(_ notification: Notification) {
-        LaunchSplashController.shared.claimMainWindowBeforeItAppears()
-        // Ceinture et bretelles : l'instance est vierge à ce point (un
-        // `application(_:open:)` ne peut pas précéder ce callback dans un
-        // même processus), mais rendre l'invariant explicite garantit qu'un
-        // `nxm://` livré très tôt ne trouve jamais `isReady == true` ni une
-        // queue résiduelle, même si l'ordre d'appel changeait un jour.
         isReady = false
         pendingURLs.removeAll()
     }
@@ -142,77 +130,17 @@ struct StarHubTHApp: App {
         Window("StarHub", id: AppWindowID.main) {
             MainView(vm: vm, localization: localization)
                 .onAppear {
-                    // Route nxm:// links (buffered at cold launch) into the
-                    // single shared ViewModel.
+                    // Route nxm:// links and Dock archives (buffered at cold launch)
+                    // into the single shared ViewModel as soon as the main window appears.
                     appDelegate.onURL = { [model = vm] url in model.handleNxmURL(url) }
                     appDelegate.onArchives = { [model = vm, localization] in model.openDockArchives($0, localization: localization) }
-                    // X65 — la livraison suit la **révélation de la fenêtre**,
-                    // et rien d'autre. Elle était recopiée sur deux des trois
-                    // chemins qui révèlent ; le troisième, le filet de sécurité
-                    // des 30 s, l'oubliait. Posé avant tout `finish()`, y
-                    // compris celui de la branche ci-dessous.
-                    LaunchSplashController.shared.onReveal = { [appDelegate, vm] in
-                        appDelegate.deliverPendingURLs()
-                        // L'état d'À propos, puis le check — asynchrones :
-                        // l'alerte arrive quand elle arrive, la *demande*
-                        // suit la révélation de la fenêtre (leçon X65).
-                        vm.loadLastKnownRelease()
-                        vm.checkForAppRelease()
-                    }
-                    // Une recherche laissée en plan (app quittée ou plantée en
-                    // cours de bissection) ? Le signaler dès le démarrage.
+                    appDelegate.deliverPendingURLs()
+                    vm.loadLastKnownRelease()
+                    vm.checkForAppRelease()
                     vm.bisection.checkForInterruptedSession()
-                    // Benchmark laissé en plan : plan effacé, restauration proposée.
                     vm.benchmark.checkForInterruptedSession()
-                    // Pilotage interrompu : retour arrière ou annulation proposés.
                     vm.pilot.checkForInterruptedSession()
-                    // Raise the splash now. The main window was already
-                    // intercepted in `applicationWillFinishLaunching`, so it
-                    // never reached the screen — no need to defer this.
-                    if vm.isLaunching {
-                        LaunchSplashController.shared.show(vm: vm)
-                    } else {
-                        // Lancement déjà terminé quand la vue paraît : le
-                        // `.onChange` ci-dessous ne se déclenchera jamais.
-                        //
-                        // `finish()` d'abord, et pas seulement la livraison des
-                        // liens : c'est lui qui détache l'observateur posé par
-                        // `claimMainWindowBeforeItAppears`, lequel masque la
-                        // fenêtre principale à chaque fois qu'elle devient
-                        // visible. Sans lui, ce chemin laisse une app sans
-                        // aucune fenêtre — et que
-                        // `applicationShouldTerminateAfterLastWindowClosed`
-                        // empêche de se refermer d'elle-même.
-                        //
-                        // Aujourd'hui inatteignable : `isLaunching` ne retombe
-                        // qu'après un `DispatchQueue.global` suivi d'un
-                        // `asyncAfter(0.45)`, bien après ce `.onAppear`. La
-                        // branche ne dépend plus de ce délai pour être sûre.
-                        // `finish()` est idempotent et documenté comme sûr
-                        // avant tout `show()`. Il délivre lui-même les liens
-                        // en attente, via `onReveal` posé ci-dessus.
-                        LaunchSplashController.shared.finish()
-                        // R2 : la fenêtre est révélée — c'est le moment de
-                        // présenter le dialogue de reprise, s'il y en a un.
-                        vm.surfaceApplyRecoveryIfNeeded()
-                    }
-                }
-                // The splash lives in its own window now, so there's no
-                // half-loaded UI on screen to protect: the native menus can
-                // stay as they are.
-                .onChange(of: vm.isLaunching) { _, isLaunching in
-                    if !isLaunching {
-                        // `finish()` révèle la fenêtre **puis** délivre les
-                        // liens en attente, dans cet ordre : la feuille
-                        // d'installation qu'un lien `nxm://` finit par ouvrir a
-                        // besoin d'une fenêtre principale à l'écran pour s'y
-                        // attacher — et pour pouvoir être refermée.
-                        LaunchSplashController.shared.finish()
-                        // R2 : la fenêtre est révélée — même point que la
-                        // livraison des liens nxm://. Un dialogue présenté
-                        // pendant le splash ne s'afficherait pas.
-                        vm.surfaceApplyRecoveryIfNeeded()
-                    }
+                    vm.surfaceApplyRecoveryIfNeeded()
                 }
         }
         .windowResizability(.contentMinSize)

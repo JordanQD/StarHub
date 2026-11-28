@@ -1,18 +1,6 @@
 import SwiftUI
 
-// Sorti de SettingsView.swift le 2026-09-25 (onglets des Réglages) : une
-// section autonome de ~480 lignes, sans rien de privé au fichier d'origine.
-
-/// La section « Traduction assistée » des réglages (tâche 15 du plan P2b,
-/// spec §6) : serveur IA local + glossaire du jeu.
-///
-/// Le sondage des briques connues (Ollama 11434, LM Studio 1234) tourne à
-/// l'apparition, en parallèle, timeout 2 s : une répond → URL préremplie ;
-/// les deux → deux lignes, au choix ; aucune → champ libre et la mention
-/// d'installation. La saisie manuelle reste toujours possible — le champ
-/// n'est jamais verrouillé sur ce que le sondage a vu.
 struct LocalAISettingsSection: View {
-    @Environment(\.usesGroupedSettingsForm) private var usesGroupedSettingsForm
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
 
@@ -26,208 +14,201 @@ struct LocalAISettingsSection: View {
     @State private var isRebuildingGlossary = false
     @State private var glossaryCount: Int?
     @State private var glossaryDate: Date?
-    /// La mémoire de la machine, lue une fois : un `sysctl` à chaque passe de
-    /// rendu serait payé pour rien, elle ne change pas.
     @State private var ramGB = LocalModelAdvisor.machineRAMGB()
     @State private var didCopyPullCommand = false
-    /// Le modèle réglé délibère avant de répondre — su par la route native
-    /// d'Ollama, inconnue de LM Studio (qui laisse alors ce drapeau à `false`).
     @State private var modelThinks = false
 
-    /// Le secours en ligne. La clé n'est **jamais** réaffichée : le champ
-    /// sert à en saisir une nouvelle, et « Clé enregistrée » dit qu'il y en a
-    /// une. La relire pour la remettre dans un champ n'apporterait rien et
-    /// promènerait un secret dans la mémoire de la vue.
     @AppStorage(UDKey.deepLFallbackEnabled) private var fallbackEnabled = false
     @State private var fallbackKeyDraft = ""
     @State private var fallbackUsage: DeepLClient.Usage?
     @State private var fallbackTestError: String?
     @State private var isTestingFallback = false
-    /// LaunchServices interrogé **une fois**, à la création de la vue : la
-    /// réponse ne change pas pendant qu'on règle un panneau, et la question
-    /// n'a pas à être reposée à chaque passe de rendu.
     @State private var isDeepLAppInstalled = DeepLDesktop.isInstalled()
 
     var body: some View {
-        Group {
-            if usesGroupedSettingsForm {
-                sectionsBody
-            } else {
-                VStack(spacing: 32) {
-                    sectionsBody
+        localAISection
+            .task {
+                let session = LocalLLMEndpoint.makeSession(timeout: 2)
+                probes = await LocalLLMClient.probeBricks(session: session)
+                session.finishTasksAndInvalidate()
+                isProbing = false
+                if baseURL.isEmpty, let first = probes.first {
+                    baseURL = first.baseURL.absoluteString
+                }
+                if let current = probeMatching(baseURL) {
+                    models = current.models
+                    if model.isEmpty { model = current.models.first ?? "" }
+                }
+                await refreshModelSuitability()
+                glossaryCount = vm.currentGlossary(language: "fr")?.entries.count
+                glossaryDate = vm.glossaryBuiltDate(language: "fr")
+            }
+
+        fallbackSection
+
+        glossarySection
+    }
+
+    // MARK: - Local AI
+
+    private var localAISection: some View {
+        Section {
+            if isProbing {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(localization.L(L10n.Settings.localAITitle))
+                        .foregroundStyle(.secondary)
+                }
+            } else if !probes.isEmpty {
+                ForEach(probes, id: \.baseURL.absoluteString) { probe in
+                    LabeledContent {
+                        Button(localization.L(L10n.Settings.localAITest)) {
+                            baseURL = probe.baseURL.absoluteString
+                            models = probe.models
+                            if model.isEmpty || !probe.models.contains(model) {
+                                model = probe.models.first ?? ""
+                            }
+                            testVerdictOK = nil
+                        }
+                        .controlSize(.small)
+                    } label: {
+                        Label(
+                            String(format: localization.L(L10n.Settings.localAIDetected),
+                                   probe.baseURL.absoluteString, Int64(probe.models.count)),
+                            systemImage: "circle.fill"
+                        )
+                        .font(.callout)
+                        .foregroundStyle(Color.accentColor)
+                    }
                 }
             }
-        }
-        .task {
-            let session = LocalLLMEndpoint.makeSession(timeout: 2)
-            probes = await LocalLLMClient.probeBricks(session: session)
-            session.finishTasksAndInvalidate()
-            isProbing = false
-            if baseURL.isEmpty, let first = probes.first {
-                baseURL = first.baseURL.absoluteString
+
+            LabeledContent(localization.L(L10n.Settings.localAIURL)) {
+                TextField("", text: $baseURL, prompt: Text("http://localhost:11434"))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 240)
             }
-            if let current = probeMatching(baseURL) {
-                models = current.models
-                if model.isEmpty { model = current.models.first ?? "" }
+
+            LabeledContent(localization.L(L10n.Settings.localAIModel)) {
+                HStack(spacing: 6) {
+                    TextField("", text: $model, prompt: Text("qwen2.5"))
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: models.isEmpty ? 240 : 214)
+                    if !models.isEmpty {
+                        Menu {
+                            ForEach(models, id: \.self) { name in
+                                Button(name) { model = name }
+                            }
+                        } label: {
+                            Image(systemName: "chevron.up.chevron.down")
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+                    }
+                }
             }
-            await refreshModelSuitability()
-            glossaryCount = vm.currentGlossary(language: "fr")?.entries.count
-            glossaryDate = vm.glossaryBuiltDate(language: "fr")
+
+            if modelThinks {
+                Label(localization.L(L10n.Settings.localAIModelThinks),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
+
+            if model.isEmpty {
+                modelAdviceRow
+            }
+
+            LabeledContent {
+                HStack(spacing: 8) {
+                    if testVerdictOK == true {
+                        Text(localization.L(L10n.Settings.localAIOK))
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    } else if testVerdictOK == false {
+                        Text(localization.L(L10n.Settings.localAITestFailed))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button(localization.L(L10n.Settings.localAITest)) {
+                        testConnection()
+                    }
+                    .disabled(baseURL.isEmpty)
+                }
+            } label: {
+                if !isProbing && probes.isEmpty {
+                    Text(localization.L(L10n.Settings.localAINoneDetected))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    EmptyView()
+                }
+            }
+        } header: {
+            Text(localization.L(L10n.Settings.localAITitle))
+        } footer: {
+            if !isFallbackActive {
+                Text(localization.L(L10n.Settings.localAIPrivacy))
+            }
         }
     }
 
     @ViewBuilder
-    private var sectionsBody: some View {
-            StandardSection(
-                title: localization.L(L10n.Settings.localAITitle), icon: ("sparkles", .purple),
-                // « Rien n'est envoyé ailleurs que sur votre serveur local »
-                // devient faux dès que le secours est actif : la phrase de
-                // confidentialité passe alors au bloc qui en est la cause.
-                footer: isFallbackActive ? nil : localization.L(L10n.Settings.localAIPrivacy)
-            ) {
-                VStack(alignment: .leading, spacing: 12) {
-                    if isProbing {
-                        HStack(spacing: 6) {
-                            ProgressView().controlSize(.small)
-                        }
-                    } else if probes.isEmpty {
-                        Text(localization.L(L10n.Settings.localAINoneDetected))
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        // Chaque brique détectée est cliquable : elle préremplit
-                        // l'URL et ses modèles — deux briques, deux lignes, le
-                        // choix appartient à l'utilisateur.
-                        ForEach(probes, id: \.baseURL.absoluteString) { probe in
-                            Button {
-                                baseURL = probe.baseURL.absoluteString
-                                models = probe.models
-                                if model.isEmpty || !probe.models.contains(model) {
-                                    model = probe.models.first ?? ""
-                                }
-                                testVerdictOK = nil
-                            } label: {
-                                Label(String(format: localization.L(L10n.Settings.localAIDetected),
-                                             probe.baseURL.absoluteString,
-                                             Int64(probe.models.count)),
-                                      systemImage: "circle.fill")
-                                    .font(AppDesign.Font.footnote)
-                                    .foregroundColor(.accentColor)
-                            }
-                            .buttonStyle(.plain).focusRing()
-                            .pointingHandCursor()
+    private var modelAdviceRow: some View {
+        switch LocalModelAdvisor.advise(ramGB: ramGB, installed: models) {
+        case .useInstalled(let tag):
+            LabeledContent {
+                Button(String(format: localization.L(L10n.Settings.localAIAdviceUse), tag)) {
+                    model = tag
+                }
+                .controlSize(.small)
+            } label: {
+                Text(String(format: localization.L(L10n.Settings.localAIAdviceInstalled), tag, Int64(ramGB)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        case .pull(let candidate):
+            VStack(alignment: .leading, spacing: 6) {
+                Text(String(format: localization.L(L10n.Settings.localAIAdvicePull),
+                            Int64(ramGB), candidate.tag,
+                            candidate.downloadGB.formatted(.number.precision(.fractionLength(0...1)))))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                HStack(spacing: 8) {
+                    Text("ollama pull \(candidate.tag)")
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+
+                    Spacer()
+
+                    Button(localization.L(didCopyPullCommand ? L10n.Settings.localAICopied
+                                                             : L10n.Settings.localAICopy)) {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString("ollama pull \(candidate.tag)", forType: .string)
+                        withMotion { didCopyPullCommand = true }
+                        Task {
+                            try? await Task.sleep(nanoseconds: 2_000_000_000)
+                            withMotion { didCopyPullCommand = false }
                         }
                     }
+                    .controlSize(.small)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(localization.L(L10n.Settings.localAIURL)).font(AppDesign.Font.body)
-                        TextField("http://localhost:11434", text: $baseURL)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .font(AppDesign.Font.monoCaption)
-                    }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(localization.L(L10n.Settings.localAIModel)).font(AppDesign.Font.body)
-                            if !models.isEmpty {
-                                // Les modèles vus sur ce serveur, en choix
-                                // rapide — le champ reste la voie de saisie
-                                // libre, jamais remplacé.
-                                Menu(localization.L(L10n.Settings.localAIModel)) {
-                                    ForEach(models, id: \.self) { name in
-                                        Button(name) { model = name }
-                                    }
-                                }
-                                .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
-                                .fixedSize()
-                            }
+                    if probes.isEmpty, let url = URL(string: "https://ollama.com/download") {
+                        Button(localization.L(L10n.Settings.localAIInstallOllama)) {
+                            NSWorkspace.shared.open(url)
                         }
-                        TextField("qwen2.5", text: $model)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                            .font(AppDesign.Font.monoCaption)
-                        // Un modèle à raisonnement épuise le budget de jetons
-                        // en délibérant : la réponse revient tronquée et le
-                        // client la rejette. Le dire ici, pas après un lot.
-                        if modelThinks {
-                            Label(localization.L(L10n.Settings.localAIModelThinks),
-                                  systemImage: "exclamationmark.triangle.fill")
-                                .font(AppDesign.Font.footnote)
-                                .foregroundColor(.orange)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        // Ollama fraîchement installé n'a aucun modèle, et le
-                        // bon nom n'est pas devinable. L'aide ne s'affiche que
-                        // tant que le champ est vide : une fois réglé, elle
-                        // n'a plus rien à dire.
-                        if model.isEmpty { modelAdvice }
-                    }
-
-                    HStack(spacing: 8) {
-                        Button {
-                            testConnection()
-                        } label: {
-                            Text(localization.L(L10n.Settings.localAITest))
-                        }
-                        .disabled(baseURL.isEmpty)
-                        if testVerdictOK == true {
-                            Text(localization.L(L10n.Settings.localAIOK))
-                                .font(AppDesign.Font.footnote)
-                                .foregroundColor(.green)
-                        } else if testVerdictOK == false {
-                            // Pas « aucun serveur détecté » : l'utilisateur
-                            // vient de saisir une URL, c'est d'elle qu'on parle.
-                            Text(localization.L(L10n.Settings.localAITestFailed))
-                                .font(AppDesign.Font.footnote)
-                                .foregroundColor(.secondary)
-                        }
+                        .controlSize(.small)
                     }
                 }
             }
-
-            fallbackSection
-
-            StandardSection(title: localization.L(L10n.Settings.glossaryTitle), icon: ("character.book.closed.fill", .brown)) {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        if let count = glossaryCount, let date = glossaryDate {
-                            Text(String(format: localization.L(L10n.Settings.glossaryInfo),
-                                        Int64(count),
-                                        date.formatted(date: .abbreviated, time: .shortened)))
-                                .font(AppDesign.Font.caption)
-                                .foregroundColor(.secondary)
-                        } else {
-                            Text(localization.L(L10n.Settings.glossaryNone))
-                                .font(AppDesign.Font.footnote)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
-                        Button {
-                            rebuildGlossary()
-                        } label: {
-                            if isRebuildingGlossary {
-                                ProgressView().controlSize(.small)
-                            } else {
-                                Text(localization.L(L10n.Settings.glossaryRebuild))
-                            }
-                        }
-                        .disabled(isRebuildingGlossary)
-                    }
-                }
-            }
+        }
     }
 
-    // MARK: - Secours en ligne
+    // MARK: - Online Fallback (DeepL)
 
-    /// Le secours part-il vraiment ? La même question que
-    /// `vm.isFallbackEnabled`, posée sur l'`@AppStorage` local pour que la
-    /// vue se redessine à l'instant où la case change.
     private var isFallbackActive: Bool { fallbackEnabled && vm.hasDeepLKey }
 
-    /// La phrase de confidentialité suit l'état, y compris le cas où DeepL
-    /// est le **seul** moteur : dire « quand l'IA locale échoue » à qui n'en
-    /// a pas serait faux, et c'est justement la configuration la plus
-    /// probable sur une machine qui ne fait pas tourner de modèle.
     private var fallbackPrivacy: String {
         guard isFallbackActive else { return localization.L(L10n.Settings.fallbackPrivacyOff) }
         return vm.isLocalAIConfigured
@@ -236,114 +217,129 @@ struct LocalAISettingsSection: View {
     }
 
     private var fallbackSection: some View {
-        StandardSection(title: localization.L(L10n.Settings.fallbackTitle), icon: ("arrow.triangle.branch", .gray),
-                        footer: fallbackPrivacy) {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(localization.L(L10n.Settings.fallbackKey)).font(AppDesign.Font.body)
-                    // Même forme que la clé Nexus : une fois la clé enregistrée,
-                    // le champ cède la place à un masque. Il restait saisissable
-                    // ici, avec son bouton « Enregistrer » — on pouvait donc
-                    // écraser une clé en place sans l'avoir voulu, et rien ne
-                    // montrait qu'il y en avait déjà une, sinon la ligne verte
-                    // plus bas.
-                    if vm.hasDeepLKey {
-                        HStack(spacing: 8) {
-                            Text("••••••••••••")
-                                .font(AppDesign.Font.monoCaption)
-                                .foregroundColor(.secondary)
-                            Spacer()
-                            Button(localization.L(L10n.Settings.fallbackGetKey)) {
-                                NSWorkspace.shared.open(DeepLDesktop.apiKeyPageURL)
-                            }
+        Section {
+            if vm.hasDeepLKey {
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        Button(localization.L(L10n.Settings.fallbackGetKey)) {
+                            NSWorkspace.shared.open(DeepLDesktop.apiKeyPageURL)
                         }
-                    } else {
-                        HStack(spacing: 8) {
-                            SecureField("", text: $fallbackKeyDraft)
-                                .textFieldStyle(RoundedBorderTextFieldStyle())
-                                .font(AppDesign.Font.monoCaption)
-                            Button(localization.L(L10n.Settings.fallbackSave)) { saveFallbackKey() }
-                                .disabled(fallbackKeyDraft
-                                    .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                            // La page que la documentation de DeepL nomme
-                            // elle-même ; sans session, elle mène à la connexion,
-                            // d'où l'offre gratuite est accessible.
-                            Button(localization.L(L10n.Settings.fallbackGetKey)) {
-                                NSWorkspace.shared.open(DeepLDesktop.apiKeyPageURL)
-                            }
+                        Button(localization.L(L10n.Settings.fallbackClear), role: .destructive) {
+                            vm.clearDeepLKey()
+                            fallbackKeyDraft = ""
+                            fallbackEnabled = false
+                            fallbackUsage = nil
+                            fallbackTestError = nil
                         }
                     }
-                    // Dit seulement quand l'application est là. Une résolution
-                    // vide ne prouve pas l'absence, donc on n'affirme rien.
-                    if isDeepLAppInstalled {
-                        Text(localization.L(L10n.Settings.fallbackDesktopApp))
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                } label: {
+                    Text(localization.L(L10n.Settings.fallbackKey))
+                    Text(localization.L(L10n.Settings.fallbackSaved))
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    LabeledContent(localization.L(L10n.Settings.fallbackKey)) {
+                        SecureField("", text: $fallbackKeyDraft)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(maxWidth: 280)
+                            .autocorrectionDisabled(true)
+                            .textContentType(.password)
                     }
-                    if vm.hasDeepLKey {
-                        HStack(spacing: 8) {
-                            Text(localization.L(L10n.Settings.fallbackSaved))
-                                .font(AppDesign.Font.footnote)
-                                .foregroundColor(.green)
-                            Button(localization.L(L10n.Settings.fallbackClear)) {
-                                vm.clearDeepLKey()
-                                // Le champ réapparaît : le laisser prérempli
-                                // de ce qu'on venait de saisir rendrait la
-                                // suppression douteuse.
-                                fallbackKeyDraft = ""
-                                // Une case cochée sans clé n'aurait plus de
-                                // sens : la décocher évite qu'elle se
-                                // rallume toute seule à la prochaine clé.
-                                fallbackEnabled = false
-                                fallbackUsage = nil
-                                fallbackTestError = nil
-                            }
-                            .buttonStyle(.link).focusRing(cornerRadius: 4)
+
+                    HStack(spacing: 8) {
+                        Text(localization.L(isDeepLAppInstalled ? L10n.Settings.fallbackDesktopApp
+                                                                : L10n.Settings.fallbackNeedsKey))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button(localization.L(L10n.Settings.fallbackGetKey)) {
+                            NSWorkspace.shared.open(DeepLDesktop.apiKeyPageURL)
                         }
-                    } else {
-                        Text(localization.L(L10n.Settings.fallbackNeedsKey))
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Button(localization.L(L10n.Settings.fallbackSave)) {
+                            saveFallbackKey()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(fallbackKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
+            }
 
-                HStack(spacing: 8) {
-                    Button(localization.L(L10n.Settings.fallbackTest)) { testFallback() }
-                        .disabled(!vm.hasDeepLKey || isTestingFallback)
-                    if isTestingFallback {
+            if vm.hasDeepLKey {
+                LabeledContent {
+                    HStack(spacing: 8) {
+                        if isTestingFallback {
+                            ProgressView().controlSize(.small)
+                        } else if let usage = fallbackUsage {
+                            Text(String(format: localization.L(L10n.Settings.fallbackQuota),
+                                        Int64(usage.used), Int64(usage.limit)))
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        } else if let error = fallbackTestError {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
+                        Button(localization.L(L10n.Settings.fallbackTest)) {
+                            testFallback()
+                        }
+                        .disabled(isTestingFallback)
+                    }
+                } label: {
+                    Text(localization.L(L10n.Settings.fallbackSaved))
+                        .foregroundStyle(.green)
+                }
+            }
+
+            Toggle(
+                localization.L(vm.isLocalAIConfigured ? L10n.Settings.fallbackEnable
+                                                      : L10n.Settings.fallbackEnableNoLocal),
+                isOn: $fallbackEnabled
+            )
+            .disabled(!vm.hasDeepLKey)
+        } header: {
+            Text(localization.L(L10n.Settings.fallbackTitle))
+        } footer: {
+            Text(fallbackPrivacy)
+        }
+    }
+
+    // MARK: - Glossary
+
+    private var glossarySection: some View {
+        Section(localization.L(L10n.Settings.glossaryTitle)) {
+            LabeledContent {
+                Button {
+                    rebuildGlossary()
+                } label: {
+                    if isRebuildingGlossary {
                         ProgressView().controlSize(.small)
-                    } else if let usage = fallbackUsage {
-                        // Le plafond vient du service : le coder en dur
-                        // mentirait au premier changement d'offre.
-                        Text(String(format: localization.L(L10n.Settings.fallbackQuota),
-                                    Int64(usage.used), Int64(usage.limit)))
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
-                    } else if let error = fallbackTestError {
-                        Text(error)
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(localization.L(L10n.Settings.glossaryRebuild))
                     }
                 }
-
-                Toggle(localization.L(vm.isLocalAIConfigured ? L10n.Settings.fallbackEnable
-                                                   : L10n.Settings.fallbackEnableNoLocal),
-                       isOn: $fallbackEnabled)
-                    .disabled(!vm.hasDeepLKey)
-                    .font(AppDesign.Font.body)
+                .disabled(isRebuildingGlossary)
+            } label: {
+                if let count = glossaryCount, let date = glossaryDate {
+                    Text(String(format: localization.L(L10n.Settings.glossaryInfo),
+                                Int64(count),
+                                date.formatted(date: .abbreviated, time: .shortened)))
+                } else {
+                    Text(localization.L(L10n.Settings.glossaryNone))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
+
+    // MARK: - Actions
 
     private func saveFallbackKey() {
         let key = fallbackKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !key.isEmpty else { return }
         fallbackUsage = nil
         fallbackTestError = vm.setDeepLKey(key) ? nil : localization.L(L10n.Settings.fallbackFailed)
-        // Le champ se vide : la clé vit au trousseau, pas dans la vue.
         fallbackKeyDraft = ""
     }
 
@@ -360,98 +356,20 @@ struct LocalAISettingsSection: View {
             let session = LocalLLMEndpoint.makeSession(timeout: 20)
             defer { session.finishTasksAndInvalidate() }
             do {
-                fallbackUsage = try await DeepLClient.usage(credentials: credentials,
-                                                            session: session)
+                fallbackUsage = try await DeepLClient.usage(credentials: credentials, session: session)
             } catch DeepLClient.UsageError.unauthorized {
                 fallbackTestError = localization.L(L10n.Settings.fallbackFailed)
             } catch {
-                // Ni la clé ni l'URL : un service muet ou une réponse
-                // illisible ne disent rien de la clé, et l'annoncer refusée
-                // enverrait l'utilisateur la changer pour rien.
                 fallbackTestError = localization.L(L10n.Settings.fallbackUnreachable)
             }
         }
     }
 
-    /// Quel modèle prendre, pour cette machine et ce qui est déjà installé.
-    /// Un modèle déjà présent qui convient vaut mieux que six gigaoctets à
-    /// télécharger ; sinon, la commande exacte, copiable — on ne demande pas
-    /// à l'utilisateur de retaper un tag sans se tromper.
-    @ViewBuilder
-    private var modelAdvice: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            switch LocalModelAdvisor.advise(ramGB: ramGB, installed: models) {
-            case .useInstalled(let tag):
-                Text(String(format: localization.L(L10n.Settings.localAIAdviceInstalled),
-                            tag, Int64(ramGB)))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(String(format: localization.L(L10n.Settings.localAIAdviceUse), tag)) {
-                    model = tag
-                }
-                .controlSize(.small)
-            case .pull(let candidate):
-                Text(String(format: localization.L(L10n.Settings.localAIAdvicePull),
-                            Int64(ramGB), candidate.tag,
-                            candidate.downloadGB.formatted(
-                                .number.precision(.fractionLength(0...1)))))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
-                    Text("ollama pull \(candidate.tag)")
-                        .font(AppDesign.Font.monoFootnote)
-                        .textSelection(.enabled)
-                    Button(localization.L(didCopyPullCommand ? L10n.Settings.localAICopied
-                                                   : L10n.Settings.localAICopy)) {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString("ollama pull \(candidate.tag)",
-                                                       forType: .string)
-                        // « Copié » deux secondes, comme le flash de la clé
-                        // Nexus — mais sans `DispatchQueue`, que le cliquet
-                        // des conventions cherche justement à faire reculer.
-                        withMotion { didCopyPullCommand = true }
-                        Task {
-                            try? await Task.sleep(nanoseconds: 2_000_000_000)
-                            withMotion { didCopyPullCommand = false }
-                        }
-                    }
-                    .controlSize(.small)
-                }
-                // Le lien n'a de sens que si rien n'a répondu : avec un
-                // serveur détecté, Ollama est déjà là.
-                if probes.isEmpty, let url = URL(string: "https://ollama.com/download") {
-                    Button(localization.L(L10n.Settings.localAIInstallOllama)) {
-                        NSWorkspace.shared.open(url)
-                    }
-                    .buttonStyle(.plain).focusRing()
-                    .foregroundColor(.accentColor)
-                    .font(AppDesign.Font.footnote)
-                    .pointingHandCursor()
-                }
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.secondary.opacity(0.08))
-        .cornerRadius(6)
-    }
-
-    /// La brique sondée que `text` désigne — appariée sur le **port**, pas
-    /// sur l'ordre du sondage. Comparer les hôtes serait un piège : les
-    /// briques connues s'annoncent en `127.0.0.1`, l'invite du champ propose
-    /// `localhost`, et `validate` accepte aussi `::1` et tout `127.x.x.x`.
-    /// Trois écritures de la même machine — seul le port distingue Ollama de
-    /// LM Studio, et l'endpoint est loopback par construction.
     private func probeMatching(_ text: String) -> LocalLLMClient.ProbeResult? {
         guard let url = LocalLLMEndpoint.validate(text) else { return nil }
         return probes.first { $0.baseURL.port == url.port }
     }
 
-    /// Demande au serveur ce qu'il sait du modèle réglé. Silencieux quand il
-    /// ne sait rien (LM Studio n'a pas cette route) : une information absente
-    /// n'est pas un avertissement.
     private func refreshModelSuitability() async {
         guard let url = LocalLLMEndpoint.validate(baseURL), !model.isEmpty else {
             modelThinks = false
@@ -459,8 +377,7 @@ struct LocalAISettingsSection: View {
         }
         let session = LocalLLMEndpoint.makeSession(timeout: 5)
         defer { session.finishTasksAndInvalidate() }
-        let report = await OllamaCapabilities.fetch(model: model, baseURL: url,
-                                                    session: session)
+        let report = await OllamaCapabilities.fetch(model: model, baseURL: url, session: session)
         modelThinks = report?.thinks ?? false
     }
 
