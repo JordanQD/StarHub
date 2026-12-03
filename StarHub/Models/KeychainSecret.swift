@@ -15,21 +15,14 @@ public struct KeychainSecret: Sendable {
         self.account = account
     }
 
-    /// Le service **historique**, celui de l'application d'origine. Conservé
-    /// comme secours : une clé enregistrée avant le changement d'identifiant y
-    /// dort encore, et la perdre obligerait l'utilisateur à la ressaisir.
     public static let legacyService = "com.appleboiy.StarHubTH"
+    public static let previousServices = ["com.mrbabilo.StarHubFR", "com.appleboiy.StarHubTH"]
 
-    /// La clé d'API Nexus, sous le service **propre au fork** depuis le
-    /// changement d'identifiant de bundle. `read()` retombe sur le service
-    /// historique et y **recopie** ce qu'il trouve : le détour ne se rejoue
-    /// pas, et l'ancienne entrée reste en place pour l'application d'origine.
     public static let nexusApiKey = KeychainSecret(
-        service: "com.mrbabilo.StarHubFR", account: "nexusApiKey")
+        service: "com.jordanqd.StarHub", account: "nexusApiKey")
 
-    /// La clé d'API DeepL, sous le même service.
     public static let deepLApiKey = KeychainSecret(
-        service: "com.mrbabilo.StarHubFR", account: "deeplApiKey")
+        service: "com.jordanqd.StarHub", account: "deeplApiKey")
 
     private var baseQuery: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
@@ -44,16 +37,15 @@ public struct KeychainSecret: Sendable {
         var item: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
               let data = item as? Data else {
-            // **Secours sur l'ancien service, une fois.** La clé y a été écrite
-            // par une version antérieure au changement d'identifiant de bundle.
-            // On la recopie sous le nouveau service pour que ce détour ne se
-            // rejoue pas — et on laisse l'ancienne en place : l'application
-            // d'origine, si elle est installée, en a encore l'usage.
-            guard service != Self.legacyService else { return nil }
-            let legacy = KeychainSecret(service: Self.legacyService, account: account)
-            guard let inherited = legacy.read() else { return nil }
-            _ = write(inherited)
-            return inherited
+            guard !Self.previousServices.contains(service) else { return nil }
+            for previous in Self.previousServices {
+                let legacy = KeychainSecret(service: previous, account: account)
+                if let inherited = legacy.read() {
+                    _ = write(inherited)
+                    return inherited
+                }
+            }
+            return nil
         }
         return String(data: data, encoding: .utf8)
     }

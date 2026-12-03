@@ -32,21 +32,39 @@ private func formatSignature(_ text: String) -> [String: Int] {
     return signature
 }
 
-private func strings(_ locale: String) throws -> [String: String] {
-    let url = URL(fileURLWithPath: "assets/\(locale).lproj/Localizable.strings")
-    let data = try Data(contentsOf: url)
-    guard let result = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String] else {
-        throw CocoaError(.propertyListReadCorrupt, userInfo: [NSURLErrorKey: url])
+struct StringCatalog: Decodable {
+    struct Entry: Decodable {
+        struct Localization: Decodable {
+            struct StringUnit: Decodable {
+                let value: String
+            }
+            let stringUnit: StringUnit?
+        }
+        let localizations: [String: Localization]?
     }
-    return result
+    let strings: [String: Entry]
 }
 
-let reference = try strings(locales[0])
+let catalogURL = URL(fileURLWithPath: "assets/Localizable.xcstrings")
+let catalogData = try Data(contentsOf: catalogURL)
+let catalog = try JSONDecoder().decode(StringCatalog.self, from: catalogData)
+
+var tables: [String: [String: String]] = [:]
+for locale in locales { tables[locale] = [:] }
+for (key, entry) in catalog.strings {
+    for locale in locales {
+        if let value = entry.localizations?[locale]?.stringUnit?.value {
+            tables[locale]?[key] = value
+        }
+    }
+}
+
+let reference = tables[locales[0]] ?? [:]
 let referenceKeys = Set(reference.keys)
 var errors: [String] = []
 
 for locale in locales.dropFirst() {
-    let translations = try strings(locale)
+    let translations = tables[locale] ?? [:]
     let keys = Set(translations.keys)
     for key in referenceKeys.subtracting(keys).sorted() { errors.append("\(locale): missing \(key)") }
     for key in keys.subtracting(referenceKeys).sorted() { errors.append("\(locale): unexpected \(key)") }
@@ -69,7 +87,7 @@ for key in Set(declared).subtracting(referenceKeys).sorted() {
 }
 
 if errors.isEmpty {
-    print("Verified \(referenceKeys.count) keys across \(locales.count) localizations.")
+    print("Verified \(referenceKeys.count) keys across \(locales.count) localizations in Localizable.xcstrings.")
 } else {
     for error in errors { print(error) }
     exit(EXIT_FAILURE)

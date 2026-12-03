@@ -5238,7 +5238,7 @@ final class StarHubTHViewModel {
     private(set) var releaseCheckFailedMessage: String?
 
     private static let appReleaseURL = URL(string:
-        "https://api.github.com/repos/mrbabilo/StarHubFR/releases/latest")!
+        "https://api.github.com/repos/JordanQD/StarHub/releases/latest")!
 
     func checkForAppRelease(bypassThrottle: Bool = false) {
         guard !releaseCheckInFlight else { return }

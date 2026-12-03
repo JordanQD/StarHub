@@ -199,7 +199,7 @@ public enum HelpLink: Equatable, Sendable {
     case external(URL)
     case ignored
 
-    private static let repository = "https://github.com/mrbabilo/StarHubFR"
+    private static let repository = "https://github.com/JordanQD/StarHub"
 
     public static func resolve(_ url: URL, in sections: [HelpSection]) -> HelpLink {
         if let scheme = url.scheme, ["http", "https", "mailto"].contains(scheme) {

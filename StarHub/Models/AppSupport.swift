@@ -47,7 +47,7 @@ public enum AppSupport {
     /// compris. Le chemin, lui, reste rendu normalement — seuls les effets de
     /// bord sont retenus.
     static var isHostedByTheApp: Bool {
-        Bundle.main.bundleIdentifier == "com.mrbabilo.StarHubFR"
+        Bundle.main.bundleIdentifier == "com.jordanqd.StarHub"
     }
 
     private static func resolve() -> URL? {

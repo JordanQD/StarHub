@@ -41,6 +41,14 @@ public enum DefaultsMigration {
         "registryMigrationV2Done", "showDeveloperLogs", "showThaiTranslationHub",
         "starhubFR.releaseLastCheckedAt", "starhubFR.releaseLastKnown",
         "starhubFR.releaseLastSeenTag",
+        "translationTargetLanguage", "onboardingCompleted", "settingsGroup",
+        "restoreModDataOnUpdate",
+    ]
+
+    /// Legacy domains migrated into `com.jordanqd.StarHub` in priority order.
+    public static let previousDomains = [
+        "com.mrbabilo.StarHubFR",
+        "com.appleboiy.StarHubTH",
     ]
 
     /// Le domaine de l'application d'origine, dont le fork a hérité jusqu'au
@@ -50,7 +58,7 @@ public enum DefaultsMigration {
     /// Marqueur de reprise, posé dans le **nouveau** domaine. Délibérément
     /// **hors `ownedKeys`** : il décrit l'installation courante, pas une donnée
     /// à hériter — le recopier ferait croire à une reprise déjà faite.
-    public static let completionMarker = "starhubFR.legacyDefaultsImported"
+    public static let completionMarker = "starhub.legacyDefaultsImportedV2"
 
     /// La reprise, **une fois par installation**.
     ///
@@ -94,11 +102,16 @@ public enum DefaultsMigration {
     /// propriété liseuse defaults déclarée AVANT lui serait semée de valeurs
     /// pré-migration. Le second appel ne coûte rien.
     public static let runOnce: Void = {
-        let copied = importLegacyIfNeeded(from: UserDefaults(suiteName: legacyDomain),
-                                          to: .standard)
-        if copied > 0 {
-            NSLog("StarHubFR : %lu préférence(s) reprises de l'installation précédente",
-                  copied)
+        guard !UserDefaults.standard.bool(forKey: completionMarker) else { return }
+        defer { UserDefaults.standard.set(true, forKey: completionMarker) }
+        var totalCopied = 0
+        for domain in previousDomains {
+            if let source = UserDefaults(suiteName: domain) {
+                totalCopied += copy(from: source, to: .standard, keys: ownedKeys)
+            }
+        }
+        if totalCopied > 0 {
+            NSLog("StarHub : %lu preference(s) migrated from previous installation", totalCopied)
         }
     }()
 

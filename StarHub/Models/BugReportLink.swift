@@ -8,7 +8,7 @@ import Foundation
 /// Rien d'autre ne part dans l'adresse : ni journaux ni chemins, qui portent
 /// le nom de l'utilisateur. Il relit et envoie lui-même le formulaire.
 public enum BugReportLink {
-    static let newIssue = "https://github.com/mrbabilo/StarHubFR/issues/new"
+    static let newIssue = "https://github.com/JordanQD/StarHub/issues/new"
 
     public static func url(appVersion: String, build: String?,
                            macOS: OperatingSystemVersion, appleSilicon: Bool) -> URL {

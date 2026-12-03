@@ -13,7 +13,7 @@ final class LocalizationStore: ObservableObject, Sendable {
     /// Identifiant de la langue de l'interface, pour les fonctionnalités qui
     /// choisissent aussi des libellés dans les ressources d'un mod.
     var currentLanguage: String {
-        bundle.preferredLocalizations.first ?? bundle.developmentLocalization ?? "fr"
+        bundle.preferredLocalizations.first ?? bundle.developmentLocalization ?? "en"
     }
 
     var guideURL: URL? {

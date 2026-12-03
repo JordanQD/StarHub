@@ -3,23 +3,17 @@ import SwiftUI
 struct SettingsAppInfoSection: View {
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
-    @State private var showsChangelog = false
 
     var body: some View {
         Section(localization.L(L10n.Home.appInfo)) {
-            LabeledContent(localization.L(L10n.Main.appChangelog)) {
-                HStack(spacing: 10) {
-                    Text(String(format: localization.L(L10n.Settings.appVersion), currentAppVersion))
-                        .foregroundStyle(.secondary)
-                    Button(localization.L(L10n.Main.appChangelog)) {
-                        showsChangelog = true
-                    }
-                    .controlSize(.small)
-                }
+            LabeledContent(localization.L(L10n.Mods.sortVersion)) {
+                Text("v\(currentAppVersion)")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
             }
 
             LabeledContent(localization.L(L10n.Home.developer)) {
-                Text("AppleBoiy · mrbabilo")
+                Text("JordanQD (AppleBoiy · mrbabilo)")
                     .foregroundStyle(.secondary)
             }
 
@@ -48,9 +42,6 @@ struct SettingsAppInfoSection: View {
                         .foregroundStyle(.red)
                 }
             }
-        }
-        .sheet(isPresented: $showsChangelog) {
-            AppChangelogView(localization: localization)
         }
     }
 
