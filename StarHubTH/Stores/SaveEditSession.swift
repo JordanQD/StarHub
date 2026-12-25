@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import Observation
 
@@ -27,6 +28,12 @@ final class SaveEditSession {
     private(set) var catalog: GameCatalog?
     private(set) var catalogProblem: CatalogProblem?
     private var catalogRequested = false
+    /// B6-C3 — les planches d'icônes, lues juste après un catalogue réussi ;
+    /// `nil` tant qu'elles ne sont pas arrivées, ou si le catalogue a échoué.
+    private(set) var iconSheets: ItemIconSheets?
+    /// Les images déjà découpées, par clé de planche : appelée depuis le corps
+    /// des vues, la découpe ne doit rien republier.
+    @ObservationIgnored private var iconCache: [String: CGImage] = [:]
     /// Lue à chaque décompte, pas figée : le choix d'un avatar enregistre la
     /// note en cours, qui cesse alors de compter.
     private let notes: SaveNotesStore
@@ -48,12 +55,17 @@ final class SaveEditSession {
     }
 
     /// Lit le catalogue une seule fois, hors du fil principal ; le résultat est
-    /// posé ici, sur l'acteur principal. Un second appel ne relit rien.
-    func loadCatalog(_ loader: @escaping @Sendable () -> Result<GameCatalog, CatalogProblem>) async {
+    /// posé ici, sur l'acteur principal. Un second appel ne relit rien. Les
+    /// planches d'icônes suivent, dans une seconde tâche détachée, **après un
+    /// catalogue réussi seulement** : un catalogue en échec n'en lit aucune.
+    func loadCatalog(_ loader: @escaping @Sendable () -> Result<GameCatalog, CatalogProblem>,
+                     icons: @escaping @Sendable (GameCatalog) -> ItemIconSheets) async {
         guard !catalogRequested else { return }
         catalogRequested = true
         switch await Task.detached(priority: .utility, operation: loader).value {
-        case .success(let loaded): catalog = loaded
+        case .success(let loaded):
+            catalog = loaded
+            iconSheets = await Task.detached(priority: .utility, operation: { icons(loaded) }).value
         case .failure(let problem): catalogProblem = problem
         }
     }
@@ -62,6 +74,18 @@ final class SaveEditSession {
     /// la partie. Affichage seulement, jamais écrit.
     func displayName(_ item: InventoryItem) -> String {
         catalog?.entry(for: item)?.displayName ?? item.name
+    }
+
+    /// L'icône d'une case (B6-C3), découpée à la demande puis gardée par clé
+    /// de planche. `nil` sans catalogue, sans planches, ou si l'objet n'y
+    /// figure pas (objet de mod, case hors planche) — jamais d'erreur.
+    /// Affichage seulement, jamais écrit.
+    func icon(_ item: InventoryItem) -> CGImage? {
+        guard let catalog, let iconSheets, let icon = iconSheets.icon(for: item, in: catalog) else { return nil }
+        if let cached = iconCache[icon.key] { return cached }
+        guard let image = icon.cgImage() else { return nil }
+        iconCache[icon.key] = image
+        return image
     }
 
     /// L'empreinte que l'écriture doit retrouver : celle de la lecture, dès que le

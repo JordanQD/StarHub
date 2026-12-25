@@ -14,6 +14,9 @@ where the exact log format was verified.
 
 ### Added
 
+- Save editor: items in the backpack and chests show their in-game icon
+  (vanilla sheets).
+
 - **Game item names in the save editor's bag and chests (B4)**: items now
   show the name the game itself displays, in the game's language (read from
   the installed game's files, `startup_preferences` language, else the app's) —

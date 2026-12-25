@@ -87,7 +87,10 @@ struct SaveChestsView: View {
     private func editableRow(chest index: Int, slot: Int) -> some View {
         let item = session.chests[index].items[slot]
         return SplitRow(spacing: AppDesign.Spacing.sm) {
-            Text(session.displayName(item))
+            HStack(spacing: AppDesign.Spacing.sm) {
+                ItemIconView(image: session.icon(item))
+                Text(session.displayName(item))
+            }
         } trailing: {
             if item.isObject {
                 Text(localization.L(L10n.Saves.itemQuantity))
@@ -125,7 +128,10 @@ struct SaveChestsView: View {
                 } else {
                     List(held) { item in
                         SplitRow(spacing: AppDesign.Spacing.sm) {
-                            Text(session.displayName(item))
+                            HStack(spacing: AppDesign.Spacing.sm) {
+                                ItemIconView(image: session.icon(item))
+                                Text(session.displayName(item))
+                            }
                         } trailing: {
                             if item.isObject { Text("× \(item.stack)").foregroundColor(.secondary) }
                         }

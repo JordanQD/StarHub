@@ -58,11 +58,15 @@ struct SaveDetailView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .controlBackgroundColor))
-        // B4 — les noms du jeu, une lecture par session, hors du fil principal.
+        // B4 — les noms du jeu, une lecture par session, hors du fil principal ;
+        // B6-C3 — les planches d'icônes suivent, seulement si le catalogue a réussi.
         .task(id: navigation.editSession.map(ObjectIdentifier.init)) {
             guard let session = navigation.editSession else { return }
             let gameDir = viewModel.gameDir, language = localization.currentLanguage
-            await session.loadCatalog { GameCatalog.load(gameDir: gameDir, appLanguage: language) }
+            await session.loadCatalog({ GameCatalog.load(gameDir: gameDir, appLanguage: language) }) { catalog in
+                GameCatalog.contentFolder(gameDir: gameDir).map { ItemIconSheets.load(gameContent: $0, catalog: catalog) }
+                    ?? ItemIconSheets(sheets: [:])
+            }
         }
         .alert(confirmationTitle,
                isPresented: Binding(get: { confirmation != nil },

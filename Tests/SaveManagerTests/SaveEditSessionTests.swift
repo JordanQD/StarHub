@@ -157,11 +157,61 @@ import Testing
         let objects = XnbValue.dictionary([XnbPair(key: .string("24"), value: .object([
             "Name": .string("Parsnip"), "DisplayName": .string("Panais"), "Category": .int(-75)]))])
         let catalog = GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
-        await session.loadCatalog { .success(catalog) }
-        await session.loadCatalog { .failure(.gameNotFound) }
+        await session.loadCatalog({ .success(catalog) }) { _ in ItemIconSheets(sheets: [:]) }
+        await session.loadCatalog({ .failure(.gameNotFound) }) { _ in ItemIconSheets(sheets: [:]) }
         #expect(session.displayName(session.inventory[0]) == "Panais")
         #expect(session.catalogProblem == nil)
         #expect(session.inventory[0].name == "Parsnip")
         #expect(session.changeCount == 0)
+    }
+
+    /// B6-C3 — les planches d'icônes arrivent après un catalogue réussi
+    /// seulement, l'icône se coupe à la demande.
+    @Test func iconsLoadAfterTheCatalog() async {
+        let session = SaveEditSession(save: save("icons"), notes: SaveNotesStore())
+        session.load(Self.contents())
+        // Ni catalogue ni planches arrivés : pas d'icône.
+        #expect(session.icon(session.inventory[0]) == nil)
+        let objects = XnbValue.dictionary([XnbPair(key: .string("24"), value: .object([
+            "Name": .string("Parsnip"), "DisplayName": .string("Panais"), "Category": .int(-75),
+            "SpriteIndex": .int(0)]))])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
+        let sheet = XnbTexture(width: 32, height: 32, rgba: [UInt8](repeating: 255, count: 32 * 32 * 4))
+        await session.loadCatalog({ .success(catalog) }) { _ in
+            ItemIconSheets(sheets: ["Maps/springobjects": sheet])
+        }
+        #expect(session.icon(session.inventory[0]) != nil)
+    }
+
+    /// B6-C3 — catalogue en échec : aucune planche lue, l'icône reste
+    /// absente, la ligne d'erreur suffit.
+    @Test func noIconsWithoutACatalog() async {
+        let spy = IconLoadSpy()
+        let session = SaveEditSession(save: save("noicons"), notes: SaveNotesStore())
+        session.load(Self.contents())
+        await session.loadCatalog({ .failure(.gameNotFound) }) { _ in
+            spy.aLoad()
+            return ItemIconSheets(sheets: [:])
+        }
+        #expect(spy.loads == 0)
+        #expect(session.catalogProblem == .gameNotFound)
+        #expect(session.icon(session.inventory[0]) == nil)
+    }
+
+    /// Compteur d'appels du chargeur d'icônes : sa fermeture `@Sendable`
+    /// court sur une tâche détachée, le compteur vit sous verrou.
+    private final class IconLoadSpy: @unchecked Sendable {
+        private let lock = NSLock()
+        private var count = 0
+
+        var loads: Int {
+            lock.lock(); defer { lock.unlock() }
+            return count
+        }
+
+        func aLoad() {
+            lock.lock(); defer { lock.unlock() }
+            count += 1
+        }
     }
 }

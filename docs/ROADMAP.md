@@ -824,6 +824,13 @@ garde X138, backup avant écriture, lecture et écriture sans perte
       et édités dans la page d'une partie. Affichage seulement, jamais écrit.
       **Reste** : quêtes, lieux, habitants, courrier, événements ; les icônes
       des objets (plans C et D : textures, données Content Patcher des mods).
+      **Avancement 2026-12-25** : icônes du jeu dans le sac et les coffres de
+      l'éditeur (partie C) — textures `Texture2D` lues (`XnbTexture`),
+      planches chargées une fois par session après le catalogue et découpées
+      par case (`ItemIconSheets`) ; objet sans planche ou hors planche :
+      sans icône, sans erreur. **Reste** : quêtes, lieux, habitants,
+      courrier, événements ; les icônes des mods (plan D : données
+      Content Patcher).
 - [ ] **B6-T5 — Images du jeu pour les catalogues.** Lecture des textures
       XNB (compressions LZX et LZ4) pour afficher les objets et les
       portraits. Le plus gros morceau ; à peser contre un catalogue sans

@@ -26,10 +26,13 @@ struct SaveEditorInventorySection: View {
                 let item = session.inventory[index]
                 if item.isObject {
                     SplitRow(spacing: AppDesign.Spacing.sm) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(session.displayName(item))
-                            Text("\(localization.L(L10n.Saves.itemId)): \(item.itemId)")
-                                .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                        HStack(spacing: AppDesign.Spacing.sm) {
+                            ItemIconView(image: session.icon(item))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(session.displayName(item))
+                                Text("\(localization.L(L10n.Saves.itemId)): \(item.itemId)")
+                                    .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                            }
                         }
                     } trailing: {
                         Text(localization.L(L10n.Saves.itemQuantity))
@@ -44,11 +47,14 @@ struct SaveEditorInventorySection: View {
                     }
                 } else if !item.name.isEmpty {
                     SplitRow(spacing: AppDesign.Spacing.sm) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(session.displayName(item))
-                            if !item.itemId.isEmpty {
-                                Text("\(localization.L(L10n.Saves.itemId)): \(item.itemId)")
-                                    .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                        HStack(spacing: AppDesign.Spacing.sm) {
+                            ItemIconView(image: session.icon(item))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(session.displayName(item))
+                                if !item.itemId.isEmpty {
+                                    Text("\(localization.L(L10n.Saves.itemId)): \(item.itemId)")
+                                        .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                                }
                             }
                         }
                     } trailing: {
