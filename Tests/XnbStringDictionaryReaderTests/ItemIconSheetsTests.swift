@@ -70,7 +70,7 @@ struct ItemIconSheetsTests {
         }
         #expect(icon.width == 16)
         #expect(icon.height == 16)
-        #expect(icon.key == "Maps/springobjects#1")
+        #expect(icon.key == "Maps/springobjects#1#16")
         // Premier pixel = celui de (16, 0) de la planche : R = 16, G = 0.
         let offset = (0 * 32 + 16) * 4
         #expect(icon.rgba[0] == sheet.rgba[offset])
@@ -91,8 +91,8 @@ struct ItemIconSheetsTests {
         let tuna = sheets.icon(for: GameCatalogTests.item("130"), in: catalog)
         let chest = sheets.icon(for: GameCatalogTests.item("130", bigCraftable: true), in: catalog)
         // Le même numéro `130` : deux planches différentes, une case de 32 pour le gros objet.
-        #expect(tuna?.key == "Maps/springobjects#130")
-        #expect(chest?.key == "TileSheets/Craftables#130")
+        #expect(tuna?.key == "Maps/springobjects#130#16")
+        #expect(chest?.key == "TileSheets/Craftables#130#32")
         #expect(tuna?.width == 16)
         #expect(tuna?.height == 16)
         #expect(chest?.width == 16)
@@ -114,8 +114,42 @@ struct ItemIconSheetsTests {
         #expect(sheets.icon(for: GameCatalogTests.item("9"), in: catalog) == nil)
     }
 
+    /// Revue finale — une planche incohérente (octets ≠ largeur × hauteur × 4)
+    /// n'est jamais découpée : pas d'icône, surtout pas de crash.
+    @Test func anInconsistentSheetGivesNoIcon() {
+        let objects = GameCatalogTests.table([("1", GameCatalogTests.object("Berry", "Baie", sprite: 1))])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: GameCatalogTests.table([]),
+                                        language: "fr") { _ in nil }
+        let sheet = XnbTexture(width: 32, height: 32, rgba: [UInt8](repeating: 0, count: 10))
+        let sheets = ItemIconSheets(sheets: ["Maps/springobjects": sheet])
+        #expect(sheets.icon(for: GameCatalogTests.item("1"), in: catalog) == nil)
+    }
+
+    /// Revue finale — un objet et un gros objet d'un même mod partageant
+    /// planche et `SpriteIndex` : la hauteur de case distingue leurs clés,
+    /// ils ne partagent pas l'image du cache.
+    @Test func anObjectAndABigCraftableOnTheSameSheetHaveDifferentKeys() {
+        let objects = GameCatalogTests.table([
+            ("M", GameCatalogTests.object("Thing", "Chose", texture: .string("Mods\\Thing"), sprite: 3)),
+        ])
+        let bigs = GameCatalogTests.table([
+            ("N", .object(["Name": .string("Big Thing"), "DisplayName": .string("Grosse chose"),
+                           "Texture": .string("Mods\\Thing"), "SpriteIndex": .int(3)])),
+        ])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: bigs, language: "fr") { _ in nil }
+        let sheets = ItemIconSheets(sheets: ["Mods/Thing": Self.sheet(width: 32, height: 64)])
+        let thing = sheets.icon(for: GameCatalogTests.item("M"), in: catalog)
+        let bigThing = sheets.icon(for: GameCatalogTests.item("N", bigCraftable: true), in: catalog)
+        #expect(thing?.key == "Mods/Thing#3#16")
+        #expect(bigThing?.key == "Mods/Thing#3#32")
+        // La clé se calcule sans découper ; sans entrée de catalogue, pas de clé.
+        #expect(ItemIconSheets.iconKey(for: GameCatalogTests.item("M"), in: catalog) == "Mods/Thing#3#16")
+        #expect(ItemIconSheets.iconKey(for: GameCatalogTests.item("N", bigCraftable: true), in: catalog) == "Mods/Thing#3#32")
+        #expect(ItemIconSheets.iconKey(for: GameCatalogTests.item("unknown"), in: catalog) == nil)
+    }
+
     @Test func cgImageKeepsTheSize() {
-        let icon = ItemIcon(width: 16, height: 16, rgba: [UInt8](repeating: 0, count: 16 * 16 * 4), key: "test#0")
+        let icon = ItemIcon(width: 16, height: 16, rgba: [UInt8](repeating: 0, count: 16 * 16 * 4), key: "test#0#16")
         let image = icon.cgImage()
         #expect(image?.width == 16)
         #expect(image?.height == 16)

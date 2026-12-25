@@ -16,7 +16,8 @@ public struct XnbTexture: Sendable, Equatable {
         case notTexture(String)
         /// `SurfaceFormat` autre que `Color` (0).
         case unsupportedFormat(Int32)
-        /// Largeur ou hauteur nulle ou > 4096, ou taille annoncée ≠ largeur × hauteur × 4.
+        /// Largeur ou hauteur nulle ou > 4096, aucun mip, ou taille annoncée
+        /// ≠ largeur × hauteur × 4.
         case badSize
     }
 
@@ -42,11 +43,11 @@ public struct XnbTexture: Sendable, Equatable {
 
         let width = Int(try cursor.u32LE())
         let height = Int(try cursor.u32LE())
-        _ = try cursor.u32LE()                  // nombre de mips — seul le premier est lu
+        let mips = Int(try cursor.u32LE())       // mips déclarés — seul le premier est lu
         let size = Int(try cursor.u32LE())
 
         guard width > 0, height > 0, width <= maxDimension, height <= maxDimension,
-              size == width * height * 4 else {
+              mips >= 1, size == width * height * 4 else {
             throw XnbTextureError.badSize
         }
 

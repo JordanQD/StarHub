@@ -31,8 +31,9 @@ final class SaveEditSession {
     /// B6-C3 — les planches d'icônes, lues juste après un catalogue réussi ;
     /// `nil` tant qu'elles ne sont pas arrivées, ou si le catalogue a échoué.
     private(set) var iconSheets: ItemIconSheets?
-    /// Les images déjà découpées, par clé de planche : appelée depuis le corps
-    /// des vues, la découpe ne doit rien republier.
+    /// Les images déjà découpées, par clé d'icône
+    /// (`ItemIconSheets.iconKey`) : appelée depuis le corps des vues, la
+    /// découpe ne doit rien republier.
     @ObservationIgnored private var iconCache: [String: CGImage] = [:]
     /// Lue à chaque décompte, pas figée : le choix d'un avatar enregistre la
     /// note en cours, qui cesse alors de compter.
@@ -77,14 +78,18 @@ final class SaveEditSession {
     }
 
     /// L'icône d'une case (B6-C3), découpée à la demande puis gardée par clé
-    /// de planche. `nil` sans catalogue, sans planches, ou si l'objet n'y
-    /// figure pas (objet de mod, case hors planche) — jamais d'erreur.
+    /// d'icône — la clé est calculée **avant** la découpe (revue finale) :
+    /// un cache atteint ne redécoupe rien, la découpe n'a lieu qu'une fois
+    /// par clé. `nil` sans catalogue, sans planches, ou si l'objet n'y
+    /// figure pas (objet de mod, case hors planche, planche incohérente) —
+    /// jamais d'erreur.
     /// Affichage seulement, jamais écrit.
     func icon(_ item: InventoryItem) -> CGImage? {
-        guard let catalog, let iconSheets, let icon = iconSheets.icon(for: item, in: catalog) else { return nil }
-        if let cached = iconCache[icon.key] { return cached }
-        guard let image = icon.cgImage() else { return nil }
-        iconCache[icon.key] = image
+        guard let catalog, let iconSheets,
+              let key = ItemIconSheets.iconKey(for: item, in: catalog) else { return nil }
+        if let cached = iconCache[key] { return cached }
+        guard let icon = iconSheets.icon(for: item, in: catalog), let image = icon.cgImage() else { return nil }
+        iconCache[key] = image
         return image
     }
 

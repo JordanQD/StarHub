@@ -183,6 +183,26 @@ import Testing
         #expect(session.icon(session.inventory[0]) != nil)
     }
 
+    /// Revue finale B6-C — la clé de cache est consultée **avant** la
+    /// découpe : deux appels rendent la même instance `CGImage`, pas une
+    /// découpe neuve à chaque évaluation du corps des vues.
+    @Test func theIconCacheReturnsTheSameImage() async {
+        let session = SaveEditSession(save: save("iconcache"), notes: SaveNotesStore())
+        session.load(Self.contents())
+        let objects = XnbValue.dictionary([XnbPair(key: .string("24"), value: .object([
+            "Name": .string("Parsnip"), "DisplayName": .string("Panais"), "Category": .int(-75),
+            "SpriteIndex": .int(0)]))])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
+        let sheet = XnbTexture(width: 32, height: 32, rgba: [UInt8](repeating: 255, count: 32 * 32 * 4))
+        await session.loadCatalog({ .success(catalog) }) { _ in
+            ItemIconSheets(sheets: ["Maps/springobjects": sheet])
+        }
+        let first = session.icon(session.inventory[0])
+        let second = session.icon(session.inventory[0])
+        #expect(first != nil)
+        #expect(first === second)
+    }
+
     /// B6-C3 — catalogue en échec : aucune planche lue, l'icône reste
     /// absente, la ligne d'erreur suffit.
     @Test func noIconsWithoutACatalog() async {

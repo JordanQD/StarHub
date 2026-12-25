@@ -10,11 +10,12 @@ struct XnbTextureTests {
         "Microsoft.Xna.Framework.Content.Texture2DReader, Microsoft.Xna.Framework.Graphics, " +
         "Version=4.0.0.0, Culture=neutral, PublicKeyToken=842cf8be1de50553"
 
-    /// Corps `Texture2DReader` minimal : un seul mip, aucune ressource
-    /// partagée — layout mesuré par la note C0.
-    static func makeTextureXnb(format: Int = 0, width: Int, height: Int, pixels: [UInt8]) -> Data {
+    /// Corps `Texture2DReader` minimal : un seul mip par défaut, aucune
+    /// ressource partagée — layout mesuré par la note C0.
+    static func makeTextureXnb(format: Int = 0, width: Int, height: Int, mips: Int = 1,
+                               pixels: [UInt8]) -> Data {
         var body = XnbFixture.u32(format) + XnbFixture.u32(width) + XnbFixture.u32(height)
-        body += XnbFixture.u32(1)                 // un seul mip
+        body += XnbFixture.u32(mips)              // mips déclarés — seul le premier est lu
         body += XnbFixture.u32(pixels.count)
         body += pixels
         let content = XnbFixture.body(readers: [texture2DReaderName], entryBytes: body)
@@ -40,6 +41,15 @@ struct XnbTextureTests {
     @Test func aWrongDataSizeIsRefused() {
         // 2×1×4 = 8 octets attendus, taille annoncée (et fournie) 7.
         let file = Self.makeTextureXnb(width: 2, height: 1, pixels: [UInt8](repeating: 0, count: 7))
+        #expect(throws: XnbTexture.XnbTextureError.badSize) {
+            _ = try XnbTexture.read(file)
+        }
+    }
+
+    @Test func aTextureWithoutMipsIsRefused() {
+        // Aucun mip déclaré : le premier mip ne peut pas exister — refusé
+        // comme une taille incohérente, jamais lu à moitié.
+        let file = Self.makeTextureXnb(width: 2, height: 1, mips: 0, pixels: [1, 2, 3, 4, 5, 6, 7, 8])
         #expect(throws: XnbTexture.XnbTextureError.badSize) {
             _ = try XnbTexture.read(file)
         }
