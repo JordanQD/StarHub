@@ -81,8 +81,13 @@ struct ItemIconSheets: Sendable {
         // Un rang de la case : une tranche contiguë de la planche.
         let stride = sheet.width * 4
         let sliceLength = Self.tileWidth * 4
-        let rgba = (0..<tileHeight).flatMap { row in
-            sheet.rgba[(rect.y + row) * stride + rect.x * 4 ..< (rect.y + row) * stride + rect.x * 4 + sliceLength]
+        // Boucle explicite : le flatMap en ligne dépassait le temps de
+        // vérification de type du compilateur Swift 6.0 de la CI.
+        var rgba = [UInt8]()
+        rgba.reserveCapacity(tileHeight * sliceLength)
+        for row in 0..<tileHeight {
+            let start: Int = (rect.y + row) * stride + rect.x * 4
+            rgba += sheet.rgba[start ..< start + sliceLength]
         }
         return ItemIcon(width: Self.tileWidth, height: tileHeight, rgba: rgba,
                         key: Self.cacheKey(sheet: name, index: entry.spriteIndex, tileHeight: tileHeight))
