@@ -323,6 +323,7 @@ let package = Package(
                 "Models/GameCatalog.swift",
                 "Models/XnbTexture.swift",
                 "Models/ItemIconSheets.swift",
+                "Models/ContentPatcherObjects.swift",
                 "Models/GlossaryBuilder.swift",
                 "Models/Glossary.swift",
                 "Models/GlossaryStore.swift",

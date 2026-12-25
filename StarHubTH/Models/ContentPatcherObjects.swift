@@ -1,0 +1,312 @@
+import Foundation
+
+/// Les objets ajoutés par les packs Content Patcher (B6-D1) : entrées de
+/// catalogue (`EditData` de `Data/Objects` et `Data/BigCraftables`) et PNG
+/// que les packs `Load` — de quoi donner icône et nom aux objets de mods
+/// comme au jeu. Lecture **statique**, jetons simples seulement (mesure D0
+/// 2026-12-25) : `When`, jetons dynamiques et à argument hors périmètre ;
+/// ce qui ne se résout pas est ignoré, l'objet garde l'icône générique.
+/// Type pur : rien n'est écrit, ni dans un mod ni dans une partie.
+struct ContentPatcherObjects: Sendable, Equatable {
+    /// Identifiant → entrée ; `texture` : l'asset tel qu'écrit, `\`→`/`.
+    var objects: [String: GameCatalog.Entry] = [:]
+    /// Identifiant → entrée, catégorie fixée à `GameCatalog.bigCraftableCategory`.
+    var bigCraftables: [String: GameCatalog.Entry] = [:]
+    /// Clé d'asset normalisée (`assetKey`) → PNG existant dans le pack.
+    var textures: [String: URL] = [:]
+
+    /// Clé d'asset : `\`→`/`, espaces de bord retirées, minuscules.
+    static func assetKey(_ name: String) -> String {
+        name.replacingOccurrences(of: "\\", with: "/")
+            .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    /// Lit un pack (dossier avec `content.json` à sa racine) : `Include`
+    /// suivi (5 niveaux), `Load` de PNG, `EditData` des deux tables. Manquant
+    /// ou non résolu : ignoré, sans erreur. Sans fil imposé — à appeler hors
+    /// du fil principal, comme le catalogue.
+    static func readPack(at folder: URL, modId: String, language: String) -> ContentPatcherObjects {
+        PackReader(folder: folder, modId: modId, language: language).read()
+    }
+
+    /// N'ajoute que les clés absentes : la première définition gagne (l'ordre du dossier `Mods` est réglé par B6-D2).
+    mutating func absorb(_ other: ContentPatcherObjects) {
+        for (id, entry) in other.objects where objects[id] == nil { objects[id] = entry }
+        for (id, entry) in other.bigCraftables where bigCraftables[id] == nil { bigCraftables[id] = entry }
+        for (key, url) in other.textures where textures[key] == nil { textures[key] = url }
+    }
+}
+
+/// Lecteur d'un pack : `Changes` parcourues (inclusions comprises), jetons
+/// remplacés, entrées et PNG rangés. Les clés JSON sont lues sans casse par
+/// `ContentPatcherPacks.field` (le parc écrit `action` en minuscules) ; le
+/// texte par `ManifestJSON.decode`, conscient des chaînes — il ne confond
+/// pas le `//****` de SVE avec un commentaire bloc (mesure D0).
+private final class PackReader {
+    private let root: URL
+    private let modId: String
+    private let language: String
+    /// `ModId` + options de config, noms en minuscules.
+    private var tokens: [String: String] = [:]
+    private var i18n: [String: String] = [:]
+    private var result = ContentPatcherObjects()
+
+    init(folder: URL, modId: String, language: String) {
+        self.root = folder.resolvingSymlinksInPath().standardized
+        self.modId = modId
+        self.language = language
+    }
+
+    func read() -> ContentPatcherObjects {
+        guard let content = Self.json(root.appendingPathComponent("content.json")) else { return result }
+        readConfig(content)
+        readI18n()
+        walk(ContentPatcherPacks.field(content, "Changes") as? [Any] ?? [], depth: 0)
+        return result
+    }
+
+    // MARK: Config et i18n
+
+    /// Options de config : `ConfigSchema.<clé>.Default` (premier élément
+    /// d'une liste à virgules), remplacé par `config.json` du pack.
+    private func readConfig(_ content: [String: Any]) {
+        tokens = ["modid": modId]
+        if let schema = ContentPatcherPacks.field(content, "ConfigSchema") as? [String: Any] {
+            for (key, option) in schema {
+                guard let def = ContentPatcherPacks.field(option as? [String: Any] ?? [:], "Default") else { continue }
+                tokens[key.lowercased()] = Self.firstChoice(def)
+            }
+        }
+        if let config = Self.json(root.appendingPathComponent("config.json")) {
+            for (key, value) in config { tokens[key.lowercased()] = Self.text(value) }
+        }
+    }
+
+    /// `default.json` d'abord : la langue du jeu, lue ensuite, l'emporte.
+    private func readI18n() {
+        for name in ["default", language] {
+            guard let pairs = Self.json(root.appendingPathComponent("i18n/\(name).json")) else { continue }
+            for (key, text) in pairs.compactMapValues({ $0 as? String }) where !text.isEmpty { i18n[key] = text }
+        }
+    }
+
+    // MARK: Patches
+
+    private func walk(_ changes: [Any], depth: Int) {
+        for change in changes {
+            guard let patch = change as? [String: Any],
+                  let action = ContentPatcherPacks.field(patch, "Action") as? String else { continue }
+            switch action.lowercased() {
+            case "include":
+                include(ContentPatcherPacks.field(patch, "FromFile") as? String ?? "", depth)
+            case "load": load(patch)
+            case "editdata": editData(patch)
+            default: break
+            }
+        }
+    }
+
+    /// `FromFile` : liste à virgules, chemins depuis la racine du pack
+    /// (jamais du fichier qui inclut), suivis jusqu'à 5 niveaux.
+    private func include(_ fromFile: String, _ depth: Int) {
+        guard depth < ContentPatcherPacks.maxIncludeDepth else { return }
+        for raw in fromFile.split(separator: ",") {
+            let path = Tokens.substitute(raw.trimmingCharacters(in: .whitespaces), tokens).text
+            guard let url = fileInPack(path), let json = Self.json(url),
+                  let changes = ContentPatcherPacks.field(json, "Changes") as? [Any] else { continue }
+            walk(changes, depth: depth + 1)
+        }
+    }
+
+    /// `Target` : liste à virgules ; pour chaque cible, `FromFile` résolu
+    /// avec les jetons de cette cible. Retenu si `.png` (sans casse), sans
+    /// jeton restant, fichier présent dans le pack.
+    private func load(_ patch: [String: Any]) {
+        guard let targets = ContentPatcherPacks.field(patch, "Target") as? String,
+              let fromFile = (ContentPatcherPacks.field(patch, "FromFile") as? String)?
+                  .trimmingCharacters(in: .whitespaces) else { return }
+        for raw in targets.split(separator: ",") {
+            let target = Tokens.substitute(raw.trimmingCharacters(in: .whitespaces), tokens)
+            guard target.resolved, !target.text.isEmpty else { continue }
+            var values = tokens
+            for (name, value) in Tokens.targetTokens(target.text) { values[name] = value }
+            let file = Tokens.substitute(fromFile, values)
+            guard file.resolved, file.text.lowercased().hasSuffix(".png"),
+                  let url = fileInPack(file.text), Self.isRegularFile(url) else { continue }
+            let key = ContentPatcherObjects.assetKey(target.text)
+            if result.textures[key] == nil { result.textures[key] = url }
+        }
+    }
+
+    /// `Entries` de `Data/Objects` ou `Data/BigCraftables` : identifiant ou
+    /// `Texture` avec jeton restant → entrée ignorée ; `SpriteIndex` entier
+    /// ou texte d'entier (absent → 0, comme la mesure D0 et le catalogue du
+    /// jeu) ; `Texture` absente → nil (planche par défaut).
+    private func editData(_ patch: [String: Any]) {
+        guard let targets = ContentPatcherPacks.field(patch, "Target") as? String,
+              let entries = ContentPatcherPacks.field(patch, "Entries") as? [String: Any] else { return }
+        for raw in targets.split(separator: ",") {
+            let target = Tokens.substitute(raw.trimmingCharacters(in: .whitespaces), tokens)
+            guard target.resolved, let big = Self.table(of: target.text) else { continue }
+            for (rawId, rawFields) in entries {
+                let id = Tokens.substitute(rawId, tokens)
+                guard id.resolved, !id.text.isEmpty,
+                      let fields = rawFields as? [String: Any], !fields.isEmpty,
+                      let entry = makeEntry(id: id.text, fields: fields, big: big) else { continue }
+                if big {
+                    guard result.bigCraftables[id.text] == nil else { continue }
+                    result.bigCraftables[id.text] = entry
+                } else {
+                    guard result.objects[id.text] == nil else { continue }
+                    result.objects[id.text] = entry
+                }
+            }
+        }
+    }
+
+    /// `true` : `Data/BigCraftables` ; `false` : `Data/Objects` ; nil : autre.
+    private static func table(of target: String) -> Bool? {
+        switch ContentPatcherObjects.assetKey(target) {
+        case "data/objects": return false
+        case "data/bigcraftables": return true
+        default: return nil
+        }
+    }
+
+    private func makeEntry(id: String, fields: [String: Any], big: Bool) -> GameCatalog.Entry? {
+        var texture: String?
+        if let raw = ContentPatcherPacks.field(fields, "Texture") as? String {
+            let value = Tokens.substitute(raw, tokens)
+            guard value.resolved else { return nil }
+            texture = value.text.isEmpty ? nil : value.text.replacingOccurrences(of: "\\", with: "/")
+        }
+        var spriteIndex = 0
+        if let raw = ContentPatcherPacks.field(fields, "SpriteIndex") {
+            guard let index = Self.int(raw) else { return nil }
+            spriteIndex = index
+        }
+        return GameCatalog.Entry(id: id, displayName: displayName(id: id, fields: fields), texture: texture,
+                                 spriteIndex: spriteIndex,
+                                 category: big ? GameCatalog.bigCraftableCategory
+                                               : (Self.int(ContentPatcherPacks.field(fields, "Category")) ?? 0))
+    }
+
+    /// `{{i18n:clé}}` (langue puis default) ; sinon littéral sans jeton ;
+    /// sinon `Name` ; sinon l'identifiant.
+    private func displayName(id: String, fields: [String: Any]) -> String {
+        if let raw = ContentPatcherPacks.field(fields, "DisplayName") as? String, !raw.isEmpty {
+            if let key = Tokens.i18nKey(raw), let text = i18n[key] { return text }
+            // Sans jeton du tout : substituer à vide résout.
+            if Tokens.substitute(raw, [:]).resolved { return raw }
+        }
+        if let name = ContentPatcherPacks.field(fields, "Name") as? String, !name.isEmpty { return name }
+        return id
+    }
+
+    // MARK: Fichiers et scalaires
+
+    /// Le fichier d'un chemin relatif s'il reste dans le pack — `..` et
+    /// symlink résolus (§4.9), jamais un chemin absolu ; nil sinon. La
+    /// résolution et la racine passent par la même normalisation.
+    private func fileInPack(_ path: String) -> URL? {
+        guard !path.isEmpty, !path.hasPrefix("/") else { return nil }
+        let url = root.appendingPathComponent(path).resolvingSymlinksInPath().standardized
+        return url.path.hasPrefix(root.path + "/") ? url : nil
+    }
+
+    /// Un JSON du pack par la porte commune ; `nil` si absent ou indécodable.
+    private static func json(_ url: URL) -> [String: Any]? {
+        guard let data = FileManager.default.contents(atPath: url.path),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return ManifestJSON.decode(text)
+    }
+
+    private static func isRegularFile(_ url: URL) -> Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && !isDirectory.boolValue
+    }
+
+    /// Entier ou texte d'entier (`"3"`), sinon nil.
+    private static func int(_ value: Any?) -> Int? {
+        if let n = value as? Int { return n }
+        if let s = value as? String { return Int(s.trimmingCharacters(in: .whitespaces)) }
+        return nil
+    }
+
+    /// La valeur d'un `Default` : premier élément d'une liste à virgules.
+    private static func firstChoice(_ value: Any) -> String {
+        if let list = value as? [Any], let first = list.first { return text(first) }
+        return text(value).split(separator: ",", maxSplits: 1).first?
+            .trimmingCharacters(in: .whitespaces) ?? ""
+    }
+
+    /// Un scalaire en texte (les listes, virgule-jointes, comme CP les rend).
+    private static func text(_ value: Any) -> String {
+        if let s = value as? String { return s }
+        if let b = value as? Bool { return b ? "true" : "false" }
+        if let list = value as? [Any] { return list.map(text).joined(separator: ",") }
+        if let n = value as? NSNumber { return n.stringValue }
+        return ""
+    }
+}
+
+/// Jetons `{{ Nom }}` : sans casse, espaces tolérés ; à argument (`:`, `|`)
+/// — sauf le `{{i18n:…}}` du `DisplayName` — ils restent tel quels et la
+/// chaîne compte comme non résolue.
+private enum Tokens {
+    /// Les jetons connus remplacés, les autres gardés ; `resolved` faux
+    /// s'il en reste un.
+    static func substitute(_ s: String, _ values: [String: String]) -> (text: String, resolved: Bool) {
+        var out = ""
+        out.reserveCapacity(s.count)
+        var resolved = true
+        var rest = Substring(s)
+        while let open = rest.range(of: "{{") {
+            out.append(contentsOf: rest[..<open.lowerBound])
+            let body = rest[open.upperBound...]
+            // `{{` sans fermeture : du texte, pas un jeton.
+            guard let close = body.range(of: "}}") else {
+                out.append(contentsOf: body)
+                return (out, resolved)
+            }
+            let name = body[..<close.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+            if let value = value(of: name, in: values) {
+                out += value
+            } else {
+                out.append(contentsOf: rest[..<close.upperBound])
+                if !name.isEmpty { resolved = false }
+            }
+            rest = rest[close.upperBound...]
+        }
+        out.append(contentsOf: rest)
+        return (out, resolved)
+    }
+
+    /// Les trois formes d'une cible de `Load` (seul endroit où elles existent).
+    static func targetTokens(_ target: String) -> [String: String] {
+        let path = target.replacingOccurrences(of: "\\", with: "/")
+        let parts = path.split(separator: "/")
+        return ["target": path,
+                "targetwithoutpath": parts.last.map(String.init) ?? "",
+                "targetpathonly": parts.dropLast().joined(separator: "/")]
+    }
+
+    /// `{{ i18n:clé }}` occupant toute la chaîne → la clé.
+    static func i18nKey(_ s: String) -> String? {
+        guard let open = s.range(of: "{{"),
+              let close = s.range(of: "}}", range: open.upperBound..<s.endIndex),
+              s[..<open.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              s[close.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let inner = s[open.upperBound..<close.lowerBound].trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let colon = inner.firstIndex(of: ":"),
+              inner[..<colon].trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "i18n" else { return nil }
+        let key = inner[inner.index(after: colon)...].trimmingCharacters(in: .whitespacesAndNewlines)
+        return key.isEmpty || key.contains("|") ? nil : key
+    }
+
+    /// Nom de jeton utilisable : non vide, sans argument.
+    private static func value(of name: String, in values: [String: String]) -> String? {
+        guard !name.isEmpty, !name.contains(":"), !name.contains("|") else { return nil }
+        return values[name.lowercased()]
+    }
+}
