@@ -1,0 +1,142 @@
+import CoreGraphics
+import Foundation
+import Testing
+@testable import StarHubTHCore
+
+/// Les planches d'icônes et la découpe par case (B6-C2) : planches fabriquées
+/// dont chaque pixel vaut sa position — aucune donnée du jeu dans le dépôt ;
+/// le jeu réel seulement derrière `STARDEW_CONTENT_DIR`.
+struct ItemIconSheetsTests {
+    /// Une planche fabriquée dont chaque pixel encode sa position : canal R = x,
+    /// canal G = y — la découpe se prouve par les deux premiers octets de l'icône.
+    static func sheet(width: Int, height: Int) -> XnbTexture {
+        var rgba = [UInt8]()
+        rgba.reserveCapacity(width * height * 4)
+        for y in 0..<height {
+            for x in 0..<width {
+                rgba.append(UInt8(truncatingIfNeeded: x))
+                rgba.append(UInt8(truncatingIfNeeded: y))
+                rgba.append(0)
+                rgba.append(255)
+            }
+        }
+        return XnbTexture(width: width, height: height, rgba: rgba)
+    }
+
+    @Test func theSheetOfAnEntry() {
+        let objects = GameCatalogTests.table([
+            ("24", GameCatalogTests.object("Parsnip", "Panais", sprite: 24)),
+            ("M", GameCatalogTests.object("Thing", "Chose", texture: .string("TileSheets\\Objects_2"))),
+        ])
+        let bigs = GameCatalogTests.table([
+            ("130", .object(["Name": .string("Chest"), "DisplayName": .string("Coffre"),
+                             "Texture": .null, "SpriteIndex": .int(130)])),
+        ])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: bigs, language: "fr") { _ in nil }
+        guard let parsnip = catalog.entry(for: GameCatalogTests.item("24")),
+              let chest = catalog.entry(for: GameCatalogTests.item("130", bigCraftable: true)),
+              let mod = catalog.entry(for: GameCatalogTests.item("M")) else {
+            Issue.record("entrées du catalogue manquantes")
+            return
+        }
+        // `Texture` vide : la planche par défaut de la table.
+        #expect(ItemIconSheets.sheetName(for: parsnip, bigCraftable: false) == "Maps/springobjects")
+        #expect(ItemIconSheets.sheetName(for: chest, bigCraftable: true) == "TileSheets/Craftables")
+        // Le séparateur du jeu est `\` : converti en `/` pour le chemin.
+        #expect(ItemIconSheets.sheetName(for: mod, bigCraftable: false) == "TileSheets/Objects_2")
+    }
+
+    @Test func sourceRectFollowsTheGameGrid() {
+        // 32 de large : deux colonnes ; une case d'objet (16) par rangée.
+        #expect(ItemIconSheets.sourceRect(index: 3, sheetWidth: 32, sheetHeight: 32, tileHeight: 16)?.x == 16)
+        #expect(ItemIconSheets.sourceRect(index: 3, sheetWidth: 32, sheetHeight: 32, tileHeight: 16)?.y == 16)
+        // index 4 : rangée 2, y 32 + 16 > 32 — hors de la planche.
+        #expect(ItemIconSheets.sourceRect(index: 4, sheetWidth: 32, sheetHeight: 32, tileHeight: 16) == nil)
+        #expect(ItemIconSheets.sourceRect(index: -1, sheetWidth: 32, sheetHeight: 32, tileHeight: 16) == nil)
+        // Gros objet : une case fait 32 de haut — index 1 → (16, 0).
+        #expect(ItemIconSheets.sourceRect(index: 1, sheetWidth: 32, sheetHeight: 32, tileHeight: 32)?.x == 16)
+        #expect(ItemIconSheets.sourceRect(index: 1, sheetWidth: 32, sheetHeight: 32, tileHeight: 32)?.y == 0)
+    }
+
+    @Test func anIconIsCutFromItsSheet() {
+        let objects = GameCatalogTests.table([("1", GameCatalogTests.object("Berry", "Baie", sprite: 1))])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: GameCatalogTests.table([]),
+                                        language: "fr") { _ in nil }
+        let sheet = Self.sheet(width: 32, height: 32)
+        let sheets = ItemIconSheets(sheets: ["Maps/springobjects": sheet])
+        guard let icon = sheets.icon(for: GameCatalogTests.item("1"), in: catalog) else {
+            Issue.record("icône manquante")
+            return
+        }
+        #expect(icon.width == 16)
+        #expect(icon.height == 16)
+        #expect(icon.key == "Maps/springobjects#1")
+        // Premier pixel = celui de (16, 0) de la planche : R = 16, G = 0.
+        let offset = (0 * 32 + 16) * 4
+        #expect(icon.rgba[0] == sheet.rgba[offset])
+        #expect(icon.rgba[1] == sheet.rgba[offset + 1])
+        // Dernier pixel = celui de (31, 15) : la case est bien 16 de large.
+        let last = 16 * 16 * 4 - 4
+        #expect(icon.rgba[last] == 31)
+        #expect(icon.rgba[last + 1] == 15)
+    }
+
+    @Test func aBigCraftableTakesTwoTilesFromCraftables() {
+        let catalog = GameCatalogTests.catalog()
+        // Planches assez grandes pour la case 130 des deux tables.
+        let sheets = ItemIconSheets(sheets: [
+            "Maps/springobjects": Self.sheet(width: 32, height: 1056),   // 130 → rangée 65, y 1040
+            "TileSheets/Craftables": Self.sheet(width: 32, height: 2112), // 130 → rangée 65, y 2080
+        ])
+        let tuna = sheets.icon(for: GameCatalogTests.item("130"), in: catalog)
+        let chest = sheets.icon(for: GameCatalogTests.item("130", bigCraftable: true), in: catalog)
+        // Le même numéro `130` : deux planches différentes, une case de 32 pour le gros objet.
+        #expect(tuna?.key == "Maps/springobjects#130")
+        #expect(chest?.key == "TileSheets/Craftables#130")
+        #expect(tuna?.width == 16)
+        #expect(tuna?.height == 16)
+        #expect(chest?.width == 16)
+        #expect(chest?.height == 32)
+    }
+
+    @Test func aMissingSheetGivesNoIcon() {
+        // « Mods/Thing » absent du dictionnaire : pas d'icône, pas d'erreur.
+        let sheets = ItemIconSheets(sheets: [:])
+        #expect(sheets.icon(for: GameCatalogTests.item("Mod.Thing"), in: GameCatalogTests.catalog()) == nil)
+    }
+
+    @Test func anOutOfRangeIndexGivesNoIcon() {
+        let objects = GameCatalogTests.table([("9", GameCatalogTests.object("Huge", "Énorme", sprite: 999))])
+        let catalog = GameCatalog.build(objects: objects, bigCraftables: GameCatalogTests.table([]),
+                                        language: "fr") { _ in nil }
+        let sheets = ItemIconSheets(sheets: ["Maps/springobjects": Self.sheet(width: 32, height: 32)])
+        // 999 → rangée 499, y 7984 : hors de la planche 32×32.
+        #expect(sheets.icon(for: GameCatalogTests.item("9"), in: catalog) == nil)
+    }
+
+    @Test func cgImageKeepsTheSize() {
+        let icon = ItemIcon(width: 16, height: 16, rgba: [UInt8](repeating: 0, count: 16 * 16 * 4), key: "test#0")
+        let image = icon.cgImage()
+        #expect(image?.width == 16)
+        #expect(image?.height == 16)
+    }
+
+    @Test(.enabled(if: XnbGameDataTests.content != nil, "STARDEW_CONTENT_DIR absent — dossier Content du jeu"))
+    func theInstalledGameHasAnIconForEveryVanillaItem() throws {
+        guard let content = XnbGameDataTests.content else { return }
+        let catalog = try GameCatalog.load(gameContent: content, language: "fr").get()
+        let sheets = ItemIconSheets.load(gameContent: content, catalog: catalog)
+        // Chaque entrée des deux tables a son icône — compté depuis le
+        // catalogue, pas figé (mesuré 807 + 182 sur le jeu 1.6.15).
+        let objects = catalog.objects.values.filter {
+            sheets.icon(for: GameCatalogTests.item($0.id), in: catalog) != nil
+        }
+        let bigs = catalog.bigCraftables.values.filter {
+            sheets.icon(for: GameCatalogTests.item($0.id, object: false, bigCraftable: true), in: catalog) != nil
+        }
+        #expect(objects.count == catalog.objects.count,
+                "objets sans icône : \(catalog.objects.count - objects.count)")
+        #expect(bigs.count == catalog.bigCraftables.count,
+                "gros objets sans icône : \(catalog.bigCraftables.count - bigs.count)")
+    }
+}

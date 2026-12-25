@@ -1,0 +1,108 @@
+import CoreGraphics
+import Foundation
+
+/// L'icône découpée d'un objet (B6-C2) : les pixels RGBA prémultipliés de sa
+/// case dans la planche, plus une clé de cache des vues.
+struct ItemIcon: Sendable, Equatable {
+    let width: Int
+    let height: Int
+    let rgba: [UInt8]
+    /// Clé de cache des vues : `"<planche>#<index>"`.
+    let key: String
+
+    /// L'image prête à dessiner : RGBA 8 bits par canal, alpha
+    /// prémultiplié (`premultipliedLast`), espace `deviceRGB` — le seul
+    /// format que le lecteur `XnbTexture` livre. `nil` si CoreGraphics
+    /// refuse (dimensions ou taille des données incohérentes).
+    func cgImage() -> CGImage? {
+        guard width > 0, height > 0, rgba.count == width * height * 4 else { return nil }
+        guard let provider = CGDataProvider(data: Data(rgba) as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
+                       bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+}
+
+/// Les planches d'icônes du jeu, chargées une fois avec le catalogue (hors du
+/// fil principal) puis découpées à la demande. Type pur : aucune donnée du
+/// jeu écrite ni dans une partie ni sur disque.
+struct ItemIconSheets: Sendable {
+    let sheets: [String: XnbTexture]
+
+    /// Planches par défaut du jeu (mesure C0) : objets et gros objets.
+    private static let defaultObjectName = "Maps/springobjects"
+    private static let defaultBigCraftableName = "TileSheets/Craftables"
+
+    /// Une case fait 16 de large ; 16 de haut pour un objet, 32 pour un gros
+    /// objet (grille de `SpriteIndex` du jeu).
+    private static let tileWidth = 16
+
+    /// L'icône d'un objet : l'entrée du catalogue donne planche et case ; la
+    /// case est découpée (16×16, ou 16×32 pour un gros objet). `nil` si
+    /// l'objet n'est pas dans le catalogue, si sa planche manque ou si sa
+    /// case sort de la planche (objet de mod, planche plus petite) — jamais
+    /// d'erreur, l'objet reste sans icône.
+    func icon(for item: InventoryItem, in catalog: GameCatalog) -> ItemIcon? {
+        guard let entry = catalog.entry(for: item) else { return nil }
+        let name = Self.sheetName(for: entry, bigCraftable: item.isBigCraftable)
+        guard let sheet = sheets[name] else { return nil }
+        let tileHeight = item.isBigCraftable ? 32 : Self.tileWidth
+        guard let rect = Self.sourceRect(index: entry.spriteIndex, sheetWidth: sheet.width,
+                                         sheetHeight: sheet.height, tileHeight: tileHeight) else { return nil }
+        // Un rang de la case : une tranche contiguë de la planche.
+        let stride = sheet.width * 4
+        let sliceLength = Self.tileWidth * 4
+        let rgba = (0..<tileHeight).flatMap { row in
+            sheet.rgba[(rect.y + row) * stride + rect.x * 4 ..< (rect.y + row) * stride + rect.x * 4 + sliceLength]
+        }
+        return ItemIcon(width: Self.tileWidth, height: tileHeight, rgba: rgba,
+                        key: "\(name)#\(entry.spriteIndex)")
+    }
+
+    /// La planche d'une entrée : `Texture` quand elle est remplie (le
+    /// séparateur du jeu est `\`, converti en `/`), sinon la planche par
+    /// défaut de sa table.
+    static func sheetName(for entry: GameCatalog.Entry, bigCraftable: Bool) -> String {
+        if let texture = entry.texture, !texture.isEmpty {
+            return texture.replacingOccurrences(of: "\\", with: "/")
+        }
+        return bigCraftable ? defaultBigCraftableName : defaultObjectName
+    }
+
+    /// L'origine de la case `index` dans la planche : colonnes = largeur / 16,
+    /// `x = index % colonnes * 16`, `y = index / colonnes * tileHeight`.
+    /// `nil` si l'index est négatif, la planche trop étroite, ou si la case
+    /// dépasse le bas de la planche.
+    static func sourceRect(index: Int, sheetWidth: Int, sheetHeight: Int, tileHeight: Int) -> (x: Int, y: Int)? {
+        let columns = sheetWidth / tileWidth
+        guard index >= 0, columns > 0 else { return nil }
+        let x = index % columns * tileWidth
+        let y = index / columns * tileHeight
+        guard y + tileHeight <= sheetHeight else { return nil }
+        return (x, y)
+    }
+
+    /// Lit dans le dossier `Content` du jeu chaque planche distincte demandée
+    /// par les entrées du catalogue, plus les deux planches par défaut. Une
+    /// planche absente ou illisible (format refusé, `Texture` d'un mod non
+    /// installé) est simplement omise : ses objets resteront sans icône.
+    /// Sans fil imposé — à appeler hors du fil principal, comme le catalogue.
+    static func load(gameContent: URL, catalog: GameCatalog) -> ItemIconSheets {
+        var names: Set<String> = [defaultObjectName, defaultBigCraftableName]
+        for entry in catalog.objects.values {
+            names.insert(sheetName(for: entry, bigCraftable: false))
+        }
+        for entry in catalog.bigCraftables.values {
+            names.insert(sheetName(for: entry, bigCraftable: true))
+        }
+        var sheets: [String: XnbTexture] = [:]
+        for name in names {
+            let url = gameContent.appendingPathComponent(name + ".xnb")
+            guard let data = FileManager.default.contents(atPath: url.path) else { continue }
+            // Une planche en format refusé est omise, sans stopper les autres.
+            do { sheets[name] = try XnbTexture.read(data) } catch { continue }
+        }
+        return ItemIconSheets(sheets: sheets)
+    }
+}
