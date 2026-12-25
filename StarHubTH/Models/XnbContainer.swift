@@ -150,6 +150,14 @@ public struct XnbCursor {
         return bytes[pos]
     }
 
+    /// Prélève `count` octets bruts — le premier mip d'une texture, par
+    /// exemple ; les octets suivants (mips ignorés) restent non consommés.
+    public mutating func take(_ count: Int) throws -> [UInt8] {
+        guard count >= 0, count <= remaining else { throw ReadError.truncated }
+        defer { pos += count }
+        return Array(bytes[pos..<(pos + count)])
+    }
+
     public mutating func u32LE() throws -> UInt32 {
         var value: UInt32 = 0
         for shift in stride(from: 0, through: 24, by: 8) {
