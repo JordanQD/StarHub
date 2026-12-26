@@ -91,6 +91,13 @@ struct ManifestVersionPatcherTests {
         #expect(ManifestVersionPatcher.extractVersionValue(from: raw) == "1.2.3")
     }
 
+    @Test func extractSurvivesABannerLineComment() {
+        // Bannière `//****` (SVE) : une regex de bloc y voit un `/*` et mange
+        // tout jusqu'au `*/` suivant, `Version` comprise.
+        let raw = "{\n  //**************************\n  \"Version\": \"1.2.3\",\n  /* fin */\n  \"Name\": \"X\"\n}"
+        #expect(ManifestVersionPatcher.extractVersionValue(from: raw) == "1.2.3")
+    }
+
     @Test func extractDoesNotMistakeHttpsForAComment() {
         // Garde-fou : `https://` dans une valeur ne doit pas casser la lecture.
         let raw = "{\n  \"Name\": \"X\",\n  \"Version\": \"1.2.3\",\n  \"Homepage\": \"https://mod.example/foo\"\n}"

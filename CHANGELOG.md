@@ -71,6 +71,7 @@ where the exact log format was verified.
 
 ### Fixed
 
+- The version of a mod whose `manifest.json` contains a banner comment (`//****`) is read again after a Nexus update: such a line used to hide the `Version` field.
 - **The save editor no longer loses half of your edits**: the farmer sheet
   and the backpack had two separate Save buttons, and saving one dropped
   what was typed in the other; closing the editor dropped everything
