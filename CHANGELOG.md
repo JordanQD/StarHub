@@ -14,6 +14,8 @@ where the exact log format was verified.
 
 ### Added
 
+- Save editor: items added by Content Patcher mods now show their icon and their name (from the mod's translation) in the bag and chests; game items show first, mod items follow once the Mods folder is read.
+
 - Save editor: items in the backpack and chests show their in-game icon
   (vanilla sheets).
 

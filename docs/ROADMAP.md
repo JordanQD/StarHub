@@ -831,6 +831,13 @@ garde X138, backup avant écriture, lecture et écriture sans perte
       sans icône, sans erreur. **Reste** : quêtes, lieux, habitants,
       courrier, événements ; les icônes des mods (plan D : données
       Content Patcher).
+      **Avancement 2026-12-26** : objets et gros objets des packs Content
+      Patcher (partie D) — nom et icône comme ceux du jeu ; packs lus dans le
+      dossier `Mods` (jetons simples, `Include`, PNG `Load`), jeu d'abord,
+      mods ensuite, le tout gardé en mémoire pour la session. **Reste** :
+      quêtes, lieux, habitants, courrier, événements ; `When`, jetons
+      dynamiques, autres frameworks que Content Patcher (Json Assets, DGA,
+      C#) pour les icônes.
 - [ ] **B6-T5 — Images du jeu pour les catalogues.** Lecture des textures
       XNB (compressions LZX et LZ4) pour afficher les objets et les
       portraits. Le plus gros morceau ; à peser contre un catalogue sans

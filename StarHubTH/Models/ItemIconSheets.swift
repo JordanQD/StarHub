@@ -118,9 +118,13 @@ struct ItemIconSheets: Sendable {
 
     /// Lit dans le dossier `Content` du jeu chaque planche distincte demandée
     /// par les entrées du catalogue, plus les deux planches par défaut. Une
-    /// planche absente ou illisible (format refusé, `Texture` d'un mod non
-    /// installé) est simplement omise : ses objets resteront sans icône.
-    /// Sans fil imposé — à appeler hors du fil principal, comme le catalogue.
+    /// planche que le jeu n'a pas vient du PNG qu'un pack a `Load`
+    /// (`modTextures`, B6-D3) — le jeu l'emporte : un mod qui retexture
+    /// `Maps/springobjects` ne remplace pas la planche du jeu. Une planche
+    /// absente des deux ou illisible (format refusé, PNG corrompu ou
+    /// démesuré, `Texture` d'un mod non installé) est simplement omise : ses
+    /// objets resteront sans icône. Sans fil imposé — à appeler hors du fil
+    /// principal, comme le catalogue.
     static func load(gameContent: URL, catalog: GameCatalog) -> ItemIconSheets {
         var names: Set<String> = [defaultObjectName, defaultBigCraftableName]
         for entry in catalog.objects.values {
@@ -132,8 +136,17 @@ struct ItemIconSheets: Sendable {
         var sheets: [String: XnbTexture] = [:]
         for name in names {
             let url = gameContent.appendingPathComponent(name + ".xnb")
-            guard let data = FileManager.default.contents(atPath: url.path) else { continue }
-            // Une planche en format refusé est omise, sans stopper les autres.
+            guard let data = FileManager.default.contents(atPath: url.path) else {
+                // Absente de `Content` seulement : le PNG du pack qui l'a
+                // chargée, omis sans erreur s'il est illisible ou démesuré.
+                if let png = catalog.modTextures[ContentPatcherObjects.assetKey(name)],
+                   let sheet = PngTexture.read(png) {
+                    sheets[name] = sheet
+                }
+                continue
+            }
+            // Une planche en format refusé est omise, sans stopper les
+            // autres — le PNG d'un mod ne la remplace pas.
             do { sheets[name] = try XnbTexture.read(data) } catch { continue }
         }
         return ItemIconSheets(sheets: sheets)

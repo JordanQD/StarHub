@@ -105,6 +105,65 @@ struct ItemIconSheetsTests {
         #expect(sheets.icon(for: GameCatalogTests.item("Mod.Thing"), in: GameCatalogTests.catalog()) == nil)
     }
 
+    /// B6-D3 — la planche d'un mod vient du PNG que son pack a chargé :
+    /// `Content` ne l'a pas, `modTextures` la fournit.
+    @Test func aModSheetComesFromItsPng() throws {
+        let source = Self.sheet(width: 32, height: 16)
+        let png = try PngTextureTests.writePng(source.rgba, width: source.width, height: source.height)
+        defer { try? FileManager.default.removeItem(at: png.deletingLastPathComponent()) }
+        var mods = ContentPatcherObjects()
+        mods.objects["A"] = GameCatalog.Entry(id: "A", displayName: "Chose", texture: "Mods/A/Objects",
+                                              spriteIndex: 1, category: -75)
+        mods.textures[ContentPatcherObjects.assetKey("Mods/A/Objects")] = png
+        let catalog = GameCatalog.build(objects: GameCatalogTests.table([]),
+                                        bigCraftables: GameCatalogTests.table([]),
+                                        language: "fr") { _ in nil }.merging(mods)
+        // Dossier `Content` vide : la planche ne peut venir que du PNG.
+        let content = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathComponent("Content")
+        try FileManager.default.createDirectory(at: content, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: content.deletingLastPathComponent()) }
+        let sheets = ItemIconSheets.load(gameContent: content, catalog: catalog)
+        guard let icon = sheets.icon(for: GameCatalogTests.item("A"), in: catalog) else {
+            Issue.record("icône du mod manquante")
+            return
+        }
+        #expect(icon.width == 16)
+        #expect(icon.height == 16)
+        #expect(icon.key == "Mods/A/Objects#1#16")
+        // Case 1 : colonne 16 de la planche 32×16 — premier pixel (16, 0).
+        #expect(icon.rgba[0] == 16)
+        #expect(icon.rgba[1] == 0)
+        // Dernier pixel de la case : (31, 15) — la case est bien 16 de large.
+        let last = 16 * 16 * 4 - 4
+        #expect(icon.rgba[last] == 31)
+        #expect(icon.rgba[last + 1] == 15)
+    }
+
+    /// B6-D3 — un mod qui `Load` un asset du jeu (retexture de
+    /// `Maps/springobjects`) ne remplace pas la planche du jeu.
+    @Test func aGameSheetIsNeverReplacedByAMod() throws {
+        let pixels = [UInt8](repeating: 7, count: 32 * 32 * 4)
+        let xnb = XnbTextureTests.makeTextureXnb(width: 32, height: 32, pixels: pixels)
+        let content = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString).appendingPathComponent("Content")
+        try FileManager.default.createDirectory(at: content.appendingPathComponent("Maps"),
+                                                withIntermediateDirectories: true)
+        try xnb.write(to: content.appendingPathComponent("Maps/springobjects.xnb"))
+        defer { try? FileManager.default.removeItem(at: content.deletingLastPathComponent()) }
+        // Le PNG du mod retexture la même clé : la planche du `.xnb` reste.
+        let source = Self.sheet(width: 32, height: 32)
+        let png = try PngTextureTests.writePng(source.rgba, width: source.width, height: source.height)
+        var mods = ContentPatcherObjects()
+        mods.textures[ContentPatcherObjects.assetKey("Maps/springobjects")] = png
+        let catalog = GameCatalog.build(objects: GameCatalogTests.table([]),
+                                        bigCraftables: GameCatalogTests.table([]),
+                                        language: "fr") { _ in nil }.merging(mods)
+        let sheets = ItemIconSheets.load(gameContent: content, catalog: catalog)
+        // Pixels du `.xnb` (7 partout), pas ceux du PNG positionnel (0, 1, 2…).
+        #expect(sheets.sheets["Maps/springobjects"]?.rgba == pixels)
+    }
+
     @Test func anOutOfRangeIndexGivesNoIcon() {
         let objects = GameCatalogTests.table([("9", GameCatalogTests.object("Huge", "Énorme", sprite: 999))])
         let catalog = GameCatalog.build(objects: objects, bigCraftables: GameCatalogTests.table([]),

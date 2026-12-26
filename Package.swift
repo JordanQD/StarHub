@@ -322,6 +322,7 @@ let package = Package(
                 "Models/XnbSchemas+Objects.swift",
                 "Models/GameCatalog.swift",
                 "Models/XnbTexture.swift",
+                "Models/PngTexture.swift",
                 "Models/ItemIconSheets.swift",
                 "Models/ContentPatcherObjects.swift",
                 "Models/ModsFolderScanner.swift",
