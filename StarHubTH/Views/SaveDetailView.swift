@@ -70,7 +70,7 @@ struct SaveDetailView: View {
                 GameCatalog.contentFolder(gameDir: gameDir).map { ItemIconSheets.load(gameContent: $0, catalog: catalog) }
                     ?? ItemIconSheets(sheets: [:])
             }, mods: {
-                let language = GameCatalog.gameLanguage(gameDir: gameDir, appLanguage: appLanguage)
+                let language = GameCatalog.gameLanguage(appLanguage: appLanguage)
                 return GameCatalog.modsFolder(gameDir: gameDir).map {
                     ContentPatcherObjects.cachedScan(modsFolder: $0, language: language)
                 } ?? ContentPatcherObjects()

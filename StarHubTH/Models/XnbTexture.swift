@@ -22,8 +22,10 @@ public struct XnbTexture: Sendable, Equatable {
     }
 
     /// Plafond d'une dimension — la plus grande planche du jeu mesurée
-    /// (note C0) en reste très loin (624 px).
-    private static let maxDimension = 4096
+    /// (note C0) en reste très loin (624 px). Interne (revue B6-D) :
+    /// `PngTexture` l'applique aussi aux planches des mods — un seul
+    /// plafond, une seule constante.
+    static let maxDimension = 4096
 
     public static func read(_ data: Data) throws -> XnbTexture {
         let (readers, opened) = try XnbContainer.open(data)

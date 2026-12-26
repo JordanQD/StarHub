@@ -21,12 +21,24 @@ struct ContentPatcherObjects: Sendable, Equatable {
             .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    /// Confinement (revue B6-D) : `path` désigne-t-il un enfant de `root` ?
+    /// La barre finale de la racine est tolérée, la racine elle-même n'est
+    /// pas « dedans », et `/a/bc` n'est pas dans `/a/b`. C'est le contrôle
+    /// de `readPack`, extrait pour se tester à part.
+    static func isInside(_ path: String, root: String) -> Bool {
+        let base = root.hasSuffix("/") ? String(root.dropLast()) : root
+        return path.hasPrefix(base + "/")
+    }
+
     /// Aucun objet, aucun gros objet, aucune texture — rien à fusionner.
     var isEmpty: Bool { objects.isEmpty && bigCraftables.isEmpty && textures.isEmpty }
 
     /// Lit un pack (dossier avec `content.json` à sa racine) : `Include`
-    /// suivi (5 niveaux), `Load` de PNG, `EditData` des deux tables. Manquant
-    /// ou non résolu : ignoré, sans erreur. Sans fil imposé — à appeler hors
+    /// suivi (5 niveaux), `Load` de PNG, `EditData` des deux tables. Comme
+    /// Content Patcher, la **dernière** définition d'un identifiant ou d'un
+    /// asset gagne dans le pack (`Include` compris, dans l'ordre de lecture)
+    /// ; entre packs, `absorb` garde la première (revue B6-D). Manquant ou
+    /// non résolu : ignoré, sans erreur. Sans fil imposé — à appeler hors
     /// du fil principal, comme le catalogue.
     static func readPack(at folder: URL, modId: String, language: String) -> ContentPatcherObjects {
         PackReader(folder: folder, modId: modId, language: language).read()
@@ -57,11 +69,16 @@ extension ContentPatcherObjects {
 
 /// Un JSON du disque d'un pack ou d'un mod par la porte commune :
 /// `ManifestJSON.decode`, conscient des chaînes — jamais la regex de §4.2,
-/// que la bannière `//****` de SVE piégerait (mesure D0).
+/// que la bannière `//****` de SVE piégerait (mesure D0). Un BOM UTF-8 en
+/// tête (revue B6-D — certains éditeurs Windows en posent) se retire ici,
+/// avant `ManifestJSON.decode` : la consommation de la marque par
+/// `String(data:encoding:)` n'est garantie sur aucune plateforme, et le
+/// contrat ne doit pas reposer sur `ManifestJSON`, qui juge des manifestes.
 enum PackFile {
     static func json(_ url: URL) -> [String: Any]? {
         guard let data = FileManager.default.contents(atPath: url.path),
-              let text = String(data: data, encoding: .utf8) else { return nil }
+              let raw = String(data: data, encoding: .utf8) else { return nil }
+        let text = raw.hasPrefix("\u{FEFF}") ? String(raw.dropFirst()) : raw
         return ManifestJSON.decode(text)
     }
 }
@@ -73,10 +90,6 @@ enum PackFile {
 /// pas le `//****` de SVE avec un commentaire bloc (mesure D0).
 private final class PackReader {
     private let root: URL
-    /// Chemin de la racine sans barre finale : le confinement compare
-    /// `rootPrefix + "/"` au chemin résolu du fichier — une URL de dossier
-    /// construite avec une barre de fin ne doit pas vider le pack (revue D1).
-    private let rootPrefix: String
     private let modId: String
     private let language: String
     /// `ModId` + options de config, noms en minuscules.
@@ -85,9 +98,7 @@ private final class PackReader {
     private var result = ContentPatcherObjects()
 
     init(folder: URL, modId: String, language: String) {
-        let resolved = folder.resolvingSymlinksInPath().standardized
-        self.root = resolved
-        self.rootPrefix = resolved.path.hasSuffix("/") ? String(resolved.path.dropLast()) : resolved.path
+        self.root = folder.resolvingSymlinksInPath().standardized
         self.modId = modId
         self.language = language
     }
@@ -155,7 +166,8 @@ private final class PackReader {
 
     /// `Target` : liste à virgules ; pour chaque cible, `FromFile` résolu
     /// avec les jetons de cette cible. Retenu si `.png` (sans casse), sans
-    /// jeton restant, fichier présent dans le pack.
+    /// jeton restant, fichier présent dans le pack — et la dernière
+    /// définition de l'asset gagne dans le pack (revue B6-D).
     private func load(_ patch: [String: Any]) {
         guard let targets = ContentPatcherPacks.field(patch, "Target") as? String,
               let fromFile = (ContentPatcherPacks.field(patch, "FromFile") as? String)?
@@ -168,15 +180,18 @@ private final class PackReader {
             let file = Tokens.substitute(fromFile, values)
             guard file.resolved, file.text.lowercased().hasSuffix(".png"),
                   let url = fileInPack(file.text), Self.isRegularFile(url) else { continue }
-            let key = ContentPatcherObjects.assetKey(target.text)
-            if result.textures[key] == nil { result.textures[key] = url }
+            result.textures[ContentPatcherObjects.assetKey(target.text)] = url
         }
     }
 
     /// `Entries` de `Data/Objects` ou `Data/BigCraftables` : identifiant ou
-    /// `Texture` avec jeton restant → entrée ignorée ; `SpriteIndex` entier
-    /// ou texte d'entier (absent → 0, comme la mesure D0 et le catalogue du
-    /// jeu) ; `Texture` absente → nil (planche par défaut).
+    /// `Texture` avec jeton restant → entrée ignorée ; une entrée `{}`
+    /// (objet vide, pas `null`) reste une entrée de repli — nom =
+    /// identifiant, planche par défaut, case 0 (revue B6-D) ; `SpriteIndex`
+    /// entier ou texte d'entier (absent → 0, comme la mesure D0 et le
+    /// catalogue du jeu) ; `Texture` absente → nil (planche par défaut).
+    /// La **dernière** définition d'un identifiant gagne dans le pack
+    /// (revue B6-D), `Include` compris.
     private func editData(_ patch: [String: Any]) {
         guard let targets = ContentPatcherPacks.field(patch, "Target") as? String,
               let entries = ContentPatcherPacks.field(patch, "Entries") as? [String: Any] else { return }
@@ -186,13 +201,11 @@ private final class PackReader {
             for (rawId, rawFields) in entries {
                 let id = Tokens.substitute(rawId, tokens)
                 guard id.resolved, !id.text.isEmpty,
-                      let fields = rawFields as? [String: Any], !fields.isEmpty,
+                      let fields = rawFields as? [String: Any],
                       let entry = makeEntry(id: id.text, fields: fields, big: big) else { continue }
                 if big {
-                    guard result.bigCraftables[id.text] == nil else { continue }
                     result.bigCraftables[id.text] = entry
                 } else {
-                    guard result.objects[id.text] == nil else { continue }
                     result.objects[id.text] = entry
                 }
             }
@@ -242,11 +255,13 @@ private final class PackReader {
 
     /// Le fichier d'un chemin relatif s'il reste dans le pack — `..` et
     /// symlink résolus (§4.9), jamais un chemin absolu ; nil sinon. La
-    /// résolution et la racine passent par la même normalisation.
+    /// résolution et la racine passent par la même normalisation, et la
+    /// barre finale éventuelle de la racine est tolérée (`isInside`, revue
+    /// D1 puis B6-D).
     private func fileInPack(_ path: String) -> URL? {
         guard !path.isEmpty, !path.hasPrefix("/") else { return nil }
         let url = root.appendingPathComponent(path).resolvingSymlinksInPath().standardized
-        return url.path.hasPrefix(rootPrefix + "/") ? url : nil
+        return ContentPatcherObjects.isInside(url.path, root: root.path) ? url : nil
     }
 
     private static func isRegularFile(_ url: URL) -> Bool {
@@ -268,12 +283,17 @@ private final class PackReader {
             .trimmingCharacters(in: .whitespaces) ?? ""
     }
 
-    /// Un scalaire en texte (les listes, virgule-jointes, comme CP les rend).
+    /// Un scalaire en texte (les listes, virgule-jointes, comme CP les
+    /// rend). Booléen et nombre se départagent par le type CF (revue
+    /// B6-D) : le pont `NSNumber` → `Bool` dirait `true` pour un `1`
+    /// numérique — seul `CFGetTypeID` rend la distinction fiable.
     private static func text(_ value: Any) -> String {
         if let s = value as? String { return s }
-        if let b = value as? Bool { return b ? "true" : "false" }
         if let list = value as? [Any] { return list.map(text).joined(separator: ",") }
-        if let n = value as? NSNumber { return n.stringValue }
+        if let number = value as? NSNumber {
+            if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "true" : "false" }
+            return number.stringValue
+        }
         return ""
     }
 }

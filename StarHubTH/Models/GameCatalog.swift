@@ -155,13 +155,13 @@ struct GameCatalog: Sendable {
     /// Tout le chemin de l'app : dossier du jeu, langue, lecture — le
     /// catalogue du jeu **seul** ; les objets des mods s'y ajoutent après
     /// coup, posés par la session (B6-D2b) pour que les noms du jeu
-    /// n'attendent pas le balayage du dossier `Mods`. Sans fil imposé — à
-    /// appeler hors du fil principal.
+    /// n'attendent pas le balayage du dossier `Mods`. La langue passe par
+    /// `gameLanguage` — une seule lecture de `startup_preferences` (revue
+    /// B6-D). Sans fil imposé — à appeler hors du fil principal.
     static func load(gameDir: String, appLanguage: String,
                      appDataFolder: URL = GameControlPreferences.appDataFolder) -> Result<GameCatalog, CatalogProblem> {
         guard let content = contentFolder(gameDir: gameDir) else { return .failure(.gameNotFound) }
-        let prefs = FileManager.default.contents(atPath: appDataFolder.appendingPathComponent("startup_preferences").path)
-        let language = gameLanguage(startupPreferences: prefs, appLanguage: appLanguage)
+        let language = gameLanguage(appLanguage: appLanguage, appDataFolder: appDataFolder)
         return load(gameContent: content, language: language)
     }
 
@@ -176,8 +176,9 @@ struct GameCatalog: Sendable {
     /// La langue du jeu, même règle que `load` (`startup_preferences`, sinon
     /// la langue de l'app) — pour l'appelant qui balaye les mods après le
     /// catalogue (B6-D2b) : l'i18n des packs se lit dans la langue de la
-    /// partie, pas celle de l'app. `gameDir` par symétrie avec `load`.
-    static func gameLanguage(gameDir: String, appLanguage: String,
+    /// partie, pas celle de l'app. Revue B6-D : plus de `gameDir`, que
+    /// `load` n'utilisait pas.
+    static func gameLanguage(appLanguage: String,
                              appDataFolder: URL = GameControlPreferences.appDataFolder) -> String {
         let prefs = FileManager.default.contents(atPath: appDataFolder.appendingPathComponent("startup_preferences").path)
         return gameLanguage(startupPreferences: prefs, appLanguage: appLanguage)
