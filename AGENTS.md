@@ -63,7 +63,7 @@ Rappeler bloc **AVANT** toucher domaine : `caveman mem recall "starhubfr traps <
 - `Mods_disabled/` = legacy seulement (migration one-shot + avertissement).
 
 ### 4.2 Parsing de manifest.json
-- **Jamais `.allowFragments`** (manifest = objet JSON) ; `.json5Allowed` ; stripper `/* ... */` avant : `rawString.replacingOccurrences(of: "/\\*[\\s\\S]*?\\*/", with: "", options: .regularExpression)`.
+- **Jamais `.allowFragments`** (manifest = objet JSON) ; lire par `ManifestJSON.decode` (commentaires `//` et `/* */` retirés en un passage qui suit les chaînes, virgules finales, `.json5Allowed`) ; **jamais de regex de bloc** `/\*[\s\S]*?\*/` : elle lit `//****` comme un `/*` et mange le fichier (SVE illisible, mesure D0).
 
 ### 4.3 UserDefaults — clés centralisées
 - **Toutes clés dans `UDKey.swift`**, jamais littérale ; clé de migration one-shot **retirée à version N+1**.
