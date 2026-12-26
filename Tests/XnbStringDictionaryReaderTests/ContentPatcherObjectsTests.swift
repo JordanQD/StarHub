@@ -3,9 +3,11 @@ import Testing
 @testable import StarHubTHCore
 
 /// La lecture d'un pack Content Patcher (B6-D1) : `EditData` des deux tables
-/// d'objets, `Load` de PNG, `Include`, jetons simples. Packs fabriqués dans
-/// un dossier jetable — aucun jeu ni mod du parc dans le dépôt ; les PNG y
-/// sont des octets quelconques (leur décodage est B6-D3).
+/// d'objets, `Load` de PNG, `Include`, jetons simples — et le balayage du
+/// dossier `Mods` qui les rassemble (B6-D2). Packs fabriqués dans un dossier
+/// jetable — aucun jeu ni mod du parc dans le dépôt ; les PNG y sont des
+/// octets quelconques (leur décodage est B6-D3) ; le parc réel seulement
+/// derrière `STARDEW_MODS_DIR`.
 struct ContentPatcherObjectsTests {
     /// Un dossier jetable avec le pack dedans (`content.json` à sa racine) ;
     /// `writeOutside` pose des fichiers **à côté** du pack pour prouver
@@ -38,6 +40,53 @@ struct ContentPatcherObjectsTests {
     /// pour l'attendu (`/var` est un symlink sur macOS, §4.9).
     private static func location(_ url: URL) -> URL {
         url.resolvingSymlinksInPath().standardized
+    }
+
+    /// Le dossier `Mods` d'un jeu, fabriqué dans un dossier jetable : mods C#,
+    /// groupes, packs actifs ou désactivés — le balayage de B6-D2 s'y exerce.
+    private struct ModsFixture {
+        let mods: URL
+        init() {
+            mods = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString).appendingPathComponent("Mods")
+            try? FileManager.default.createDirectory(at: mods, withIntermediateDirectories: true)
+        }
+        @discardableResult
+        func write(_ relative: String, _ text: String) -> URL {
+            let url = mods.appendingPathComponent(relative)
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? text.write(to: url, atomically: true, encoding: .utf8)
+            return url
+        }
+        /// Un pack CP minimal : `manifest.json` pour Content Patcher, un
+        /// `content.json` qui définit un objet de `SpriteIndex` donné.
+        @discardableResult
+        func writePack(_ folder: String, uniqueID: String, id: String, spriteIndex: Int) -> URL {
+            write("\(folder)/manifest.json", """
+            {
+                "Name": "\(folder)",
+                "UniqueID": "\(uniqueID)",
+                "ContentPackFor": { "UniqueID": "Pathoschild.ContentPatcher" }
+            }
+            """)
+            return write("\(folder)/content.json", """
+            {
+                "Changes": [
+                    {
+                        "Action": "EditData",
+                        "Target": "Data/Objects",
+                        "Entries": { "\(id)": { "Name": "\(id)", "SpriteIndex": \(spriteIndex) } }
+                    }
+                ]
+            }
+            """)
+        }
+        func scan(language: String = "fr") -> ContentPatcherObjects {
+            ContentPatcherObjects.scan(modsFolder: mods, language: language)
+        }
+        func remove() {
+            try? FileManager.default.removeItem(at: mods.deletingLastPathComponent())
+        }
     }
 
     @Test func anEditDataEntryWithItsLoadedPng() {
@@ -339,5 +388,90 @@ struct ContentPatcherObjectsTests {
         let result = f.read(modId: "A")
         #expect(result.objects["A_Fig"]?.texture == "Mods/A/T")
         #expect(result.objects["A_Fig"]?.spriteIndex == 4)
+    }
+
+    // MARK: - Balayage du dossier Mods (B6-D2)
+
+    @Test func scanReadsOnlyContentPacks() {
+        let f = ModsFixture()
+        defer { f.remove() }
+        f.write("README.txt", "pas un dossier")
+        // Mod C# : pas un pack CP, et on n'y descend pas — le pack caché
+        // dedans ne se lit pas (SMAPI non plus ne descend pas sous un mod).
+        f.write("CSharpMod/manifest.json", #"{"Name": "CSharp", "UniqueID": "Author.CSharp", "EntryDll": "CSharp.dll"}"#)
+        f.writePack("CSharpMod/[CP] Hidden", uniqueID: "Author.Hidden", id: "H_Sneaky", spriteIndex: 0)
+        // Pack d'un autre framework (Json Assets) : ignoré.
+        f.write("[JA] Beta/manifest.json", #"{"Name": "Beta", "UniqueID": "Author.Beta", "ContentPackFor": {"UniqueID": "spacechase0.JsonAssets"}}"#)
+        f.write("[JA] Beta/content.json", #"{"Changes": [{"Action": "EditData", "Target": "Data/Objects", "Entries": {"B_Plum": {"Name": "Plum", "SpriteIndex": 0}}}]}"#)
+        // ContentPackFor sans content.json : pas un pack.
+        f.write("[CP] Gamma/manifest.json", #"{"Name": "Gamma", "UniqueID": "Author.Gamma", "ContentPackFor": {"UniqueID": "Pathoschild.ContentPatcher"}}"#)
+        f.writePack("[CP] Alpha", uniqueID: "Author.Alpha", id: "A_Fig", spriteIndex: 0)
+        let result = f.scan()
+        #expect(result.objects["A_Fig"]?.spriteIndex == 0)
+        #expect(result.objects["H_Sneaky"] == nil)
+        #expect(result.objects["B_Plum"] == nil)
+    }
+
+    @Test func scanFindsNestedAndDisabledPacks() {
+        let f = ModsFixture()
+        defer { f.remove() }
+        // Groupe désactivé (dossier pointé, §4.1) : lu aussi — une partie
+        // garde les objets d'un mod désactivé.
+        f.writePack(".Groupe/[CP] X", uniqueID: "Author.X", id: "X_Fig", spriteIndex: 2)
+        // Pack imbriqué dans des dossiers sans manifeste (groupe, 3 niveaux).
+        f.writePack("Group/Inner/[CP] Y", uniqueID: "Author.Y", id: "Y_Plum", spriteIndex: 3)
+        let result = f.scan()
+        #expect(result.objects["X_Fig"]?.spriteIndex == 2)
+        #expect(result.objects["Y_Plum"]?.spriteIndex == 3)
+    }
+
+    @Test func theEnabledCopyWins() {
+        let f = ModsFixture()
+        defer { f.remove() }
+        // Le désactivé `. [CP] X old` précède l'actif à l'ordre lexicographique :
+        // l'ordre actifs-puis-désactivés doit l'emporter sur le tri.
+        f.writePack("[CP] X", uniqueID: "Author.X", id: "A_Fig", spriteIndex: 1)
+        f.writePack(".[CP] X old", uniqueID: "Author.X", id: "A_Fig", spriteIndex: 2)
+        let result = f.scan()
+        #expect(result.objects["A_Fig"]?.spriteIndex == 1)
+    }
+
+    @Test func aMissingModsFolderIsEmpty() {
+        let nowhere = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let result = ContentPatcherObjects.scan(modsFolder: nowhere, language: "fr")
+        #expect(result.objects.isEmpty)
+        #expect(result.bigCraftables.isEmpty)
+        #expect(result.textures.isEmpty)
+    }
+
+    /// Revue D1 : une URL de dossier construite avec une barre finale — la
+    /// racine du pack doit se normaliser, sinon le contrôle de confinement
+    /// (`root.path + "/"`) rejette chaque fichier et le pack se lit vide.
+    @Test func aTrailingSlashFolderStillReads() {
+        let f = PackFixture()
+        defer { f.remove() }
+        f.write("content.json", #"{"Changes": [{"Action": "EditData", "Target": "Data/Objects", "Entries": {"A_Fig": {"Name": "Fig", "SpriteIndex": 0}}}]}"#)
+        let slashed = URL(fileURLWithPath: f.pack.path + "/", isDirectory: true)
+        let result = ContentPatcherObjects.readPack(at: slashed, modId: "A", language: "fr")
+        #expect(result.objects["A_Fig"] != nil)
+    }
+
+    /// Le parc réel : `STARDEW_MODS_DIR` = dossier `Mods` du jeu installé.
+    static let mods = ProcessInfo.processInfo.environment["STARDEW_MODS_DIR"]
+
+    @Test(.enabled(if: mods != nil, "STARDEW_MODS_DIR absent — dossier Mods du jeu"))
+    func theInstalledParkHasModObjects() throws {
+        guard let mods = Self.mods else { return }
+        let started = Date()
+        let result = ContentPatcherObjects.scan(modsFolder: URL(fileURLWithPath: mods), language: "fr")
+        let seconds = Date().timeIntervalSince(started)
+        let count = result.objects.count + result.bigCraftables.count
+        // Le message et la sortie portent la durée du balayage (attendu :
+        // quelques secondes ; au-delà de 15 s, le compte rendu le signale
+        // sans optimiser dans cette tâche).
+        print("parc : \(count) objets (\(result.objects.count) + \(result.bigCraftables.count)), "
+              + "\(result.textures.count) textures, balayage \(seconds) s")
+        #expect(count >= 7_000, "\(count) objets de mods, balayage en \(seconds) s")
+        #expect(!result.textures.isEmpty, "aucune texture de pack lue")
     }
 }

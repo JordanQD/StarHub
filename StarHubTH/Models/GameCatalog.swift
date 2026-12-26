@@ -4,8 +4,10 @@ import Foundation
 /// du jeu, planche et case de l'icône, catégorie. Lu dans `Data/Objects` et
 /// `Data/BigCraftables` ; un `DisplayName` `[LocalizedText Fichier:Clé]`
 /// se résout par `Strings/<Fichier>.<suffixe>.xnb`, puis par le fichier de
-/// base, puis par le `Name` interne. Ne sert qu'à l'affichage : jamais écrit
-/// dans une partie.
+/// base, puis par le `Name` interne. Les objets des packs Content Patcher
+/// du dossier `Mods` s'y ajoutent ensuite (B6-D2) — le jeu l'emporte sur un
+/// identifiant commun. Ne sert qu'à l'affichage : jamais écrit dans une
+/// partie.
 struct GameCatalog: Sendable {
     struct Entry: Equatable, Sendable {
         let id: String
@@ -18,6 +20,9 @@ struct GameCatalog: Sendable {
 
     let objects: [String: Entry]
     let bigCraftables: [String: Entry]
+    /// Clé d'asset normalisée (`ContentPatcherObjects.assetKey`) → PNG qu'un
+    /// pack `Load` (B6-D2). Vide pour le jeu seul.
+    var modTextures: [String: URL] = [:]
 
     /// Catégorie que le jeu donne aux gros objets (`Object.BigCraftableCategory`).
     static let bigCraftableCategory = -9
@@ -147,13 +152,36 @@ struct GameCatalog: Sendable {
         }
     }
 
-    /// Tout le chemin de l'app : dossier du jeu, langue, lecture. Sans fil
-    /// imposé — à appeler hors du fil principal.
+    /// Tout le chemin de l'app : dossier du jeu, langue, lecture — puis les
+    /// objets des mods du dossier `Mods`, le jeu l'emportant sur un
+    /// identifiant commun. Sans fil imposé — à appeler hors du fil principal.
     static func load(gameDir: String, appLanguage: String,
                      appDataFolder: URL = GameControlPreferences.appDataFolder) -> Result<GameCatalog, CatalogProblem> {
         guard let content = contentFolder(gameDir: gameDir) else { return .failure(.gameNotFound) }
         let prefs = FileManager.default.contents(atPath: appDataFolder.appendingPathComponent("startup_preferences").path)
-        return load(gameContent: content, language: gameLanguage(startupPreferences: prefs, appLanguage: appLanguage))
+        let language = gameLanguage(startupPreferences: prefs, appLanguage: appLanguage)
+        return load(gameContent: content, language: language).map { catalog in
+            catalog.merging(ContentPatcherObjects.scan(
+                modsFolder: URL(fileURLWithPath: gameDir).appendingPathComponent("Mods"),
+                language: language))
+        }
+    }
+}
+
+/// Le catalogue complété par les mods (B6-D2).
+extension GameCatalog {
+    /// Les objets des packs Content Patcher rejoignent le catalogue : sur un
+    /// identifiant commun, l'entrée du jeu reste ; les entrées de mods et
+    /// leurs PNG s'ajoutent — la première définition gagne, l'ordre vient du
+    /// balayage de `Mods`.
+    func merging(_ mods: ContentPatcherObjects) -> GameCatalog {
+        var objects = self.objects
+        for (id, entry) in mods.objects where objects[id] == nil { objects[id] = entry }
+        var bigCraftables = self.bigCraftables
+        for (id, entry) in mods.bigCraftables where bigCraftables[id] == nil { bigCraftables[id] = entry }
+        var modTextures = self.modTextures
+        for (key, url) in mods.textures where modTextures[key] == nil { modTextures[key] = url }
+        return GameCatalog(objects: objects, bigCraftables: bigCraftables, modTextures: modTextures)
     }
 }
 

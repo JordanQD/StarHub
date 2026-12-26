@@ -37,6 +37,32 @@ struct ContentPatcherObjects: Sendable, Equatable {
     }
 }
 
+/// B6-D2 — le balayage du dossier `Mods` du jeu.
+extension ContentPatcherObjects {
+    /// Balaye `Mods` et lit les packs Content Patcher qu'il abrite : actifs
+    /// d'abord, puis désactivés (§4.1 — une partie garde les objets d'un mod
+    /// désactivé), chemin relatif croissant dans chaque groupe ; la première
+    /// définition d'un identifiant ou d'un asset gagne (`absorb`). Dossier
+    /// absent : résultat vide, sans erreur. Sans fil imposé — comme le
+    /// catalogue, à appeler hors du fil principal.
+    static func scan(modsFolder: URL, language: String) -> ContentPatcherObjects {
+        var scanner = ModsFolderScanner(language: language)
+        scanner.walk(modsFolder)
+        return scanner.read()
+    }
+}
+
+/// Un JSON du disque d'un pack ou d'un mod par la porte commune :
+/// `ManifestJSON.decode`, conscient des chaînes — jamais la regex de §4.2,
+/// que la bannière `//****` de SVE piégerait (mesure D0).
+enum PackFile {
+    static func json(_ url: URL) -> [String: Any]? {
+        guard let data = FileManager.default.contents(atPath: url.path),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return ManifestJSON.decode(text)
+    }
+}
+
 /// Lecteur d'un pack : `Changes` parcourues (inclusions comprises), jetons
 /// remplacés, entrées et PNG rangés. Les clés JSON sont lues sans casse par
 /// `ContentPatcherPacks.field` (le parc écrit `action` en minuscules) ; le
@@ -44,6 +70,10 @@ struct ContentPatcherObjects: Sendable, Equatable {
 /// pas le `//****` de SVE avec un commentaire bloc (mesure D0).
 private final class PackReader {
     private let root: URL
+    /// Chemin de la racine sans barre finale : le confinement compare
+    /// `rootPrefix + "/"` au chemin résolu du fichier — une URL de dossier
+    /// construite avec une barre de fin ne doit pas vider le pack (revue D1).
+    private let rootPrefix: String
     private let modId: String
     private let language: String
     /// `ModId` + options de config, noms en minuscules.
@@ -52,13 +82,15 @@ private final class PackReader {
     private var result = ContentPatcherObjects()
 
     init(folder: URL, modId: String, language: String) {
-        self.root = folder.resolvingSymlinksInPath().standardized
+        let resolved = folder.resolvingSymlinksInPath().standardized
+        self.root = resolved
+        self.rootPrefix = resolved.path.hasSuffix("/") ? String(resolved.path.dropLast()) : resolved.path
         self.modId = modId
         self.language = language
     }
 
     func read() -> ContentPatcherObjects {
-        guard let content = Self.json(root.appendingPathComponent("content.json")) else { return result }
+        guard let content = PackFile.json(root.appendingPathComponent("content.json")) else { return result }
         readConfig(content)
         readI18n()
         walk(ContentPatcherPacks.field(content, "Changes") as? [Any] ?? [], depth: 0)
@@ -77,7 +109,7 @@ private final class PackReader {
                 tokens[key.lowercased()] = Self.firstChoice(def)
             }
         }
-        if let config = Self.json(root.appendingPathComponent("config.json")) {
+        if let config = PackFile.json(root.appendingPathComponent("config.json")) {
             for (key, value) in config { tokens[key.lowercased()] = Self.text(value) }
         }
     }
@@ -85,7 +117,7 @@ private final class PackReader {
     /// `default.json` d'abord : la langue du jeu, lue ensuite, l'emporte.
     private func readI18n() {
         for name in ["default", language] {
-            guard let pairs = Self.json(root.appendingPathComponent("i18n/\(name).json")) else { continue }
+            guard let pairs = PackFile.json(root.appendingPathComponent("i18n/\(name).json")) else { continue }
             for (key, text) in pairs.compactMapValues({ $0 as? String }) where !text.isEmpty { i18n[key] = text }
         }
     }
@@ -112,7 +144,7 @@ private final class PackReader {
         guard depth < ContentPatcherPacks.maxIncludeDepth else { return }
         for raw in fromFile.split(separator: ",") {
             let path = Tokens.substitute(raw.trimmingCharacters(in: .whitespaces), tokens).text
-            guard let url = fileInPack(path), let json = Self.json(url),
+            guard let url = fileInPack(path), let json = PackFile.json(url),
                   let changes = ContentPatcherPacks.field(json, "Changes") as? [Any] else { continue }
             walk(changes, depth: depth + 1)
         }
@@ -211,14 +243,7 @@ private final class PackReader {
     private func fileInPack(_ path: String) -> URL? {
         guard !path.isEmpty, !path.hasPrefix("/") else { return nil }
         let url = root.appendingPathComponent(path).resolvingSymlinksInPath().standardized
-        return url.path.hasPrefix(root.path + "/") ? url : nil
-    }
-
-    /// Un JSON du pack par la porte commune ; `nil` si absent ou indécodable.
-    private static func json(_ url: URL) -> [String: Any]? {
-        guard let data = FileManager.default.contents(atPath: url.path),
-              let text = String(data: data, encoding: .utf8) else { return nil }
-        return ManifestJSON.decode(text)
+        return url.path.hasPrefix(rootPrefix + "/") ? url : nil
     }
 
     private static func isRegularFile(_ url: URL) -> Bool {

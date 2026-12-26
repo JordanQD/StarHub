@@ -103,6 +103,42 @@ struct GameCatalogTests {
         #expect(GameCatalog.contentFolder(gameDir: "/nonexistent/Stardew Valley.app/Contents/MacOS") == nil)
     }
 
+    // MARK: - Objets des mods (B6-D2)
+
+    @Test func mergingKeepsTheGameEntry() {
+        let catalog = Self.catalog()
+        var mods = ContentPatcherObjects()
+        // Identifiants communs aux deux tables : l'entrée du jeu reste.
+        mods.objects["24"] = GameCatalog.Entry(id: "24", displayName: "Panais de mod", texture: "Mods/A",
+                                               spriteIndex: 99, category: 0)
+        mods.bigCraftables["130"] = GameCatalog.Entry(id: "130", displayName: "Coffre de mod", texture: "Mods/A",
+                                                      spriteIndex: 98, category: GameCatalog.bigCraftableCategory)
+        let merged = catalog.merging(mods)
+        #expect(merged.entry(for: Self.item("24"))?.displayName == "Panais")
+        #expect(merged.entry(for: Self.item("24"))?.spriteIndex == 24)
+        #expect(merged.entry(for: Self.item("130", bigCraftable: true))?.displayName == "Coffre")
+        #expect(merged.entry(for: Self.item("130", bigCraftable: true))?.texture == nil)
+    }
+
+    @Test func mergingAddsModEntriesAndTextures() {
+        let catalog = Self.catalog()
+        var mods = ContentPatcherObjects()
+        mods.objects["A_Fig"] = GameCatalog.Entry(id: "A_Fig", displayName: "Figue", texture: "Mods/A/Objects",
+                                                  spriteIndex: 3, category: -75)
+        mods.bigCraftables["A_Chest"] = GameCatalog.Entry(id: "A_Chest", displayName: "Coffre du mod", texture: "Mods/A/BC",
+                                                          spriteIndex: 5, category: GameCatalog.bigCraftableCategory)
+        let png = URL(fileURLWithPath: "/Mods/A/objects.png")
+        mods.textures[ContentPatcherObjects.assetKey("Mods\\A\\Objects")] = png
+        let merged = catalog.merging(mods)
+        #expect(merged.entry(for: Self.item("A_Fig"))?.displayName == "Figue")
+        #expect(merged.entry(for: Self.item("A_Fig"))?.texture == "Mods/A/Objects")
+        #expect(merged.entry(for: Self.item("A_Chest", object: false, bigCraftable: true))?.displayName == "Coffre du mod")
+        // La clé d'asset est normalisée (`\` → `/`) ; le catalogue d'origine
+        // garde sa table vide (type valeur, pas de mutation en place).
+        #expect(merged.modTextures[ContentPatcherObjects.assetKey("Mods/A/Objects")] == png)
+        #expect(catalog.modTextures.isEmpty)
+    }
+
     @Test(.enabled(if: XnbGameDataTests.content != nil, "STARDEW_CONTENT_DIR absent — dossier Content du jeu"))
     func theInstalledGameNamesItsItemsInFrench() throws {
         guard let content = XnbGameDataTests.content else { return }
