@@ -60,20 +60,25 @@ struct SaveDetailView: View {
         .background(Color(nsColor: .controlBackgroundColor))
         // B4 — les noms du jeu, une lecture par session, hors du fil principal ;
         // B6-C3 — les planches d'icônes suivent, seulement si le catalogue a réussi ;
-        // B6-D2b — puis les objets des mods, gardés en mémoire : le jeu
-        // s'affiche pendant que le dossier `Mods` se balaye.
+        // B6-D2b (suites 2) — puis les objets des mods, lus depuis la liste de
+        // mods déjà balayée par l'app et gardés en mémoire : le jeu s'affiche
+        // pendant que les packs se lisent.
         .task(id: navigation.editSession.map(ObjectIdentifier.init)) {
             guard let session = navigation.editSession else { return }
             let gameDir = viewModel.gameDir, appLanguage = localization.currentLanguage
+            // La liste de mods et le dossier `Mods` se capturent ici, sur le
+            // fil principal : la fermeture `mods:` ne touche plus au
+            // ViewModel depuis le fil de fond (ModItem est Sendable).
+            let mods = viewModel.mods
+            let modsRoot = GameCatalog.modsFolder(gameDir: gameDir)?.path
             await session.loadCatalog({ GameCatalog.load(gameDir: gameDir, appLanguage: appLanguage) },
                                       icons: { catalog in
                 GameCatalog.contentFolder(gameDir: gameDir).map { ItemIconSheets.load(gameContent: $0, catalog: catalog) }
                     ?? ItemIconSheets(sheets: [:])
             }, mods: {
+                guard let modsRoot else { return ContentPatcherObjects() }
                 let language = GameCatalog.gameLanguage(appLanguage: appLanguage)
-                return GameCatalog.modsFolder(gameDir: gameDir).map {
-                    ContentPatcherObjects.cachedScan(modsFolder: $0, language: language)
-                } ?? ContentPatcherObjects()
+                return ContentPatcherObjects.cachedRead(mods: mods, modsRoot: modsRoot, language: language)
             })
         }
         .alert(confirmationTitle,

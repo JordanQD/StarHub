@@ -325,7 +325,7 @@ let package = Package(
                 "Models/PngTexture.swift",
                 "Models/ItemIconSheets.swift",
                 "Models/ContentPatcherObjects.swift",
-                "Models/ModsFolderScanner.swift",
+                "Models/ModObjectsMemory.swift",
                 "Models/GlossaryBuilder.swift",
                 "Models/Glossary.swift",
                 "Models/GlossaryStore.swift",

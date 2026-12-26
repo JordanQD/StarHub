@@ -52,18 +52,57 @@ struct ContentPatcherObjects: Sendable, Equatable {
     }
 }
 
-/// B6-D2 — le balayage du dossier `Mods` du jeu.
+/// B6-D2 (suites 2) — les packs Content Patcher lus depuis la liste de mods
+/// de l'app : un seul parcours du dossier `Mods`, celui du scanner — plus de
+/// second balayage dédié. Racines actives d'abord, désactivées ensuite
+/// (§4.1 — une partie garde les objets d'un mod désactivé), à `folderName`
+/// croissant dans chaque groupe ; la première définition d'un identifiant
+/// ou d'un asset gagne (`absorb`). Liste vide, racine ou dossier `Mods`
+/// illisible : résultat vide, sans erreur. Sans fil imposé — comme le
+/// catalogue, à appeler hors du fil principal.
 extension ContentPatcherObjects {
-    /// Balaye `Mods` et lit les packs Content Patcher qu'il abrite : actifs
-    /// d'abord, puis désactivés (§4.1 — une partie garde les objets d'un mod
-    /// désactivé), chemin relatif croissant dans chaque groupe ; la première
-    /// définition d'un identifiant ou d'un asset gagne (`absorb`). Dossier
-    /// absent : résultat vide, sans erreur. Sans fil imposé — comme le
-    /// catalogue, à appeler hors du fil principal.
-    static func scan(modsFolder: URL, language: String) -> ContentPatcherObjects {
-        var scanner = ModsFolderScanner(language: language)
-        scanner.walk(modsFolder)
-        return scanner.read()
+    static func read(mods: [ModItem], modsRoot: String, language: String) -> ContentPatcherObjects {
+        var result = ContentPatcherObjects()
+        for root in packRoots(mods) {
+            for dir in ContentPatcherPacks.packDirectories(of: root, modsRoot: modsRoot) {
+                guard let modId = modId(of: dir, in: root) else { continue }
+                result.absorb(readPack(at: URL(fileURLWithPath: dir.path), modId: modId, language: language))
+            }
+        }
+        return result
+    }
+
+    /// Les racines de la liste dans l'ordre de lecture : pas les composants
+    /// (§4.10 — un composant vit sous sa racine, ses packs se lisent par
+    /// elle), actives d'abord, puis `folderName` croissant. `read` et la
+    /// signature de `cachedRead` suivent le même ordre — même liste, même
+    /// énumération de packs.
+    static func packRoots(_ mods: [ModItem]) -> [ModItem] {
+        mods.filter { !$0.isPackComponent }.sorted { a, b in
+            if a.isEnabled != b.isEnabled { return a.isEnabled }
+            return a.folderName < b.folderName
+        }
+    }
+
+    /// Le modId d'un dossier de pack : le `UniqueID` du `ModItem` qui le
+    /// porte (racine ou composant — c'est le jeton `{{ModId}}` de ses
+    /// patches), pourvu que son manifeste déclare bien un pack Content
+    /// Patcher (le contrôle du balayage d'origine, BOM retiré par
+    /// `PackFile.json`). Les autres — Json Assets, manifeste absent,
+    /// en-tête de groupe sans identifiant — sont ignorés.
+    private static func modId(of dir: ContentPatcherPacks.PackDirectory, in root: ModItem) -> String? {
+        guard let manifest = PackFile.json(URL(fileURLWithPath: dir.path + "/manifest.json")),
+              hostsContentPatcher(manifest) else { return nil }
+        let modItem = root.components.first { $0.folderName == dir.folderName } ?? root
+        return modItem.uniqueId.isEmpty ? nil : modItem.uniqueId
+    }
+
+    /// `ContentPackFor.UniqueID` vaut `Pathoschild.ContentPatcher` (sans casse).
+    private static func hostsContentPatcher(_ manifest: [String: Any]) -> Bool {
+        guard let host = ContentPatcherPacks.field(manifest, "ContentPackFor") as? [String: Any],
+              let id = ContentPatcherPacks.field(host, "UniqueID") as? String else { return false }
+        return id.trimmingCharacters(in: .whitespacesAndNewlines)
+            .caseInsensitiveCompare("Pathoschild.ContentPatcher") == .orderedSame
     }
 }
 

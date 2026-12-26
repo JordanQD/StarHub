@@ -167,7 +167,8 @@ struct GameCatalog: Sendable {
 
     /// Le dossier `Mods` du jeu (`<gameDir>/Mods`) ; `nil` si `gameDir` est
     /// vide. Les mods désactivés s'y trouvent aussi, en dossiers pointés
-    /// (§4.1) — le balayage les lit (B6-D2), une partie garde leurs objets.
+    /// (§4.1) — la lecture des packs les lit (B6-D2), une partie garde
+    /// leurs objets.
     static func modsFolder(gameDir: String) -> URL? {
         guard !gameDir.isEmpty else { return nil }
         return URL(fileURLWithPath: gameDir).appendingPathComponent("Mods")
