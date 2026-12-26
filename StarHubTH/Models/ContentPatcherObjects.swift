@@ -21,6 +21,9 @@ struct ContentPatcherObjects: Sendable, Equatable {
             .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
+    /// Aucun objet, aucun gros objet, aucune texture — rien à fusionner.
+    var isEmpty: Bool { objects.isEmpty && bigCraftables.isEmpty && textures.isEmpty }
+
     /// Lit un pack (dossier avec `content.json` à sa racine) : `Include`
     /// suivi (5 niveaux), `Load` de PNG, `EditData` des deux tables. Manquant
     /// ou non résolu : ignoré, sans erreur. Sans fil imposé — à appeler hors

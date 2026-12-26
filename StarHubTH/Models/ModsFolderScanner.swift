@@ -85,3 +85,74 @@ struct ModsFolderScanner {
         return trimmed.isEmpty ? nil : trimmed
     }
 }
+
+/// B6-D2b — `scan` gardé en mémoire du processus : le dossier `Mods` ne se
+/// relit que si son premier niveau change (noms des entrées, pointées
+/// comprises — un mod désactivé est un dossier pointé, §4.1 — et leurs
+/// dates de modification) ou si la langue diffère. Le balayage du parc réel
+/// prend ~1 min : chaque partie ouverte ne doit plus le payer qu'une fois.
+/// Sûr depuis n'importe quel fil (il court dans la tâche détachée de
+/// `SaveEditSession.loadCatalog`) : tout passe par le verrou, le balayage
+/// compris — deux appels simultanés du même dossier n'en font qu'un.
+/// Sans fil imposé.
+extension ContentPatcherObjects {
+    static func cachedScan(modsFolder: URL, language: String) -> ContentPatcherObjects {
+        modsScanMemory.value(modsFolder: modsFolder, language: language)
+    }
+}
+
+/// La mémoire de `cachedScan` : une entrée par (dossier, langue) — des
+/// dossiers distincts ne s'évincent pas, les tests parallèles à dossiers
+/// distincts ne se voient pas. `@unchecked Sendable` : l'état vivant ne
+/// sort jamais du verrou (AGENTS.md §4.6).
+private final class ModsScanMemory: @unchecked Sendable {
+    private struct Key: Hashable {
+        let folder: String
+        let language: String
+    }
+
+    /// Le résultat gardé et la signature du premier niveau qui l'a produit.
+    private struct Kept {
+        let signature: [String: Date]
+        let value: ContentPatcherObjects
+    }
+
+    private let lock = NSLock()
+    private var kept: [Key: Kept] = [:]
+
+    func value(modsFolder: URL, language: String) -> ContentPatcherObjects {
+        let key = Key(folder: modsFolder.resolvingSymlinksInPath().standardized.path, language: language)
+        let signature = Self.signature(of: modsFolder)
+        lock.lock()
+        defer { lock.unlock() }
+        if let entry = kept[key], entry.signature == signature { return entry.value }
+        let value = ContentPatcherObjects.scan(modsFolder: modsFolder, language: language)
+        kept[key] = Kept(signature: signature, value: value)
+        return value
+    }
+
+    /// Noms des entrées de premier niveau de `Mods` et leur date de
+    /// modification : renommer (toggle, §4.1), ajouter, retirer ou toucher
+    /// une entrée force la relecture ; changer un fichier **dans** un pack ne
+    /// touche pas le premier niveau — pas de relecture.
+    private static func signature(of folder: URL) -> [String: Date] {
+        let children: [URL]
+        do {
+            children = try FileManager.default.contentsOfDirectory(
+                at: folder, includingPropertiesForKeys: [.contentModificationDateKey])
+        } catch { return [:] }
+        var result: [String: Date] = [:]
+        for url in children { result[url.lastPathComponent] = modificationDate(of: url) }
+        return result
+    }
+
+    /// La date de modification d'une entrée, `.distantPast` si elle échappe.
+    private static func modificationDate(of url: URL) -> Date {
+        do { return try url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast }
+        catch { return .distantPast }
+    }
+}
+
+/// La mémoire du processus, posée une fois — `let` immuable, l'état vivant
+/// est sous le verrou de la classe.
+private let modsScanMemory = ModsScanMemory()

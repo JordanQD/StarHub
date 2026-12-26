@@ -5,9 +5,9 @@ import Foundation
 /// `Data/BigCraftables` ; un `DisplayName` `[LocalizedText Fichier:Clé]`
 /// se résout par `Strings/<Fichier>.<suffixe>.xnb`, puis par le fichier de
 /// base, puis par le `Name` interne. Les objets des packs Content Patcher
-/// du dossier `Mods` s'y ajoutent ensuite (B6-D2) — le jeu l'emporte sur un
-/// identifiant commun. Ne sert qu'à l'affichage : jamais écrit dans une
-/// partie.
+/// du dossier `Mods` s'y ajoutent ensuite, posés par la session **après**
+/// le jeu (B6-D2b) — le jeu l'emporte sur un identifiant commun. Ne sert
+/// qu'à l'affichage : jamais écrit dans une partie.
 struct GameCatalog: Sendable {
     struct Entry: Equatable, Sendable {
         let id: String
@@ -152,19 +152,35 @@ struct GameCatalog: Sendable {
         }
     }
 
-    /// Tout le chemin de l'app : dossier du jeu, langue, lecture — puis les
-    /// objets des mods du dossier `Mods`, le jeu l'emportant sur un
-    /// identifiant commun. Sans fil imposé — à appeler hors du fil principal.
+    /// Tout le chemin de l'app : dossier du jeu, langue, lecture — le
+    /// catalogue du jeu **seul** ; les objets des mods s'y ajoutent après
+    /// coup, posés par la session (B6-D2b) pour que les noms du jeu
+    /// n'attendent pas le balayage du dossier `Mods`. Sans fil imposé — à
+    /// appeler hors du fil principal.
     static func load(gameDir: String, appLanguage: String,
                      appDataFolder: URL = GameControlPreferences.appDataFolder) -> Result<GameCatalog, CatalogProblem> {
         guard let content = contentFolder(gameDir: gameDir) else { return .failure(.gameNotFound) }
         let prefs = FileManager.default.contents(atPath: appDataFolder.appendingPathComponent("startup_preferences").path)
         let language = gameLanguage(startupPreferences: prefs, appLanguage: appLanguage)
-        return load(gameContent: content, language: language).map { catalog in
-            catalog.merging(ContentPatcherObjects.scan(
-                modsFolder: URL(fileURLWithPath: gameDir).appendingPathComponent("Mods"),
-                language: language))
-        }
+        return load(gameContent: content, language: language)
+    }
+
+    /// Le dossier `Mods` du jeu (`<gameDir>/Mods`) ; `nil` si `gameDir` est
+    /// vide. Les mods désactivés s'y trouvent aussi, en dossiers pointés
+    /// (§4.1) — le balayage les lit (B6-D2), une partie garde leurs objets.
+    static func modsFolder(gameDir: String) -> URL? {
+        guard !gameDir.isEmpty else { return nil }
+        return URL(fileURLWithPath: gameDir).appendingPathComponent("Mods")
+    }
+
+    /// La langue du jeu, même règle que `load` (`startup_preferences`, sinon
+    /// la langue de l'app) — pour l'appelant qui balaye les mods après le
+    /// catalogue (B6-D2b) : l'i18n des packs se lit dans la langue de la
+    /// partie, pas celle de l'app. `gameDir` par symétrie avec `load`.
+    static func gameLanguage(gameDir: String, appLanguage: String,
+                             appDataFolder: URL = GameControlPreferences.appDataFolder) -> String {
+        let prefs = FileManager.default.contents(atPath: appDataFolder.appendingPathComponent("startup_preferences").path)
+        return gameLanguage(startupPreferences: prefs, appLanguage: appLanguage)
     }
 }
 

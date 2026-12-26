@@ -1,3 +1,4 @@
+import Dispatch
 import Foundation
 import Testing
 @testable import StarHubTHCore
@@ -157,8 +158,10 @@ import Testing
         let objects = XnbValue.dictionary([XnbPair(key: .string("24"), value: .object([
             "Name": .string("Parsnip"), "DisplayName": .string("Panais"), "Category": .int(-75)]))])
         let catalog = GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
-        await session.loadCatalog({ .success(catalog) }) { _ in ItemIconSheets(sheets: [:]) }
-        await session.loadCatalog({ .failure(.gameNotFound) }) { _ in ItemIconSheets(sheets: [:]) }
+        await session.loadCatalog({ .success(catalog) }, icons: { _ in ItemIconSheets(sheets: [:]) },
+                                   mods: { ContentPatcherObjects() })
+        await session.loadCatalog({ .failure(.gameNotFound) }, icons: { _ in ItemIconSheets(sheets: [:]) },
+                                   mods: { ContentPatcherObjects() })
         #expect(session.displayName(session.inventory[0]) == "Panais")
         #expect(session.catalogProblem == nil)
         #expect(session.inventory[0].name == "Parsnip")
@@ -177,9 +180,9 @@ import Testing
             "SpriteIndex": .int(0)]))])
         let catalog = GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
         let sheet = XnbTexture(width: 32, height: 32, rgba: [UInt8](repeating: 255, count: 32 * 32 * 4))
-        await session.loadCatalog({ .success(catalog) }) { _ in
+        await session.loadCatalog({ .success(catalog) }, icons: { _ in
             ItemIconSheets(sheets: ["Maps/springobjects": sheet])
-        }
+        }, mods: { ContentPatcherObjects() })
         #expect(session.icon(session.inventory[0]) != nil)
     }
 
@@ -194,9 +197,9 @@ import Testing
             "SpriteIndex": .int(0)]))])
         let catalog = GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
         let sheet = XnbTexture(width: 32, height: 32, rgba: [UInt8](repeating: 255, count: 32 * 32 * 4))
-        await session.loadCatalog({ .success(catalog) }) { _ in
+        await session.loadCatalog({ .success(catalog) }, icons: { _ in
             ItemIconSheets(sheets: ["Maps/springobjects": sheet])
-        }
+        }, mods: { ContentPatcherObjects() })
         let first = session.icon(session.inventory[0])
         let second = session.icon(session.inventory[0])
         #expect(first != nil)
@@ -206,32 +209,166 @@ import Testing
     /// B6-C3 — catalogue en échec : aucune planche lue, l'icône reste
     /// absente, la ligne d'erreur suffit.
     @Test func noIconsWithoutACatalog() async {
-        let spy = IconLoadSpy()
+        let spy = CallSpy()
         let session = SaveEditSession(save: save("noicons"), notes: SaveNotesStore())
         session.load(Self.contents())
-        await session.loadCatalog({ .failure(.gameNotFound) }) { _ in
-            spy.aLoad()
+        await session.loadCatalog({ .failure(.gameNotFound) }, icons: { _ in
+            spy.aCall()
             return ItemIconSheets(sheets: [:])
-        }
-        #expect(spy.loads == 0)
+        }, mods: { ContentPatcherObjects() })
+        #expect(spy.calls == 0)
         #expect(session.catalogProblem == .gameNotFound)
         #expect(session.icon(session.inventory[0]) == nil)
     }
 
-    /// Compteur d'appels du chargeur d'icônes : sa fermeture `@Sendable`
-    /// court sur une tâche détachée, le compteur vit sous verrou.
-    private final class IconLoadSpy: @unchecked Sendable {
+    // MARK: - Les mods après le jeu (B6-D2b)
+
+    /// Deux cases : l'une du jeu (nommée par le catalogue dès son arrivée),
+    /// l'autre d'un mod (nom de la partie jusqu'à la fusion).
+    nonisolated private static func twoItems() -> SaveContents {
+        SaveContents(inventory: [InventoryItem(slotIndex: 0, itemId: "24", name: "Parsnip", stack: 3, isObject: true),
+                                 InventoryItem(slotIndex: 1, itemId: "A_Fig", name: "ModFig", stack: 1, isObject: true)],
+                     stamp: SaveDocument.Stamp(of: Data("x".utf8)))
+    }
+
+    /// Le catalogue du jeu seul : le Panais traduit, aucun objet de mod.
+    nonisolated private static func gameCatalog() -> GameCatalog {
+        let objects = XnbValue.dictionary([XnbPair(key: .string("24"), value: .object([
+            "Name": .string("Parsnip"), "DisplayName": .string("Panais"), "Category": .int(-75),
+            "SpriteIndex": .int(0)]))])
+        return GameCatalog.build(objects: objects, bigCraftables: .dictionary([]), language: "fr") { _ in nil }
+    }
+
+    /// Les objets d'un pack Content Patcher : un identifiant commun avec le
+    /// jeu (le mod ne doit pas l'emporter) et un objet nouveau.
+    nonisolated private static func modObjects() -> ContentPatcherObjects {
+        var mods = ContentPatcherObjects()
+        mods.objects["24"] = GameCatalog.Entry(id: "24", displayName: "Panais de mod", texture: "Mods/A/Objects",
+                                               spriteIndex: 99, category: 0)
+        mods.objects["A_Fig"] = GameCatalog.Entry(id: "A_Fig", displayName: "Figue", texture: "Mods/A/Objects",
+                                                  spriteIndex: 3, category: -75)
+        return mods
+    }
+
+    /// Une planche d'objets de 32×32, aux pixels uniformes donnés.
+    nonisolated private static func sheet(_ pixel: UInt8) -> XnbTexture {
+        XnbTexture(width: 32, height: 32, rgba: [UInt8](repeating: pixel, count: 32 * 32 * 4))
+    }
+
+    /// B6-D2b — les noms du jeu arrivent avant ceux des mods : pendant que
+    /// le balayage des mods attend, le Panais du jeu est déjà affiché et
+    /// coupé en icône, l'objet de mod garde son nom de partie ; au signal,
+    /// la fusion le nomme — et l'icône du jeu déjà en cache reste la même
+    /// instance (le cache survit à la fusion).
+    @Test func gameNamesArriveBeforeModNames() async {
+        let session = SaveEditSession(save: save("mods"), notes: SaveNotesStore())
+        session.load(Self.twoItems())
+        // Le balayage des mods attend un signal : entré, il bloque — le test
+        // observe l'état entre les deux phases, sans sommeil. Attente bornée :
+        // si `mods` part avant que le jeu soit posé (ou jamais), le test
+        // échoue au lieu de pendre.
+        let entered = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
+        let task = Task {
+            await session.loadCatalog({ .success(Self.gameCatalog()) },
+                                      icons: { catalog in
+                // Premier passage : le jeu seul ; second : la fusion. Deux
+                // planches distinctes — une icône recoupée après la fusion
+                // serait une autre instance.
+                catalog.objects.count == 1 ? ItemIconSheets(sheets: ["Maps/springobjects": Self.sheet(255)])
+                                           : ItemIconSheets(sheets: ["Maps/springobjects": Self.sheet(64)])
+            }, mods: {
+                entered.signal()
+                release.wait()
+                return Self.modObjects()
+            })
+        }
+        let started = await Task.detached(priority: .utility) {
+            entered.wait(timeout: .now() + 10) != .timedOut
+        }.value
+        guard started else {
+            release.signal()  // libère un balayage parti en retard, s'il y en a un
+            await task.value
+            Issue.record("les mods sont balayés avant que le catalogue du jeu soit posé, ou jamais")
+            return
+        }
+        let gameIcon = session.icon(session.inventory[0])
+        #expect(session.displayName(session.inventory[0]) == "Panais")  // le jeu, déjà posé
+        #expect(session.displayName(session.inventory[1]) == "ModFig")  // le mod, pas encore fusionné
+        #expect(gameIcon != nil)
+        #expect(session.modsLoaded == false)
+        release.signal()
+        await task.value
+        #expect(session.displayName(session.inventory[1]) == "Figue")  // fusionné
+        #expect(session.modsLoaded == true)
+        #expect(session.icon(session.inventory[0]) === gameIcon)
+    }
+
+    /// B6-D2b — catalogue en échec : `mods` jamais appelé, la fusion est
+    /// abandonnée — pas pendante.
+    @Test func modsAreNotScannedWhenTheCatalogFails() async {
+        let spy = CallSpy()
+        let session = SaveEditSession(save: save("nomods"), notes: SaveNotesStore())
+        session.load(Self.twoItems())
+        await session.loadCatalog({ .failure(.gameNotFound) }, icons: { _ in ItemIconSheets(sheets: [:]) },
+                                  mods: { spy.aCall(); return ContentPatcherObjects() })
+        #expect(spy.calls == 0)
+        #expect(session.catalogProblem == .gameNotFound)
+        #expect(session.modsLoaded == true)
+    }
+
+    /// B6-D2b — la fusion garde l'entrée du jeu sur un identifiant commun,
+    /// ajoute celle du mod, et relit les planches sur le catalogue fusionné.
+    @Test func theGameEntryWinsAfterMerging() async {
+        let session = SaveEditSession(save: save("merge"), notes: SaveNotesStore())
+        session.load(Self.twoItems())
+        // Le chargeur de planches relève le compte d'objets des catalogues
+        // reçus : le jeu seul, puis la fusion.
+        let counts = CatalogCountSpy()
+        await session.loadCatalog({ .success(Self.gameCatalog()) },
+                                  icons: { catalog in
+                                      counts.remember(catalog)
+                                      return ItemIconSheets(sheets: [:])
+                                  },
+                                  mods: { Self.modObjects() })
+        #expect(session.displayName(session.inventory[0]) == "Panais")
+        #expect(session.displayName(session.inventory[1]) == "Figue")
+        #expect(session.catalog?.objects.keys.sorted() == ["24", "A_Fig"])
+        #expect(session.modsLoaded == true)
+        #expect(counts.counts == [1, 2])
+    }
+
+    /// Compteur d'appels d'une fermeture `@Sendable` (planches, mods) : la
+    /// fermeture court sur une tâche détachée, le compteur vit sous verrou.
+    private final class CallSpy: @unchecked Sendable {
         private let lock = NSLock()
         private var count = 0
 
-        var loads: Int {
+        var calls: Int {
             lock.lock(); defer { lock.unlock() }
             return count
         }
 
-        func aLoad() {
+        func aCall() {
             lock.lock(); defer { lock.unlock() }
             count += 1
+        }
+    }
+
+    /// Compte d'objets des catalogues passés au chargeur de planches : la
+    /// fermeture `@Sendable` court sur une tâche détachée, le relevé vit
+    /// sous verrou.
+    private final class CatalogCountSpy: @unchecked Sendable {
+        private let lock = NSLock()
+        private var seen: [Int] = []
+
+        var counts: [Int] {
+            lock.lock(); defer { lock.unlock() }
+            return seen
+        }
+
+        func remember(_ catalog: GameCatalog) {
+            lock.lock(); defer { lock.unlock() }
+            seen.append(catalog.objects.count)
         }
     }
 }

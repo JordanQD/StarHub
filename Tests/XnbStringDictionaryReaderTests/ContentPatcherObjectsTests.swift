@@ -436,6 +436,36 @@ struct ContentPatcherObjectsTests {
         #expect(result.objects["A_Fig"]?.spriteIndex == 1)
     }
 
+    /// B6-D2b — un second `cachedScan` du même dossier ne relit pas : le
+    /// fichier changé **dans** le pack (imbriqué sous un groupe, le premier
+    /// niveau de `Mods` ne bouge pas) reste invisible — le résultat gardé
+    /// revient, preuve qu'on n'a pas rebalayé.
+    @Test func cachedScanReusesAnUnchangedFolder() {
+        let f = ModsFixture()
+        defer { f.remove() }
+        f.writePack("Group/[CP] X", uniqueID: "Author.X", id: "X_Fig", spriteIndex: 1)
+        let first = ContentPatcherObjects.cachedScan(modsFolder: f.mods, language: "fr")
+        #expect(first.objects["X_Fig"]?.spriteIndex == 1)
+        f.writePack("Group/[CP] X", uniqueID: "Author.X", id: "X_Fig", spriteIndex: 9)
+        let second = ContentPatcherObjects.cachedScan(modsFolder: f.mods, language: "fr")
+        #expect(second.objects["X_Fig"]?.spriteIndex == 1)  // gardé, pas relu
+    }
+
+    /// B6-D2b — le toggle d'un mod (préfixe point, §4.1) change le premier
+    /// niveau : le dossier est relu. Le contenu du pack change en même
+    /// temps — le toggle seul serait indistinguable (la copie désactivée se
+    /// lit aussi) ; c'est le contenu neuf qui prouve la relecture.
+    @Test func cachedScanRereadsAfterAToggle() {
+        let f = ModsFixture()
+        defer { f.remove() }
+        f.writePack("[CP] X", uniqueID: "Author.X", id: "X_Fig", spriteIndex: 1)
+        #expect(ContentPatcherObjects.cachedScan(modsFolder: f.mods, language: "fr").objects["X_Fig"]?.spriteIndex == 1)
+        try? FileManager.default.moveItem(at: f.mods.appendingPathComponent("[CP] X"),
+                                          to: f.mods.appendingPathComponent(".[CP] X"))
+        f.writePack(".[CP] X", uniqueID: "Author.X", id: "X_Fig", spriteIndex: 9)
+        #expect(ContentPatcherObjects.cachedScan(modsFolder: f.mods, language: "fr").objects["X_Fig"]?.spriteIndex == 9)
+    }
+
     @Test func aMissingModsFolderIsEmpty() {
         let nowhere = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let result = ContentPatcherObjects.scan(modsFolder: nowhere, language: "fr")
@@ -463,14 +493,21 @@ struct ContentPatcherObjectsTests {
     func theInstalledParkHasModObjects() throws {
         guard let mods = Self.mods else { return }
         let started = Date()
-        let result = ContentPatcherObjects.scan(modsFolder: URL(fileURLWithPath: mods), language: "fr")
+        let result = ContentPatcherObjects.cachedScan(modsFolder: URL(fileURLWithPath: mods), language: "fr")
         let seconds = Date().timeIntervalSince(started)
+        // B6-D2b — le second passage doit venir de la mémoire du processus :
+        // quasi immédiat, là où le premier balaye le parc entier.
+        let again = Date()
+        let kept = ContentPatcherObjects.cachedScan(modsFolder: URL(fileURLWithPath: mods), language: "fr")
+        let keptSeconds = Date().timeIntervalSince(again)
         let count = result.objects.count + result.bigCraftables.count
-        // Le message et la sortie portent la durée du balayage (attendu :
-        // quelques secondes ; au-delà de 15 s, le compte rendu le signale
-        // sans optimiser dans cette tâche).
+        // Le message et la sortie portent les deux durées (attendu : une
+        // lecture longue puis la mémoire ; au-delà de 15 s pour la première,
+        // le compte rendu le signale sans optimiser dans cette tâche).
         print("parc : \(count) objets (\(result.objects.count) + \(result.bigCraftables.count)), "
-              + "\(result.textures.count) textures, balayage \(seconds) s")
+              + "\(result.textures.count) textures, balayage \(seconds) s, mémoire \(keptSeconds) s")
+        #expect(kept == result)
+        #expect(keptSeconds < 5, "deuxième balayage \(keptSeconds) s — la mémoire ne sert pas")
         #expect(count >= 7_000, "\(count) objets de mods, balayage en \(seconds) s")
         #expect(!result.textures.isEmpty, "aucune texture de pack lue")
     }

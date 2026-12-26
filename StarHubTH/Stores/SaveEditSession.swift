@@ -31,6 +31,9 @@ final class SaveEditSession {
     /// B6-C3 — les planches d'icônes, lues juste après un catalogue réussi ;
     /// `nil` tant qu'elles ne sont pas arrivées, ou si le catalogue a échoué.
     private(set) var iconSheets: ItemIconSheets?
+    /// B6-D2b — vrai dès que la fusion des objets des mods est faite ou
+    /// abandonnée (catalogue en échec) ; aucune UI ne l'affiche encore.
+    private(set) var modsLoaded = false
     /// Les images déjà découpées, par clé d'icône
     /// (`ItemIconSheets.iconKey`) : appelée depuis le corps des vues, la
     /// découpe ne doit rien republier.
@@ -59,15 +62,31 @@ final class SaveEditSession {
     /// posé ici, sur l'acteur principal. Un second appel ne relit rien. Les
     /// planches d'icônes suivent, dans une seconde tâche détachée, **après un
     /// catalogue réussi seulement** : un catalogue en échec n'en lit aucune.
+    /// B6-D2b — les objets des mods arrivent **ensuite**, dans leur propre
+    /// tâche détachée : les noms et icônes du jeu sont posés pendant que le
+    /// dossier `Mods` se balaye. Non vides, ils fusionnent — le jeu l'emporte —
+    /// et les planches se relisent sur le catalogue fusionné ; le cache
+    /// d'icônes reste : ses clés du jeu ne bougent pas. Un catalogue en échec
+    /// n'appelle jamais `mods` : la fusion est abandonnée.
     func loadCatalog(_ loader: @escaping @Sendable () -> Result<GameCatalog, CatalogProblem>,
-                     icons: @escaping @Sendable (GameCatalog) -> ItemIconSheets) async {
+                     icons: @escaping @Sendable (GameCatalog) -> ItemIconSheets,
+                     mods: @escaping @Sendable () -> ContentPatcherObjects) async {
         guard !catalogRequested else { return }
         catalogRequested = true
         switch await Task.detached(priority: .utility, operation: loader).value {
         case .success(let loaded):
             catalog = loaded
             iconSheets = await Task.detached(priority: .utility, operation: { icons(loaded) }).value
-        case .failure(let problem): catalogProblem = problem
+            let scanned = await Task.detached(priority: .utility, operation: mods).value
+            if !scanned.isEmpty {
+                let merged = loaded.merging(scanned)
+                catalog = merged
+                iconSheets = await Task.detached(priority: .utility, operation: { icons(merged) }).value
+            }
+            modsLoaded = true
+        case .failure(let problem):
+            catalogProblem = problem
+            modsLoaded = true
         }
     }
 

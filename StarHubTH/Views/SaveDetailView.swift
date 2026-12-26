@@ -59,14 +59,22 @@ struct SaveDetailView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .controlBackgroundColor))
         // B4 — les noms du jeu, une lecture par session, hors du fil principal ;
-        // B6-C3 — les planches d'icônes suivent, seulement si le catalogue a réussi.
+        // B6-C3 — les planches d'icônes suivent, seulement si le catalogue a réussi ;
+        // B6-D2b — puis les objets des mods, gardés en mémoire : le jeu
+        // s'affiche pendant que le dossier `Mods` se balaye.
         .task(id: navigation.editSession.map(ObjectIdentifier.init)) {
             guard let session = navigation.editSession else { return }
-            let gameDir = viewModel.gameDir, language = localization.currentLanguage
-            await session.loadCatalog({ GameCatalog.load(gameDir: gameDir, appLanguage: language) }) { catalog in
+            let gameDir = viewModel.gameDir, appLanguage = localization.currentLanguage
+            await session.loadCatalog({ GameCatalog.load(gameDir: gameDir, appLanguage: appLanguage) },
+                                      icons: { catalog in
                 GameCatalog.contentFolder(gameDir: gameDir).map { ItemIconSheets.load(gameContent: $0, catalog: catalog) }
                     ?? ItemIconSheets(sheets: [:])
-            }
+            }, mods: {
+                let language = GameCatalog.gameLanguage(gameDir: gameDir, appLanguage: appLanguage)
+                return GameCatalog.modsFolder(gameDir: gameDir).map {
+                    ContentPatcherObjects.cachedScan(modsFolder: $0, language: language)
+                } ?? ContentPatcherObjects()
+            })
         }
         .alert(confirmationTitle,
                isPresented: Binding(get: { confirmation != nil },
