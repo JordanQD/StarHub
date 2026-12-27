@@ -77,6 +77,12 @@ public struct ModGroupsState: Codable, Equatable, Sendable {
         else { setCollapsed(category: key.collapseKey, value) }
     }
 
+    /// Replier ou déplier d'un coup toutes les sections données (menu « Tout
+    /// replier / Tout déplier »).
+    public mutating func setAllCollapsed(_ keys: [ModSectionKey], _ value: Bool) {
+        for key in keys { setCollapsed(key, value) }
+    }
+
     /// Même règle que les favoris : `ModFolderRename.migrate` (copie quand
     /// l'ancien nom reste porté par un autre mod, clés `Pack/…` comprises).
     public mutating func migrate(from old: String, to new: String, shared: Bool) {

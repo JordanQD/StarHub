@@ -148,7 +148,7 @@ let package = Package(
                 "Models/ModListSelection.swift",
                 "Models/ModGroups.swift",
                 "Models/KeybindFamilyFile.swift",
-                "Models/ModGroupPages.swift",
+                "Models/ModGroupSections.swift",
                 "Models/ModListMeasureMode.swift",
                 "Models/KeyboardShortcutCatalog.swift",
                 "Models/TextScale.swift",
