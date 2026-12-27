@@ -499,6 +499,20 @@ SOURCES = [
              "ne sont pas les nôtres)",
      "used_by": "StarHubTHViewModel.checkForAppRelease / Models/AppReleaseCheck.swift"},
 
+    {"key": "fork/JordanQD", "kind": "repo", "repo": "JordanQD/StarHub",
+     "role": "fork MIT de StarHubFR lui-même (parent mrbabilo/StarHubFR, "
+             "issue #9 ; copyright AppleBoiy conservé, tout code repris "
+             "garde la notice MIT) — audité en lecture seule le 2026-12-27, "
+             "aucun commit portable tel quel : on n'en tire que des idées et "
+             "des vues SwiftUI à reprendre (tables natives, toast "
+             "d'installation, éditeur de config en Form groupé — demandés "
+             "en PR ciblées) ; idées inscrites G-T4, G-T5, B7-T1 (ROADMAP)",
+     "used_by": "docs/SOURCES.md §5",
+     "note": "son réseau GraphQL Nexus ne se reprend JAMAIS : fetchDetail et "
+             "fetchRecommendations (NexusModDetailV2.swift:151,234 du fork) "
+             "appellent v2/graphql en URLRequest brut, sans NexusRequestBuilder "
+             "ni clé ni porte 429"},
+
     {"key": "Stardrop", "kind": "repo", "repo": "Floogen/Stardrop",
      "role": "gestionnaire concurrent (C#/Avalonia) — audité pour ses idées",
      "used_by": "docs/audit-stardrop.md"},
