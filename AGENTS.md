@@ -121,7 +121,7 @@ Détail : `docs/agents/architecture.md` (avant toucher VM, scan, registre, cache
 ## 6. UI — contraintes fixes
 
 - **Sidebar** : pas de barre de recherche. « Mod Updates » **toujours visible** (badge caché si 0).
-- **Pages de liste** (`ModListView`, `LogsView`) : `VStack(spacing: 0)` — header fixe + Divider + ScrollView + footer fixe. **Pagination** : 12 mods/page, saut direct.
+- **Pages de liste** (`ModListView`, `LogsView`) : `VStack(spacing: 0)` — header fixe + Divider + ScrollView + footer fixe. **Liste des mods continue** : `LazyVStack` aux bandeaux collants, lignes enfants directes — **jamais** un `VStack` continu ni un conteneur par section (3,25 Go sur 1 157 mods).
 - Bouton textuel lisible à 560 pt **ou** icône seule + infobulle, jamais tronqué (`AdaptiveLabels`) ; rangée trop large → `SplitRow`, `WrapHStack`.
 - Détail (segments, mesure des libellés, splash `NSPanel` et ses deux pièges AppKit) : `docs/agents/ui.md`.
 

@@ -9,5 +9,5 @@ Déplacé d'`AGENTS.md` §6 le 2026-11-14 (allègement) : texte complet des règ
 ## Texte d'origine des trois premières règles
 
 - **Sidebar** : pas de barre de recherche. « Mod Updates » **toujours visible** (badge caché si 0).
-- **Pages de liste** (`ModListView`, `LogsView`) : pattern `VStack(spacing: 0)` — header fixe + Divider + ScrollView + footer/pagination fixe.
-- **Pagination** : 12 mods/page (`ModListView.pageSize`), saut de page direct.
+- **Pages de liste** (`ModListView`, `LogsView`) : pattern `VStack(spacing: 0)` — header fixe + Divider + ScrollView + footer fixe.
+- **Liste des mods continue** (depuis le 2026-12-27, remplace la pagination à 12 mods/page) : `ModContinuousList`, un seul `LazyVStack(pinnedViews: [.sectionHeaders])`, une `Section` par section. Mesure sur 1 157 mods : paginé 640 Mo ; `VStack` continu 3,25 Go, plus de 33 s, gel ; `LazyVStack` continu 590 Mo, ~1 s. Règle : les lignes sont des enfants **directs** du `LazyVStack` (`ForEach` nu, aucun modificateur dessus, aucun conteneur par section) ; la largeur compacte se mesure une fois pour toute la liste. Pied fixe `ModListStatusBar` : compte, menu de saut, tout replier / déplier. Retour en haut sans animation (`BackToTopScrollView(animated: false)`).
