@@ -318,12 +318,15 @@ struct ModListView: View {
                 .padding(.top, AppDesign.Spacing.lg)
             }
             .focusable().focusEffectDisabled()
-            .onKeyPress(keys: Self.navigationKeys) { handleListKey($0, display: layout.navigable, proxy: proxy) } }
+            .onKeyPress(keys: Self.navigationKeys) { handleListKey($0, display: layout.navigable, proxy: proxy) }
+            .onChange(of: listState.sectionJump) { _, key in scrollToSection(key, proxy: proxy) } }
             if listLayout == .list { ModListSelectionBar(viewModel: vm, localization: localization, listState: listState, order: displayIds) }
             // ── Pied fixe : le compte, sans pages ────────────────────────
             if !filtered.isEmpty && !display.isEmpty {
                 Divider()
-                listStatusBar(total: layout.navigable.count, paused: layout.navigable.filter { !$0.isEnabled }.count)
+                ModListStatusBar(total: layout.navigable.count, paused: layout.navigable.filter { !$0.isEnabled }.count,
+                                 jumps: ModGroupSections.jumps(layout.sections), viewModel: viewModel,
+                                 localization: localization, listState: listState)
             }
         }
         .background(Color(nsColor: .controlBackgroundColor))
@@ -383,17 +386,6 @@ struct ModListView: View {
             Text(kept.isEmpty ? base : base + "\n\n" + String(format: localization.L(L10n.Mods.disableAllKeptSmapi),
                                                                kept.map(\.name).joined(separator: ", ")))
         }
-    }
-
-    /// Le pied de la liste continue : le compte du cadrage, dont les mods en
-    /// pause — la liste n'a plus de pages pour le dire.
-    private func listStatusBar(total: Int, paused: Int) -> some View {
-        Text(String(format: localization.L(L10n.Mods.listStatus), Int64(total), Int64(paused)))
-            .font(AppDesign.Font.footnote).foregroundStyle(.secondary).monospacedDigit()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, AppDesign.Spacing.xl)
-            .padding(.vertical, AppDesign.Spacing.sm)
-            .background(Color(nsColor: .controlBackgroundColor))
     }
 
     /// Dropdown choosing how the mods list is ordered. `.name` mirrors the

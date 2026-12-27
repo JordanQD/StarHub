@@ -92,6 +92,9 @@ final class ModListState: ObservableObject {
     @Published var selection = ModListSelection()
     /// I-T21 — la feuille de nom de groupe demandée par un menu.
     @Published var groupNameRequest: ModGroupNameRequest?
+    /// La section à amener en haut (`ModSectionKey.collapseKey`), demandée par
+    /// le menu de saut ; la liste la lit, défile, puis la remet à `nil`.
+    @Published var sectionJump: String?
 
     /// Le cadrage ordonné courant (noms de dossier, premier niveau), tel que
     /// la liste vient de le rendre — liste **et** grille partagent ce flux.

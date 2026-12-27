@@ -31,6 +31,14 @@ extension ModListView {
         viewModel.groups.update { $0.setCollapsed(section.key, !section.collapsed) }
     }
 
+    /// Le menu de saut (`ModListStatusBar`) : amène le bandeau en haut, puis
+    /// remet la demande à `nil` pour qu'un même saut puisse se répéter.
+    func scrollToSection(_ key: String?, proxy: ScrollViewProxy) {
+        guard let key else { return }
+        proxy.scrollTo(key, anchor: .top)
+        listState.sectionJump = nil
+    }
+
     /// Un saut vers un mod (journaux, diagnostics) ouvre sa section si elle
     /// est repliée : l'écran conduit au mod, pas à un bandeau.
     func revealInGroups(_ mod: ModItem) {

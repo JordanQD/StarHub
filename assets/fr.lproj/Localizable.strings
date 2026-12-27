@@ -1088,6 +1088,9 @@
 "mods_group_name_taken" = "Un groupe porte déjà ce nom.";
 "mods_group_save" = "Enregistrer";
 "mods_group_actions" = "Actions du groupe";
+"mods_jump_menu" = "Aller à…";
+"mods_collapse_all" = "Tout replier";
+"mods_expand_all" = "Tout déplier";
 "mods_rename_shared_note" = "Ce qui décrit un mod en particulier ne suit pas : l'identifiant Nexus saisi à la main et la date d'installation restent à celui qui garde le nom. Rien ne dit lequel des deux ils désignaient — le mod renommé les réapprend de son propre manifeste.";
 "mods_rename_title" = "Renommer le dossier de ce mod";
 "mods_renamed_log" = "Dossier « %@ » renommé en « %@ »";

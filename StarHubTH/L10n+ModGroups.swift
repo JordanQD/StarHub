@@ -32,6 +32,9 @@ extension L10n.Mods {
     static let groupNameTaken = "mods_group_name_taken"
     static let groupSave = "mods_group_save"
     static let groupActions = "mods_group_actions"
+    static let jumpMenu = "mods_jump_menu"
+    static let collapseAll = "mods_collapse_all"
+    static let expandAll = "mods_expand_all"
     /// E8 — le nombre de composants d'un pack, au pluriel juste.
     static let packComponents = "mods_pack_components"
 }
