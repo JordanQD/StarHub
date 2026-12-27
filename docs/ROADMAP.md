@@ -697,8 +697,9 @@ lui sont demandés en PR ciblées ; les trois idées ci-dessous restent à peser
 
 ### Propositions de l'agent — à peser *(revue « carte blanche » du 2026-12-27)*
 
-Trois idées neuves, nées de la revue d'ensemble du 2026-12-27 ; l'ordre
-proposé pour tout le reste est au §8.5. Rien d'engagé.
+Trois idées neuves, nées de la revue d'ensemble du 2026-12-27, et une
+demande de l'auteur du même jour (**C8**) ; l'ordre proposé pour tout le
+reste est au §8.5. Rien d'engagé.
 
 - [ ] **A7-T1 — Mise à jour à l'essai.** Mettre à jour un mod, lancer le
       jeu, lire le journal SMAPI ; si le mod mis à jour lève des erreurs ou
@@ -722,6 +723,38 @@ proposé pour tout le reste est au §8.5. Rien d'engagé.
       absent d'un côté, versions différentes d'un mod qui l'exige. Précédé
       d'une vérification dans le code de SMAPI de ce qu'il compare vraiment
       à la connexion. Lié à B6-T3 (fermiers invités). · **M**
+- [ ] **C8 — Tous les fichiers de traduction, lus et éditables** *(demandé
+      par l'auteur le 2026-12-27)*. Aujourd'hui le hub ne connaît que les
+      `i18n/<langue>.json` de SMAPI et Content Patcher (`DOMAINE.md` §5,
+      `I18nLenientParser`), forme en sous-dossier `i18n/<langue>/*.json`
+      reconnue au moins par `ModFileFingerprint.swift:33`. **Rouvre C3-T2**
+      (pesé le 2026-10-02, clos sans code : 233 chaînes anglaises en dur,
+      dont 192 dans un seul pack — la demande de l'auteur tranche désormais
+      la question de la valeur). Formats candidats, **à mesurer sur le parc
+      avant tout code** (combien de mods, combien de chaînes, lesquels déjà
+      français) :
+      - (a) `i18n/` complet : fichiers par langue en sous-dossier, clés
+        d'un `default.json` réparti en plusieurs fichiers ;
+      - (b) chaînes en dur des packs Content Patcher (`EditData`, `Load`
+        de textes, `{{i18n:…}}` absent) — l'ancien C3-T2 ;
+      - (c) fichiers chargés selon la langue (`{{Language}}`, dossiers
+        `assets/fr/…`, suffixes `.fr-FR`) ;
+      - (d) champs de traduction des autres frameworks
+        (`NameLocalization` / `DescriptionLocalization` de Json Assets,
+        Mail Framework Mod, Dynamic Game Assets, Fashion Sense…) — liste à
+        relever dans leur code, rien n'est supposé ici ;
+      - (e) textes du jeu remplacés en XNB (`Strings/*.fr-FR.xnb`) : lecture
+        par `XnbStringDictionaryReader`, déjà là ; l'écriture XNB est un
+        chantier à part, à peser.
+      Hors périmètre : chaînes compilées dans les DLL des mods C#.
+      Pour chaque format retenu : lecture tolérante (mêmes règles que
+      l'i18n : commentaires, virgules finales, CRLF, encodages, jamais de
+      regex de bloc — `AGENTS.md` §4.2), couverture FR mesurée, édition dans
+      l'éditeur assisté existant (C3), **écriture qui préserve le fichier**
+      (commentaires, ordre, fins de ligne), sauvegarde avant écriture, et
+      gardée à la mise à jour du mod comme `fr.json` aujourd'hui (§5.5).
+      Ordre proposé : mesure, puis (a), (b), (c), (d) selon le nombre de
+      mods touchés. · **XL**
 
 ---
 
@@ -1984,6 +2017,8 @@ que l'auteur ne l'a pas tranchée. Si trois seulement : **1, 3, 4**.
 4. **C7-T5**, **C7-T6** — traductions tenues à jour après une mise à jour
    du mod (clés ajoutées comptées, seules les manquantes complétées) :
    l'axe que personne d'autre n'a s'use en silence à chaque mise à jour.
+   Puis **C8** (tous les fichiers de traduction), en commençant par sa
+   mesure sur le parc.
 5. **A7-T1** — mise à jour à l'essai, retour en un clic.
 6. **A7-T2** — l'écart avec la dernière partie saine, avant la bissection.
 7. **E1-T1**, **B5-T4** — profils partageables sans clés privées.
