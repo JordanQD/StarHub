@@ -1164,7 +1164,7 @@ de sidebar, Découvrir inchangé au closage.
 
 ---
 
-> **Liste des mods continue (2026-12-27, livrée, à valider à l'écran)** : la pagination à 12 mods est remplacée par une liste paresseuse aux bandeaux collants, avec menu de saut et tout replier / déplier ; plan `docs/superpowers/plans/2026-12-27-liste-continue-paresseuse.md`.
+> **Liste des mods continue (2026-12-27, livrée, validée à l'écran le 2026-12-27)** : la pagination à 12 mods est remplacée par une liste paresseuse aux bandeaux collants, avec menu de saut et tout replier / déplier ; plan `docs/superpowers/plans/2026-12-27-liste-continue-paresseuse.md`.
 
 ### Expérience utilisateur : navigation & accessibilité — **Axe I** · **rouvert le 2026-10-16** par l'audit UX de toutes les vues : **I-T25** (sûreté), **I-T26** (préalables), **I-T27** (navigation), **I-T28** (regroupements), **I-T29** (fonctionnalités), **I-T30** (écrans), **I-T31** (décisions), **I-T32** (finitions visuelles, a, b et c) et **I-T33** (barre latérale) livrés — avant : l'audit UX du 2026-10-02 est livré (I-T18, I-T19, à l'archive), I-T20 aussi (2026-10-07, à l'archive) ; I-T21 (groupes et corbeille d'une sélection), I-T22 (audit UX de l'onglet Performances) et I-T23 (plan de raccourcis) livrés et validés à l'écran, à l'archive ; **I-T24** (aide intégrée) livré et validé à l'écran le 2026-10-15, à l'archive ; l'accessibilité clavier et voix est cadrée le 2026-10-19 en **I-T34** (lots 1 et 2 livrés et validés, écoute guidée à faire)
 
