@@ -44,8 +44,8 @@ struct ModListView: View {
     var filters: ModListFilters { listState.filters }
     /// Nombre de mods rendus par page — liste **et** grille, une seule
     /// constante pour les deux dispositions. 12 depuis le 2026-09-09 (15
-    /// auparavant), à la demande de l'auteur.
-    let pageSize: Int = 12
+    /// auparavant), à la demande de l'auteur. Mesure : `ModListMeasureMode`.
+    let pageSize: Int = ModListMeasureMode.current().pageSize(paged: 12)
     /// A1-T1 — récapitulatif des dépendances requises absentes du disque.
     @State var showMissingDependencies = false
     /// La grille optionnelle du lot Mods (H-T4). Liste par défaut : 966 mods

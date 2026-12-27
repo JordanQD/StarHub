@@ -148,4 +148,7 @@ public enum UDKey {
     public static let folderArchiveBytesPerSecond = "folderArchive.bytesPerSecond"
     /// Dernier dossier où une archive de ce genre a abouti (`mods`, `saves`).
     public static func folderArchiveDestination(_ kind: String) -> String { "folderArchive.destination.\(kind)" }
+    /// **Temporaire** (2026-12-27) — mode de mesure de la pagination de la
+    /// liste des mods (`ModListMeasureMode`). À retirer avec lui.
+    public static let debugModListMeasureMode = "debugModListMeasureMode"
 }
