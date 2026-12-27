@@ -247,42 +247,28 @@ import Foundation
         #expect(closed == 1)
     }
 
-    // MARK: - Poses à effet : l'inventaire de sauvegarde
+    // MARK: - Poses à effet : la session d'édition d'une partie
 
-    @Test func staleInventoryEditCannotWriteToAnotherItemInTheSameSlot() {
-        let s = NavigationStore()
-        let item = InventoryItem(slotIndex: 0, itemId: "0", name: "A", stack: 3, isObject: true)
-        s.inventoryToEdit = [item]
-        s.updateInventoryItem(id: item.id) { $0.stack = 4 }
-        #expect(s.inventoryToEdit.first?.stack == 4)
-
-        s.setEditingSave(nil)
-        s.updateInventoryItem(id: item.id) { $0.stack = 99 }
-        #expect(s.inventoryToEdit.isEmpty)
-
-        let replacement = InventoryItem(slotIndex: 0, itemId: "1", name: "B", stack: 2, isObject: true)
-        s.inventoryToEdit = [replacement]
-        s.updateInventoryItem(id: item.id) { $0 = .empty(slot: 0) }
-        #expect(s.inventoryToEdit == [replacement])
+    private func contents(_ name: String, stack: Int = 1) -> SaveContents {
+        SaveContents(inventory: [InventoryItem(slotIndex: 0, itemId: "0", name: name, stack: stack, isObject: false)],
+                     stamp: SaveDocument.Stamp(of: Data(name.utf8)))
     }
 
-    @Test func poserUneSauvegardeVideLinventairePuisCharge() {
-        let items = [InventoryItem(slotIndex: 0, itemId: "0", name: "Pomme",
-                                   stack: 3, isObject: false)]
+    @Test func poserUneSauvegardeOuvreUneSessionVidePuisCharge() {
         let save = makeSave("Farm_A")
-        var pendingDone: (([InventoryItem]) -> Void)?
-        let s = NavigationStore(loadInventory: { asked, done in
+        var pendingDone: (@MainActor @Sendable (SaveContents?) -> Void)?
+        let s = NavigationStore(loadContents: { asked, done in
             #expect(asked.id == save.id)
             pendingDone = done
         })
-        s.inventoryToEdit = [InventoryItem(slotIndex: 1, itemId: "1", name: "Vieux",
-                                           stack: 99, isObject: false)]
         s.setEditingSave(save)
-        // Avant la fin de la lecture : vide — jamais le contenu de la
+        // Avant la fin de la lecture : sac vide — jamais celui de la
         // sauvegarde précédente.
-        #expect(s.inventoryToEdit.isEmpty)
-        pendingDone?(items)
-        #expect(s.inventoryToEdit == items)
+        #expect(s.editSession?.inventory.isEmpty == true)
+        let read = contents("Pomme", stack: 3)
+        pendingDone?(read)
+        #expect(s.editSession?.inventory == read.inventory)
+        #expect(s.editSession?.loaded?.stamp == read.stamp)
         #expect(s.editingSave?.id == "Farm_A")
     }
 
@@ -292,8 +278,8 @@ import Foundation
     @Test func linventairePerimeEstEcarter() {
         let a = makeSave("Farm_A")
         let b = makeSave("Farm_B")
-        var dones: [(id: String, done: ([InventoryItem]) -> Void)] = []
-        let s = NavigationStore(loadInventory: { asked, done in
+        var dones: [(id: String, done: @MainActor @Sendable (SaveContents?) -> Void)] = []
+        let s = NavigationStore(loadContents: { asked, done in
             dones.append((asked.id, done))
         })
         s.setEditingSave(a)
@@ -304,21 +290,19 @@ import Foundation
             Issue.record("la lecture de A n'a jamais été lancée")
             return
         }
-        lateDone([InventoryItem(slotIndex: 0, itemId: "0", name: "DeA",
-                                stack: 1, isObject: false)])
-        #expect(s.inventoryToEdit.isEmpty)
+        lateDone(contents("DeA"))
+        #expect(s.editSession?.inventory.isEmpty == true)
+        #expect(s.editSession?.loaded == nil)
         #expect(s.editingSave?.id == "Farm_B")
     }
 
     /// Le cas voisin : la lecture de la sauvegarde **affichée** atterrit —
     /// un garde trop large écarterait aussi celle-là.
     @Test func linventaireFraisAtterrit() {
-        let items = [InventoryItem(slotIndex: 0, itemId: "0", name: "DeB",
-                                   stack: 2, isObject: false)]
         let a = makeSave("Farm_A")
         let b = makeSave("Farm_B")
-        var dones: [(id: String, done: ([InventoryItem]) -> Void)] = []
-        let s = NavigationStore(loadInventory: { asked, done in
+        var dones: [(id: String, done: @MainActor @Sendable (SaveContents?) -> Void)] = []
+        let s = NavigationStore(loadContents: { asked, done in
             dones.append((asked.id, done))
         })
         s.setEditingSave(a)
@@ -327,23 +311,69 @@ import Foundation
             Issue.record("la lecture de B n'a jamais été lancée")
             return
         }
-        doneB(items)
-        #expect(s.inventoryToEdit == items)
+        let read = contents("DeB", stack: 2)
+        doneB(read)
+        #expect(s.editSession?.inventory == read.inventory)
+    }
+
+    @Test func reopeningAfterAFailedReadLoadsAgain() {
+        let reads = ReadCounter(result: nil)
+        let s = NavigationStore(loadContents: reads.loader)
+        let save = makeSave("Farm_A")
+        s.setEditingSave(save)
+        s.setEditingSave(save)
+        #expect(reads.calls == 2)
+    }
+
+    @Test func reopeningANewerSaveWithoutEditsReloads() {
+        let reads = ReadCounter(result: contents("Pomme"))
+        let s = NavigationStore(loadContents: reads.loader)
+        s.setEditingSave(makeSave("Farm_A"))
+        let first = s.editSession
+        s.setEditingSave(makeSave("Farm_A", modified: 10))
+        #expect(reads.calls == 2)
+        #expect(s.editSession !== first)
+        #expect(s.editSession?.save.lastModified == Date(timeIntervalSince1970: 10))
+    }
+
+    @Test func reopeningANewerSaveWithEditsKeepsThem() {
+        let reads = ReadCounter(result: contents("Pomme"))
+        let s = NavigationStore(loadContents: reads.loader)
+        s.setEditingSave(makeSave("Farm_A"))
+        let session = s.editSession
+        session?.draft.money = "1"
+        s.setEditingSave(makeSave("Farm_A", modified: 10))
+        #expect(s.editSession === session)
+        #expect(reads.calls == 1)
+    }
+
+    @Test func reopeningTheOpenSaveKeepsItsEdits() {
+        let save = makeSave("Farm_A")
+        let reads = ReadCounter(result: contents("Pomme"))
+        let s = NavigationStore(loadContents: reads.loader)
+        s.setEditingSave(save)
+        let session = s.editSession
+        session?.draft.money = "1"
+        s.saveSegment = .history
+        s.setEditingSave(save)
+        #expect(s.editSession === session)
+        #expect(s.editSession?.draft.money == "1")
+        #expect(s.saveSegment == .details)
+        #expect(reads.calls == 1)
     }
 
     @Test func fermerLaSauvegardeVideSansCharger() {
         var loadCalls = 0
-        let s = NavigationStore(loadInventory: { _, _ in loadCalls += 1 })
+        let s = NavigationStore(loadContents: { _, _ in loadCalls += 1 })
         s.setEditingSave(makeSave("Farm_A"))
-        // Un inventaire affiché au moment de la fermeture : poser nil doit
-        // le vider — sinon l'éditeur fermé laisse un inventaire orphelin
-        // prêt à être montré pour la prochaine sauvegarde, avant son
-        // propre chargement.
-        s.inventoryToEdit = [InventoryItem(slotIndex: 0, itemId: "0", name: "X",
-                                           stack: 1, isObject: false)]
+        // Une session ouverte au moment de la fermeture : poser nil doit
+        // la retirer — sinon l'éditeur fermé laisse un sac orphelin prêt à
+        // être montré pour la prochaine sauvegarde, avant son propre
+        // chargement.
+        s.editSession?.inventory = contents("X").inventory
         s.setEditingSave(nil)
         #expect(s.editingSave == nil)
-        #expect(s.inventoryToEdit.isEmpty)
+        #expect(s.editSession == nil)
         #expect(loadCalls == 1)
     }
 
@@ -365,11 +395,25 @@ import Foundation
                 languages: ["en"])
     }
 
-    private func makeSave(_ folderName: String) -> SaveGameInfo {
+    /// Compte les lectures demandées et rend un résultat fixe, sur l'acteur (le store appelle depuis main).
+    private final class ReadCounter: @unchecked Sendable {
+        var calls = 0
+        let result: SaveContents?
+        init(result: SaveContents?) { self.result = result }
+        var loader: SaveContents.Loader {
+            { [self] _, done in
+                calls += 1
+                let read = result
+                MainActor.assumeIsolated { done(read) }
+            }
+        }
+    }
+
+    private func makeSave(_ folderName: String, modified: Double = 0) -> SaveGameInfo {
         SaveGameInfo(
             folderName: folderName,
             fileURL: URL(fileURLWithPath: "/tmp/\(folderName)"),
-            lastModified: Date(timeIntervalSince1970: 0),
+            lastModified: Date(timeIntervalSince1970: modified),
             playerName: "P", farmName: "F", favoriteThing: "T",
             money: 500, spouse: "", maxHealth: 100, maxStamina: 270,
             goldenWalnuts: 0, qiGems: 0, clubCoins: 0, totalMoneyEarned: 0,

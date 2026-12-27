@@ -94,8 +94,8 @@ import Testing
         let info = try makeSave(in: env, named: "Inventaire", withBOM: true)
 
         let manager = SaveManager()
-        let items = manager.fetchInventory(for: info) ?? []
-        #expect(manager.updateInventory(info: info, items: items))
+        let items = manager.fetchContents(for: info)?.inventory ?? []
+        #expect(manager.updateInventory(info: info, items: items, from: items, expected: nil))
         #expect(firstBytes(of: info.fileURL) == Self.bom)
     }
 

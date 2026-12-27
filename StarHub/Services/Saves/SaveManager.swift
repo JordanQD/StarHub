@@ -90,130 +90,6 @@ public struct SaveHairColor: Hashable, Sendable {
     public static let `default` = SaveHairColor(r: 90, g: 73, b: 38)
 }
 
-/// `Sendable` explicite (P5-L6) : emporté hors de l'acteur principal par
-/// les opérations lourdes.
-public struct SaveGameInfo: Identifiable, Equatable, Hashable, Sendable {
-    public var id: String { folderName }
-    public let folderName: String
-    public let fileURL: URL
-    public let lastModified: Date
-
-    public var playerName: String
-    public var farmName: String
-    public var favoriteThing: String
-    public var money: Int
-    public var spouse: String   // empty string = single (no <spouse> tag)
-
-    // Advanced Stats
-    public var maxHealth: Int
-    public var maxStamina: Int
-    public var goldenWalnuts: Int
-    public var qiGems: Int
-    public var clubCoins: Int
-    public var totalMoneyEarned: Int
-
-    public var year: Int
-    public var season: Int
-    public var day: Int
-    public var whichFarm: Int
-    public var hairStyle: Int = 0
-    public var hairColor: SaveHairColor = .default
-    public var skinIndex: Int = 0
-    public var modFarmName: String? = nil
-    /// Sexe du fermier, lu sur l'enfant **direct** de `<player>` (la première
-    /// occurrence du fichier est un objet ou un monstre : 41 à 294 par save).
-    /// `Undefined`/absent = fermier.
-    public var isFemale: Bool = false
-
-    public init(
-        folderName: String,
-        fileURL: URL,
-        lastModified: Date,
-        playerName: String,
-        farmName: String,
-        favoriteThing: String,
-        money: Int,
-        spouse: String,
-        maxHealth: Int,
-        maxStamina: Int,
-        goldenWalnuts: Int,
-        qiGems: Int,
-        clubCoins: Int,
-        totalMoneyEarned: Int,
-        year: Int,
-        season: Int,
-        day: Int,
-        whichFarm: Int,
-        hairStyle: Int = 0,
-        hairColor: SaveHairColor = .default,
-        skinIndex: Int = 0,
-        modFarmName: String? = nil,
-        isFemale: Bool = false
-    ) {
-        self.folderName = folderName
-        self.fileURL = fileURL
-        self.lastModified = lastModified
-        self.playerName = playerName
-        self.farmName = farmName
-        self.favoriteThing = favoriteThing
-        self.money = money
-        self.spouse = spouse
-        self.maxHealth = maxHealth
-        self.maxStamina = maxStamina
-        self.goldenWalnuts = goldenWalnuts
-        self.qiGems = qiGems
-        self.clubCoins = clubCoins
-        self.totalMoneyEarned = totalMoneyEarned
-        self.year = year
-        self.season = season
-        self.day = day
-        self.whichFarm = whichFarm
-        self.hairStyle = hairStyle
-        self.hairColor = hairColor
-        self.skinIndex = skinIndex
-        self.modFarmName = modFarmName
-        self.isFemale = isFemale
-    }
-
-    var farmTypeName: String {
-        switch whichFarm {
-        case 0: return L10n.Saves.farmTypeStandard
-        case 1: return L10n.Saves.farmTypeRiverland
-        case 2: return L10n.Saves.farmTypeForest
-        case 3: return L10n.Saves.farmTypeHilltop
-        case 4: return L10n.Saves.farmTypeWilderness
-        case 5: return L10n.Saves.farmTypeFourCorners
-        case 6: return L10n.Saves.farmTypeBeach
-        case 7: return L10n.Saves.farmTypeMeadowlands
-        default: return L10n.Saves.farmTypeMod
-        }
-    }
-
-    static func farmIcon(for whichFarm: Int) -> String {
-        switch whichFarm {
-        case 0: return "leaf.fill"
-        case 1: return "water.waves"
-        case 2: return "tree.fill"
-        case 3: return "mountain.2.fill"
-        case 4: return "moon.stars.fill"
-        case 5: return "square.grid.2x2.fill"
-        case 6: return "sun.max.fill"
-        case 7: return "pawprint.fill"
-        // Ferme de mod reconnue (`SaveFarmType`) : pas de point d'interrogation.
-        default: return "house.fill"
-        }
-    }
-    
-    var seasonName: String {
-        switch season {
-        case 0: return L10n.Saves.spring
-        case 1: return L10n.Saves.summer
-        case 2: return L10n.Saves.fall
-        case 3: return L10n.Saves.winter
-        default: return L10n.Saves.spring
-        }
-    }
-}
 
 /// `@unchecked` : `parseCache` (état d'instance) pris sous
 /// `parseCacheLock` à ses trois accès ; `regexCache` sous
@@ -290,8 +166,24 @@ public final class SaveManager: @unchecked Sendable {
         parseCacheLock.unlock()
     }
 
-    public init() {
+    /// Jeu lancé, revérifié **au moment d'écrire** une partie (B5-T1), hors
+    /// main : `NSWorkspace.runningApplications` s'y lit (documenté sûr entre
+    /// fils). Injectable pour les tests.
+    private let isGameRunning: @Sendable () -> Bool
+
+    public convenience init() { self.init(isGameRunning: { SaveManager.gameIsRunning() }) }
+
+    init(isGameRunning: @escaping @Sendable () -> Bool) {
         self.savesDir = FolderStamps.savesDirectory
+        self.isGameRunning = isGameRunning
+    }
+
+    static func gameIsRunning() -> Bool {
+        #if canImport(AppKit)
+        NSWorkspace.shared.runningApplications.contains { GameProcess.isGame(localizedName: $0.localizedName) }
+        #else
+        false
+        #endif
     }
     
     func fetchSaves() -> [SaveGameInfo] {
@@ -400,7 +292,11 @@ public final class SaveManager: @unchecked Sendable {
             hairColor: hairColor,
             skinIndex: skinIndex,
             modFarmName: modFarmName,
-            isFemale: isFemale
+            isFemale: isFemale,
+            health: player["health"].flatMap(Int.init),
+            // `<stamina>` est un réel côté jeu (`270`, parfois `269.5`).
+            stamina: player["stamina"].flatMap(Double.init).map { Int($0) },
+            skills: SaveSkills.skills(levels: player, xml: content)
         )
         if let stamp {
             remember(parsed, path: url.path, folderName: folderName,
@@ -471,56 +367,6 @@ public final class SaveManager: @unchecked Sendable {
         return extractTag(tag: "spouse", from: playerBlock)
     }
     
-    /// Sets <spouse> in <player>, or removes it when empty.
-    private func updateSpouseInPlayer(newSpouse: String, in xml: String) -> String {
-        let spousePattern = "<spouse>[^<]*</spouse>"
-        guard let regex = try? NSRegularExpression(pattern: spousePattern, options: []) else { return xml }
-        
-        // Find <player> block range
-        guard let playerStartRange = xml.range(of: "<player>"),
-              let playerEndRange = xml.range(of: "</player>", range: playerStartRange.upperBound..<xml.endIndex) else {
-            // Fallback: operate on whole file
-            return replaceOrRemoveSpouseTag(newSpouse: newSpouse, in: xml, using: regex)
-        }
-        
-        let beforePlayer = String(xml[..<playerStartRange.lowerBound])
-        let playerBlock  = String(xml[playerStartRange.lowerBound..<playerEndRange.upperBound])
-        let afterPlayer  = String(xml[playerEndRange.upperBound...])
-        
-        let updatedPlayer = replaceOrRemoveSpouseTag(newSpouse: newSpouse, in: playerBlock, using: regex)
-        return beforePlayer + updatedPlayer + afterPlayer
-    }
-    
-    private func replaceOrRemoveSpouseTag(newSpouse: String, in block: String, using regex: NSRegularExpression) -> String {
-        let nsBlock = block as NSString
-        let fullRange = NSRange(location: 0, length: nsBlock.length)
-        
-        if newSpouse.isEmpty {
-            // Remove the <spouse>...</spouse> tag entirely
-            return regex.stringByReplacingMatches(in: block, options: [], range: fullRange, withTemplate: "")
-        } else {
-            // Échapper le nom du conjoint (peut contenir des caractères XML).
-            let escapedSpouse = XMLEntities.escape(newSpouse)
-            let replacement = "<spouse>\(escapedSpouse)</spouse>"
-            let firstMatch = regex.firstMatch(in: block, options: [], range: fullRange)
-            if firstMatch != nil {
-                // Tag exists — replace it
-                return regex.stringByReplacingMatches(in: block, options: [], range: firstMatch!.range, withTemplate: replacement)
-            } else {
-                // Tag doesn't exist — insert after <name>...</name>
-                let namePattern = "(<name>[^<]*</name>)"
-                guard let nameRegex = try? NSRegularExpression(pattern: namePattern, options: []),
-                      let nameMatch = nameRegex.firstMatch(in: block, options: [], range: fullRange),
-                      let nameRange = Range(nameMatch.range, in: block) else {
-                    return block  // cannot insert safely
-                }
-                var modified = block
-                modified.insert(contentsOf: "<spouse>\(escapedSpouse)</spouse>", at: nameRange.upperBound)
-                return modified
-            }
-        }
-    }
-    
     /// Marque UTF-8 (`EF BB BF`) : **Stardew en écrit une** (38/38 fichiers
     /// du jeu). Lecture et écriture Swift la perdent : on la rend comme on l'a
     /// prise.
@@ -568,48 +414,34 @@ public final class SaveManager: @unchecked Sendable {
         }
     }
     
+    /// `writeFarmerSheet`, réussite seulement.
     func updateSave(info: SaveGameInfo, newName: String, newFarm: String, newFav: String, newMoney: Int, newTotalMoneyEarned: Int, newMaxHealth: Int, newMaxStamina: Int, newGoldenWalnuts: Int, newQiGems: Int, newClubCoins: Int, newSpouse: String) -> Bool {
+        let sheet = SaveFarmerSheet(name: newName, farmName: newFarm, favoriteThing: newFav, money: newMoney,
+                                    totalMoneyEarned: newTotalMoneyEarned, maxHealth: newMaxHealth, maxStamina: newMaxStamina,
+                                    goldenWalnuts: newGoldenWalnuts, qiGems: newQiGems, clubCoins: newClubCoins, spouse: newSpouse)
+        return SaveDocument.Failure.of { try writeFarmerSheet(info: info, sheet: sheet) } == nil
+    }
+
+    /// Écrit la fiche du fermier (`writeEdits` sans le sac).
+    func writeFarmerSheet(info: SaveGameInfo, sheet: SaveFarmerSheet) throws(SaveDocument.Failure) {
+        try writeEdits(info: info, sheet: sheet, items: nil, chests: nil, expected: nil)
+    }
+
+    /// Fiche du fermier, cases modifiées du sac et des coffres (`id` → cases) en **une** écriture, un backup
+    /// (audit UX 2026-11-27, F1). `nil` = non modifié. Refus — rien d'écrit — : X138, jeu lancé, partie modifiée
+    /// pendant l'opération, backup raté, coffre en lecture seule (`.malformed`), case qui ne porte plus l'objet
+    /// lu ou coffre disparu (`applySlots`) ; et, si `expected` est donné, partie modifiée depuis cette lecture.
+    func writeEdits(info: SaveGameInfo, sheet: SaveFarmerSheet?, items: [SlotEdit]?,
+                    chests: [String: [SlotEdit]]?, expected: SaveDocument.Stamp?) throws(SaveDocument.Failure) {
         // Invalidation en tête : un échec partiel a pu toucher le disque.
         invalidateParseCache()
-        guard PureBinarySave.allowsEditing(info.fileURL), backupSave(info: info) else { return false }
-
-        // Marque relevée **avant** la lecture, qui la consomme.
-        let hadBOM = Self.fileStartsWithBOM(at: info.fileURL)
-        guard var content = try? String(contentsOf: info.fileURL, encoding: .utf8) else { return false }
-        // Champs du fermier, recopiés aussi dans `SaveGameInfo` après l'écriture (X158).
-        let farmerFields = [("name", newName), ("farmName", newFarm), ("favoriteThing", newFav), ("money", "\(newMoney)"),
-                            ("totalMoneyEarned", "\(newTotalMoneyEarned)"), ("maxHealth", "\(newMaxHealth)"),
-                            ("maxStamina", "\(newMaxStamina)"), ("qiGems", "\(newQiGems)"), ("clubCoins", "\(newClubCoins)")]
-        for (tag, value) in farmerFields { content = replaceFirstTagInPlayer(tag: tag, with: value, in: content) }
-        content = replaceFirstTagInPlayer(tag: "goldenWalnuts", with: "\(newGoldenWalnuts)", in: content)  // hors `<player>`
-        let oldSpouse = info.spouse   // NPC name before the edit
-        
-        // Spouse: update or remove tag inside <player> block
-        content = updateSpouseInPlayer(newSpouse: newSpouse, in: content)
-        
-        // Old spouse: fix their friendship entry (home and schedule).
-        if !oldSpouse.isEmpty && newSpouse != oldSpouse {
-            content = cleanDivorceNPCFriendship(npcName: oldSpouse, in: content)
-        }
-
-        // Nouveau conjoint promu : sinon « marié » contre « Friendly » (audit
-        // 2026-08-05).
-        if !newSpouse.isEmpty && newSpouse != oldSpouse {
-            content = promoteMarriageNPCFriendship(npcName: newSpouse, in: content)
-        }
-        
-        do {
-            guard let payload = content.data(using: .utf8) else { return false }
-            try PureBinarySave.write(Self.bytes(payload, preservingBOM: hadBOM),
-                                     to: info.fileURL)
-            syncSaveGameInfo(in: info.fileURL.deletingLastPathComponent(), fields: farmerFields)
-            return true
-        } catch {
-            print("Failed to write updated save: \(error)")
-            return false
-        }
+        let save = try SaveDocument(contentsOf: info.fileURL)
+        let farmerFields = sheet.map { save.apply($0, oldSpouse: info.spouse) } ?? []
+        try save.applySlots(bag: items, chests: chests)
+        try save.write(expected: expected, isGameRunning: isGameRunning, backup: { backupSave(info: info) })
+        if !farmerFields.isEmpty { syncSaveGameInfo(in: info.fileURL.deletingLastPathComponent(), fields: farmerFields) }
     }
-    
+
     /// X158 — l'écran de chargement lit `SaveGameInfo` (racine `<Farmer>`). Champ absent laissé tel quel ; échec non
     /// bloquant : la partie est écrite, et le jeu réécrit ce fichier à sa prochaine sauvegarde.
     private func syncSaveGameInfo(in folder: URL, fields: [(String, String)]) {
@@ -620,209 +452,6 @@ public final class SaveManager: @unchecked Sendable {
             for (tag, value) in fields { content = SavePlayerFields.replacingRootChild(tag, with: value, in: content) ?? content }
             try PureBinarySave.write(Self.bytes(Data(content.utf8), preservingBOM: hadBOM), to: url)
         } catch { return }
-    }
-    
-    /// Demotes a former spouse: `Status` Married → Friendly, `WeddingDate`
-    /// removed. Scoped to `<player>` (and `<friendshipData>`), so farmhands and
-    /// unrelated `<string>Npc</string>` are untouched.
-    private func cleanDivorceNPCFriendship(npcName: String, in xml: String) -> String {
-        guard let playerStartRange = xml.range(of: "<player>"),
-              let playerEndRange = xml.range(of: "</player>", range: playerStartRange.upperBound..<xml.endIndex) else {
-            print("[Divorce] Could not find <player> block")
-            return xml
-        }
-
-        let beforePlayer = String(xml[..<playerStartRange.lowerBound])
-        let playerBlock  = String(xml[playerStartRange.lowerBound..<playerEndRange.upperBound])
-        let afterPlayer  = String(xml[playerEndRange.upperBound...])
-
-        let updatedPlayerBlock = cleanDivorceNPCFriendshipInScope(npcName: npcName, in: playerBlock)
-        return beforePlayer + updatedPlayerBlock + afterPlayer
-    }
-
-    /// Narrows to `<friendshipData>` when present.
-    private func cleanDivorceNPCFriendshipInScope(npcName: String, in xml: String) -> String {
-        guard let fdStartRange = xml.range(of: "<friendshipData>"),
-              let fdEndRange = xml.range(of: "</friendshipData>", range: fdStartRange.upperBound..<xml.endIndex) else {
-            // friendshipData tag not found under this name in this save version — operate on the player block itself.
-            return cleanDivorceNPCFriendshipEntry(npcName: npcName, in: xml)
-        }
-
-        let before = String(xml[..<fdStartRange.lowerBound])
-        let fdBlock = String(xml[fdStartRange.lowerBound..<fdEndRange.upperBound])
-        let after  = String(xml[fdEndRange.upperBound...])
-
-        return before + cleanDivorceNPCFriendshipEntry(npcName: npcName, in: fdBlock) + after
-    }
-
-    /// Edits the `<item>` keyed by `npcName`.
-    private func cleanDivorceNPCFriendshipEntry(npcName: String, in xml: String) -> String {
-        // <item><key><string>Npc</string></key><value><Friendship>…
-        let keyMarker = "<string>\(npcName)</string>"
-        guard let keyRange = xml.range(of: keyMarker) else {
-            print("[Divorce] Could not find friendship entry for \(npcName)")
-            return xml
-        }
-
-        // Find the enclosing <item>...</item> that contains this key
-        let beforeKey = String(xml[..<keyRange.lowerBound])
-        guard let itemStart = beforeKey.range(of: "<item>", options: .backwards) else {
-            print("[Divorce] Could not find <item> before key for \(npcName)")
-            return xml
-        }
-
-        let itemStartIdx = itemStart.lowerBound
-        guard let itemEnd = xml.range(of: "</item>", range: keyRange.upperBound..<xml.endIndex) else {
-            print("[Divorce] Could not find </item> after key for \(npcName)")
-            return xml
-        }
-
-        let itemEndIdx = itemEnd.upperBound
-
-        let beforeItem = String(xml[..<itemStartIdx])
-        var itemBlock  = String(xml[itemStartIdx..<itemEndIdx])
-        let afterItem  = String(xml[itemEndIdx...])
-
-        // 1. Change <Status>Married</Status> → <Status>Friendly</Status>
-        itemBlock = itemBlock.replacingOccurrences(of: "<Status>Married</Status>", with: "<Status>Friendly</Status>")
-
-        // 2. Remove the <WeddingDate> block.
-        if let wdRegex = try? NSRegularExpression(pattern: "<WeddingDate>.*?</WeddingDate>", options: .dotMatchesLineSeparators) {
-            let nsBlock = itemBlock as NSString
-            itemBlock = wdRegex.stringByReplacingMatches(
-                in: itemBlock, options: [],
-                range: NSRange(location: 0, length: nsBlock.length),
-                withTemplate: ""
-            )
-        }
-
-        return beforeItem + itemBlock + afterItem
-    }
-
-    // MARK: Marriage — promotion du nouveau conjoint
-
-    /// Index de saison du save = enum `Season` du jeu (mesuré) :
-    /// Spring=0, Summer=1, Fall=2, Winter=3.
-    private static let seasonsByIndex = ["spring", "summer", "fall", "winter"]
-
-    /// Promotes the new spouse: `Status` → Married + `WeddingDate` at the
-    /// current in-game date (`WorldDate`: `Year`, `DayOfMonth`, season
-    /// **string** — measured on the 1.6.15 assemblies). No friendship entry:
-    /// nothing invented.
-    private func promoteMarriageNPCFriendship(npcName: String, in xml: String) -> String {
-        // Date courante du fermier (mesuré : enfants directs de <player>).
-        guard let year = extractTag(tag: "yearForSaveGame", from: xml), !year.isEmpty,
-              let day = extractTag(tag: "dayOfMonthForSaveGame", from: xml), !day.isEmpty,
-              let seasonRaw = extractTag(tag: "seasonForSaveGame", from: xml),
-              let seasonIndex = Int(seasonRaw),
-              Self.seasonsByIndex.indices.contains(seasonIndex) else {
-            print("[Marriage] Could not read the current in-game date — new spouse not promoted")
-            return xml
-        }
-        let weddingDate = "<WeddingDate><Year>\(year)</Year>"
-                        + "<DayOfMonth>\(day)</DayOfMonth>"
-                        + "<Season>\(Self.seasonsByIndex[seasonIndex])</Season></WeddingDate>"
-
-        guard let playerStartRange = xml.range(of: "<player>"),
-              let playerEndRange = xml.range(of: "</player>", range: playerStartRange.upperBound..<xml.endIndex) else {
-            print("[Marriage] Could not find <player> block")
-            return xml
-        }
-
-        let beforePlayer = String(xml[..<playerStartRange.lowerBound])
-        let playerBlock  = String(xml[playerStartRange.lowerBound..<playerEndRange.upperBound])
-        let afterPlayer  = String(xml[playerEndRange.upperBound...])
-
-        let updatedPlayerBlock = promoteNPCFriendshipInScope(npcName: npcName, in: playerBlock, weddingDate: weddingDate)
-        return beforePlayer + updatedPlayerBlock + afterPlayer
-    }
-
-    /// Même resserrement que la démotion.
-    private func promoteNPCFriendshipInScope(npcName: String, in xml: String, weddingDate: String) -> String {
-        guard let fdStartRange = xml.range(of: "<friendshipData>"),
-              let fdEndRange = xml.range(of: "</friendshipData>", range: fdStartRange.upperBound..<xml.endIndex) else {
-            return promoteNPCFriendshipEntry(npcName: npcName, in: xml, weddingDate: weddingDate)
-        }
-
-        let before = String(xml[..<fdStartRange.lowerBound])
-        let fdBlock  = String(xml[fdStartRange.lowerBound..<fdEndRange.upperBound])
-        let after  = String(xml[fdEndRange.upperBound...])
-
-        return before + promoteNPCFriendshipEntry(npcName: npcName, in: fdBlock, weddingDate: weddingDate) + after
-    }
-
-    /// Motifs constants, `try!` (idiome du dépôt).
-    private static let statusTagRegex = try! NSRegularExpression(pattern: "<Status>[^<]*</Status>")
-    private static let weddingDateTagRegex = try! NSRegularExpression(
-        pattern: "<WeddingDate>.*?</WeddingDate>", options: .dotMatchesLineSeparators)
-
-    /// Edits the `<item>` keyed by `npcName`: Married + WeddingDate.
-    private func promoteNPCFriendshipEntry(npcName: String, in xml: String, weddingDate: String) -> String {
-        let keyMarker = "<string>\(npcName)</string>"
-        guard let keyRange = xml.range(of: keyMarker) else {
-            print("[Marriage] Could not find friendship entry for \(npcName)")
-            return xml
-        }
-
-        let beforeKey = String(xml[..<keyRange.lowerBound])
-        guard let itemStart = beforeKey.range(of: "<item>", options: .backwards) else {
-            print("[Marriage] Could not find <item> before key for \(npcName)")
-            return xml
-        }
-        guard let itemEnd = xml.range(of: "</item>", range: keyRange.upperBound..<xml.endIndex) else {
-            print("[Marriage] Could not find </item> after key for \(npcName)")
-            return xml
-        }
-
-        let beforeItem = String(xml[..<itemStart.lowerBound])
-        var itemBlock  = String(xml[itemStart.lowerBound..<itemEnd.upperBound])
-        let afterItem  = String(xml[itemEnd.upperBound...])
-
-        // Statut → Married ; ancienne WeddingDate retirée, la neuve insérée
-        // après le statut.
-        let nsBlock = itemBlock as NSString
-        let fullRange = NSRange(location: 0, length: nsBlock.length)
-        itemBlock = Self.statusTagRegex.stringByReplacingMatches(
-            in: itemBlock, options: [], range: fullRange,
-            withTemplate: "<Status>Married</Status>")
-        itemBlock = Self.weddingDateTagRegex.stringByReplacingMatches(
-            in: itemBlock, options: [], range: fullRange,
-            withTemplate: "")
-        if let statusRange = itemBlock.range(of: "<Status>Married</Status>") {
-            itemBlock.insert(contentsOf: weddingDate, at: statusRange.upperBound)
-        } else {
-            print("[Marriage] Could not find <Status> in the friendship entry for \(npcName)")
-        }
-
-        return beforeItem + itemBlock + afterItem
-    }
-
-
-    /// Like replaceFirstTag, scoped to <player> (not an NPC's or farmhand's
-    /// tag). Falls back to the whole file when absent from <player>
-    /// (goldenWalnuts is farm-wide).
-    private func replaceFirstTagInPlayer(tag: String, with value: String, in xml: String) -> String {
-        guard let playerStartRange = xml.range(of: "<player>"),
-              let playerEndRange = xml.range(of: "</player>", range: playerStartRange.upperBound..<xml.endIndex) else {
-            return replaceFirstTag(tag: tag, with: value, in: xml)
-        }
-
-        let beforePlayer = String(xml[..<playerStartRange.lowerBound])
-        let playerBlock  = String(xml[playerStartRange.lowerBound..<playerEndRange.upperBound])
-        let afterPlayer  = String(xml[playerEndRange.upperBound...])
-
-        // Enfant **direct** de `<player>` : `<maxHealth>` la première vaut 24
-        // (un monstre), pas 150.
-        if let updated = SavePlayerFields.replacingDirectChild(tag, with: value, in: xml) {
-            return updated
-        }
-
-        guard playerBlock.contains("<\(tag)>") else {
-            return replaceFirstTag(tag: tag, with: value, in: xml)
-        }
-
-        let updatedPlayer = replaceFirstTag(tag: tag, with: value, in: playerBlock)
-        return beforePlayer + updatedPlayer + afterPlayer
     }
 
     private func replaceFirstTag(tag: String, with value: String, in xml: String) -> String {
@@ -1067,103 +696,23 @@ public final class SaveManager: @unchecked Sendable {
     }
     // MARK: - Inventory Editing
     
-    func fetchInventory(for info: SaveGameInfo) -> [InventoryItem]? {
-        guard let data = try? Data(contentsOf: info.fileURL),
-              let document = try? XMLDocument(data: data, options: .documentTidyXML),
-              let root = document.rootElement() else {
-            return nil
-        }
-        
-        var inventory: [InventoryItem] = []
-        
-        // Find /SaveGame/player/items
-        let player = root.elements(forName: "player").first
-        let itemsElement = player?.elements(forName: "items").first
-        
-        guard let itemsNode = itemsElement else { return nil }
-        
-        let itemNodes = itemsNode.elements(forName: "Item")
-        
-        for (index, itemNode) in itemNodes.enumerated() {
-            let xsiType = itemNode.attribute(forName: "xsi:type")?.stringValue ?? ""
-            
-            if xsiType == "Object" {
-                let name = itemNode.elements(forName: "name").first?.stringValue ?? "Unknown"
-                let itemId = itemNode.elements(forName: "itemId").first?.stringValue ?? "Unknown"
-                let stack = Int(itemNode.elements(forName: "stack").first?.stringValue ?? "1") ?? 1
-                
-                inventory.append(InventoryItem(slotIndex: index, itemId: itemId, name: name, stack: stack, isObject: true))
-            } else if itemNode.attribute(forName: "xsi:nil")?.stringValue == "true" {
-                // Empty slot
-                inventory.append(InventoryItem.empty(slot: index))
-            } else {
-                // Other items like weapons, rings, etc.
-                let name = itemNode.elements(forName: "name").first?.stringValue ?? xsiType
-                let itemId = itemNode.elements(forName: "itemId").first?.stringValue ?? ""
-                let displayName = name.isEmpty ? (xsiType.isEmpty ? "Unknown Item" : xsiType) : name
-                inventory.append(InventoryItem(slotIndex: index, itemId: itemId, name: displayName, stack: 1, isObject: false))
-            }
-        }
-        
-        return inventory
+    func fetchContents(for info: SaveGameInfo) -> SaveContents? {
+        // Une lecture, une empreinte (A0) ; même lecture que l'écriture
+        // (`.nodePreserveAll`) : l'arbre montré est celui qui sera écrit.
+        guard let save = try? SaveDocument(contentsOf: info.fileURL), let items = save.inventory() else { return nil }
+        return SaveContents(inventory: items, chests: save.chests(), stamp: save.stamp)
     }
-    
-    func updateInventory(info: SaveGameInfo, items: [InventoryItem]) -> Bool {
-        // Invalidation en tête : un échec partiel a pu toucher le disque.
-        invalidateParseCache()
-        // Backup first ; une partie dont le `.bin` porte la seule copie complète : refusée (X138).
-        guard PureBinarySave.allowsEditing(info.fileURL), backupSave(info: info) else { return false }
-        
-        let hadBOM = Self.fileStartsWithBOM(at: info.fileURL)
-        guard let data = try? Data(contentsOf: info.fileURL),  // jamais `.documentTidyXML` : il effaçait les `_questTitle`… (X157)
-              let document = try? XMLDocument(data: data, options: [.nodePreserveAll]),
-              let root = document.rootElement() else {
-            return false
-        }
-        
-        // Find /SaveGame/player/items
-        guard let player = root.elements(forName: "player").first,
-              let itemsElement = player.elements(forName: "items").first else {
-            return false
-        }
-        
-        let itemNodes = itemsElement.elements(forName: "Item")
-        
-        for updatedItem in items {
-            guard updatedItem.slotIndex >= 0 && updatedItem.slotIndex < itemNodes.count else { continue }
-            let nodeToUpdate = itemNodes[updatedItem.slotIndex]
-            
-            // Only update if it's an Object
-            if updatedItem.isObject {
-                // Stack
-                if let stackNode = nodeToUpdate.elements(forName: "stack").first {
-                    stackNode.stringValue = "\(updatedItem.stack)"
-                } else {
-                    let newStack = XMLElement(name: "stack", stringValue: "\(updatedItem.stack)")
-                    nodeToUpdate.addChild(newStack)
-                }
-                
-                // Item ID (if needed, but usually we just update stack for safety)
-                if let idNode = nodeToUpdate.elements(forName: "itemId").first {
-                    idNode.stringValue = updatedItem.itemId
-                }
-            } else if updatedItem.name.isEmpty {
-                // Delete the item (make it an empty slot)
-                nodeToUpdate.setChildren(nil)
-                if let nilAttr = XMLNode.attribute(withName: "xsi:nil", stringValue: "true") as? XMLNode {
-                    nodeToUpdate.attributes = [nilAttr]
-                }
-            }
-        }
-        
-        do {
-            let updatedXMLData = document.xmlData(options: [.nodePreserveAll])  // sans réindenter : 36 → 90 Mo (X157)
-            try PureBinarySave.write(Self.bytes(updatedXMLData, preservingBOM: hadBOM),
-                                     to: info.fileURL)
-            return true
-        } catch {
-            print("Failed to save updated inventory XML: \(error)")
-            return false
-        }
+
+    /// `writeInventory`, réussite seulement.
+    func updateInventory(info: SaveGameInfo, items: [InventoryItem], from read: [InventoryItem],
+                         expected: SaveDocument.Stamp?) -> Bool {
+        do { try writeInventory(info: info, items: items, from: read, expected: expected); return true } catch { return false }
+    }
+
+    /// Les cases du sac qui diffèrent de `read` (lecture de `fetchContents`), par `writeEdits` et ses refus ;
+    /// `expected` : l'empreinte de cette lecture, `nil` = écrasement confirmé (les cases restent vérifiées).
+    func writeInventory(info: SaveGameInfo, items: [InventoryItem], from read: [InventoryItem],
+                        expected: SaveDocument.Stamp?) throws(SaveDocument.Failure) {
+        try writeEdits(info: info, sheet: nil, items: SlotEdit.changes(items, from: read), chests: nil, expected: expected)
     }
 }

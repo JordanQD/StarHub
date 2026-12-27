@@ -240,25 +240,46 @@ struct FolderArchiveStoreTests {
         #expect(names.contains("A/data-0.bin"))
     }
 
+    /// Un faux `zip` : écrit son temporaire dans le dossier `-b`, comme le
+    /// vrai, puis attend d'être tué. Aucune course avec la fin de l'archive.
+    private func makeStallingZip() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fake-zip-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let script = folder.appendingPathComponent("zip")
+        try Data("""
+        #!/bin/sh
+        while [ $# -gt 0 ]; do
+          if [ "$1" = "-b" ]; then shift; echo partial > "$1/zi000001"; fi
+          shift
+        done
+        exec sleep 60
+        """.utf8).write(to: script)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        return script
+    }
+
     /// Le vrai cas : `zip` tourne déjà, son temporaire existe. Le tuer le
-    /// laisse derrière lui — c'est au store de le retirer.
+    /// laisse derrière lui — c'est au store de le retirer. Un faux `zip` qui
+    /// ne finit jamais : le vrai, sur 300 Mo, finissait parfois avant que la
+    /// boucle d'attente (sur l'acteur principal, partagé avec les autres
+    /// tests) ne reprenne la main (run 46120221148, 8,8 s).
     @Test func cancellingARunningZipRemovesItsTemporary() async throws {
-        let source = try makeSource(bytes: 300_000_000)
+        let source = try makeSource(bytes: 1_000)
         defer { remove(source) }
         let destination = try makeDestination()
         defer { remove(destination) }
-        let store = FolderArchiveStore(defaults: isolatedDefaults())
+        let zip = try makeStallingZip()
+        defer { remove(zip.deletingLastPathComponent()) }
+        let store = FolderArchiveStore(defaults: isolatedDefaults(), zipURL: zip)
         store.start(kind: .mods, source: source, destinationFolder: destination,
-                    archiveName: "t.zip", sourceBytes: 300_000_000)
-        // Attendre que `zip` écrive son temporaire — pas une ligne
-        // d'avancement : la CI n'en a reçu aucune avant la fin du zip, la
-        // boucle a couru ses 20 s et l'annulation est arrivée trop tard
-        // (run 38814455447). Le temporaire, lui, existe dès que `zip` écrit.
+                    archiveName: "t.zip", sourceBytes: 1_000)
         let deadline = Date().addingTimeInterval(20)
         while Date() < deadline, store.isRunning, !zipIsWriting(in: destination) {
             try await Task.sleep(nanoseconds: 10_000_000)
         }
-        try #require(store.isRunning, "zip a fini avant l'annulation : la source est trop petite pour ce poste")
+        try #require(store.isRunning, "le faux zip ne devrait jamais finir seul")
+        try #require(zipIsWriting(in: destination), "le faux zip n'a pas écrit son temporaire")
         store.cancel()
         await waitUntilDone(store)
         #expect(store.phase == .cancelled)

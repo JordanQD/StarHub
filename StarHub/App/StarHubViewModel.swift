@@ -1572,11 +1572,11 @@ final class StarHubTHViewModel {
         navigationStore.wireEffects(
             onModDetailOpen: { [weak self] in self?.loadModDetail(for: $0) },
             onConfigEditorClosed: { [weak self] in self?.rescanKeybindsAfterConfigWrite() },
-            loadInventory: { save, done in
+            loadContents: { save, done in
                 DispatchQueue.global(qos: .userInitiated).async {
-                    let items = SaveManager.shared.fetchInventory(for: save) ?? []
+                    let contents = SaveManager.shared.fetchContents(for: save)
                     // `done` est `@MainActor` : `assumeIsolated` évite un second saut.
-                    DispatchQueue.main.async { MainActor.assumeIsolated { done(items) } }
+                    DispatchQueue.main.async { MainActor.assumeIsolated { done(contents) } }
                 }
             })
         // Scan (domaine 8) : poser le parc enchaîne cache de catégories Nexus,
@@ -5879,46 +5879,26 @@ final class StarHubTHViewModel {
         return currentModified > info.lastModified
     }
 
-    func editSave(info: SaveGameInfo, newName: String, newFarm: String, newFav: String, newMoney: Int, newTotalMoneyEarned: Int, newMaxHealth: Int, newMaxStamina: Int, newGoldenWalnuts: Int, newQiGems: Int, newClubCoins: Int, newSpouse: String) {
-        // Même verrou que `duplicateSave`/`deleteSave` : deux
-        // lecture-modification-écriture entrelacées perdent des changements
-        // (audit 2026-08-05).
+    /// Fiche, sac et coffres en une écriture (`nil` = non modifié) ; l'éditeur se ferme sur réussite seulement.
+    func saveEdits(info: SaveGameInfo, sheet: SaveFarmerSheet?, items: [SlotEdit]?, chests: [String: [SlotEdit]]?,
+                   expected: SaveDocument.Stamp?) {
+        // Même verrou que `duplicateSave`/`deleteSave` : deux lecture-modification-écriture
+        // entrelacées perdent des changements (audit 2026-08-05).
         guard savesStore.beginOperation() else { return }
-        // Full save XML rewrite, off main.
-        DispatchQueue.global(qos: .userInitiated).async {
-            let success = SaveManager.shared.updateSave(info: info, newName: newName, newFarm: newFarm, newFav: newFav, newMoney: newMoney, newTotalMoneyEarned: newTotalMoneyEarned, newMaxHealth: newMaxHealth, newMaxStamina: newMaxStamina, newGoldenWalnuts: newGoldenWalnuts, newQiGems: newQiGems, newClubCoins: newClubCoins, newSpouse: newSpouse)
-            DispatchQueue.main.async {
-                self.savesStore.endOperation()
-                if success {
-                    self.reloadSaves()
-                    self.showModal(message: self.localization.L(L10n.VM.saveSuccess))
-                } else {
-                    self.showModal(message: self.localization.L(PureBinarySave.refusalKey(for: info.fileURL) ?? L10n.VM.saveError))
-                }
-            }
-        }
-    }
-
-    func saveInventory() {
-        guard let save = navigationStore.editingSave else { return }
-        let items = navigationStore.inventoryToEdit
-        // Même verrou qu'`editSave` (audit 2026-08-05).
-        guard savesStore.beginOperation() else { return }
-        // Same as `editSave`: off main.
+        // Full save rewrite, off main.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let success = SaveManager.shared.updateInventory(info: save, items: items)
-            let refetched = success ? SaveManager.shared.fetchInventory(for: save) : nil
+            let failure = SaveDocument.Failure.of {
+                try SaveManager.shared.writeEdits(info: info, sheet: sheet, items: items, chests: chests, expected: expected)
+            }
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.savesStore.endOperation()
-                if success {
-                    self.showModal(message: self.localization.L(L10n.Saves.inventorySuccess))
-                    if let refetched, self.navigationStore.editingSave?.id == save.id,
-                       self.navigationStore.inventoryToEdit == items {
-                        self.navigationStore.inventoryToEdit = refetched
-                    }
+                if let failure {
+                    self.showModal(message: self.localization.L(failure.messageKey(fallback: L10n.VM.saveError)))
                 } else {
-                    self.showModal(message: self.localization.L(PureBinarySave.refusalKey(for: save.fileURL) ?? L10n.Saves.inventoryError))
+                    self.reloadSaves()
+                    self.navigationStore.setEditingSave(nil)  // fermé sur réussite seulement : un refus garde la saisie
+                    self.showModal(message: self.localization.L(L10n.VM.saveSuccess))
                 }
             }
         }
