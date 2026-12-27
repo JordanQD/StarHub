@@ -747,6 +747,38 @@ miroir GitHub chinois, la bibliothèque de traductions pt-BR d'abord.
 
 ---
 
+### Idées du fork JordanQD/StarHub — à peser *(relevées le 2026-12-27)*
+
+Fork MIT de StarHubFR (issue #9), audité en lecture seule le 2026-12-27 :
+source renommée `StarHub/`, projet Xcode, `Localizable.xcstrings` — aucun
+commit ne se reprend tel quel. Les vues en `Table` (sauvegardes, quarantaine,
+profils), le toast d'installation et l'éditeur de config en `Form` groupé
+lui sont demandés en PR ciblées ; les trois idées ci-dessous restent à peser.
+
+- [ ] **G-T4 — Fiche Nexus en ligne enrichie** *(fork `20e483eb`)*. Mods
+      recommandés (même auteur, même catégorie) et pile de fiches en ligne
+      avec retour / avant (chez nous : `StarHubTHViewModel.swift`, détail en
+      ligne sans pile). **Leur réseau ne se reprend pas** : `fetchDetail` et
+      `fetchRecommendations` (`NexusModDetailV2.swift:151,234` du fork)
+      appellent GraphQL v2 en `URLRequest` brut, sans clé ni porte 429, deux
+      requêtes à chaque ouverture même sur cache frais. À refaire par
+      `NexusRequestBuilder` (§4.4), requêtes sérielles, cache respecté ;
+      contrat à consigner dans `SOURCES.md`. · **L**
+- [ ] **G-T5 — Langue dans Discover** *(fork `706c7601`)*. Étagère filtrée
+      par langue, cache par langue, langue passée à
+      `NexusSearchClient.listing`. Utile pour trouver les mods déjà traduits
+      en français. D'abord vérifier ce que l'API Nexus filtre vraiment
+      (tags de langue) avant d'en promettre la fiabilité. · **M**
+- [ ] **B7-T1 — Succès de la partie lus dans la sauvegarde** *(fork
+      `17f67a5d`)*. Mur des 49 succès de Stardew 1.6 (`StardewAchievement`,
+      `SaveAchievementScanner` du fork). Fonction nouvelle, pas une vue :
+      lecture hors fil principal, de `SaveGameInfo` d'abord (leur repli lit
+      la partie entière, plus de 100 Mo possibles), bloc `<achievements>` lu
+      par le lecteur XML de B6 et non par `range(of:)`, titres et
+      descriptions dans `assets/{en,fr}.json` (codés en dur chez eux). · **M**
+
+---
+
 ### Éditeur de sauvegardes complet — **Axe B6** · **à cadrer** *(demandé le 2026-11-27)*
 
 Demande de l'auteur : **toutes** les fonctions de l'éditeur de MoonValley
