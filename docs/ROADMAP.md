@@ -758,6 +758,19 @@ reste est au §8.5. Rien d'engagé.
       §3, écart du §6) : seuls les fichiers des mods changent de langue.
       Recoupe le hub multilingue existant (`TranslationHubStore`) : relever
       d'abord ce qu'il couvre déjà.
+      **Recherche de traductions et de leurs mises à jour, dans la même
+      langue cible** *(précisé par l'auteur le 2026-12-27)* : aujourd'hui
+      tout est français — balayage du parc (`FrenchTranslationSweep`, C5-T1),
+      liens Nexus d'une traduction vers son mod
+      (`NexusTranslationLinks.linkedFrenchTranslations`, tag `French` +
+      `Translation` ou titre), `fr.json` apporté par une mise à jour
+      (`TranslationUpdate`). À généraliser à la langue choisie : tag Nexus
+      de la langue (liste des tags de langue à relever sur l'API, pas
+      supposée), mots du titre dans cette langue, fichier `<langue>.json`
+      comparé à la mise à jour. Les mesures françaises (80 traductions, 3
+      sans tag `French`, faux positifs du tag seul) se refont par langue
+      avant d'en promettre la fiabilité ; requêtes toujours par
+      `NexusRequestBuilder`, sérielles (`AGENTS.md` §4.4).
       Hors périmètre : chaînes compilées dans les DLL des mods C#.
       Pour chaque format retenu : lecture tolérante (mêmes règles que
       l'i18n : commentaires, virgules finales, CRLF, encodages, jamais de
