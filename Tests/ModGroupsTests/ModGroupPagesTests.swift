@@ -88,6 +88,58 @@ struct ModGroupPagesTests {
         #expect(ModGroupPages.modsBefore(page: 2, in: pages) == 10)
     }
 
+    // Liste continue, tâche 1 : le repli d'une catégorie de fin de liste (constat
+    // de l'auteur : « ne fonctionne pas sur certaines catégories, celles en fin
+    // de liste »). Ces tests lisent la logique de Core seule.
+    private func categoryDisplay() -> (display: [ModItem], category: (ModItem) -> (id: Int, name: String)?) {
+        let names = [1: "Alpha", 2: "Bravo", 3: "Charlie", 4: "Delta", 5: "Echo"]
+        var cats: [String: (id: Int, name: String)] = [:]
+        var display: [ModItem] = []
+        for id in 1...5 { for n in 1...6 {
+            let folder = "c\(id)m\(n)"
+            cats[folder] = (id, names[id]!)
+            display.append(mod(folder))
+        } }
+        display.append(mod("none1"))
+        return (display, { cats[$0.folderName] })
+    }
+
+    @Test func collapsingTheLastCategoryCollapsesItsSection() {
+        let (display, category) = categoryDisplay()
+        var s = ModGroupsState()
+        s.setCollapsed(.category(5), true)
+        let sections = ModGroupPages.sections(display: display, mode: .category, state: s, category: category)
+        #expect(sections.last { $0.key == .category(5) }?.collapsed == true)
+        #expect(sections.filter(\.collapsed).count == 1)
+        #expect(!ModGroupPages.navigationOrder(sections).contains("c5m1"))
+    }
+
+    @Test func collapsingUncategorizedCollapsesItsSection() {
+        let (display, category) = categoryDisplay()
+        var s = ModGroupsState()
+        s.setCollapsed(.uncategorized, true)
+        let sections = ModGroupPages.sections(display: display, mode: .category, state: s, category: category)
+        #expect(sections.last?.key == .uncategorized)
+        #expect(sections.last?.collapsed == true)
+        #expect(!ModGroupPages.navigationOrder(sections).contains("none1"))
+    }
+
+    /// Cause probable côté vue : replier une section d'une page lointaine réduit
+    /// le nombre de pages ; `filters.page` bornée par `effectivePage` fait alors
+    /// sauter l'affichage avant que le bandeau replié ne soit vu.
+    @Test func collapsingALateCategoryShrinksThePageCount() {
+        let (display, category) = categoryDisplay()
+        let open = ModGroupPages.pages(
+            ModGroupPages.sections(display: display, mode: .category, state: ModGroupsState(), category: category),
+            pageSize: 12)
+        var s = ModGroupsState()
+        for id in 3...5 { s.setCollapsed(.category(id), true) }
+        let folded = ModGroupPages.pages(
+            ModGroupPages.sections(display: display, mode: .category, state: s, category: category), pageSize: 12)
+        #expect(open.count == 3)
+        #expect(folded.count < open.count)
+    }
+
     @Test func collapsedHeadersFillPagesToo() {
         let names = (1...13).map { "G\($0)" }
         let s = state(names.map { ($0, ["m\($0)"]) }, collapsed: Set(names))
