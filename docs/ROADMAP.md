@@ -723,7 +723,7 @@ reste est au §8.5. Rien d'engagé.
       absent d'un côté, versions différentes d'un mod qui l'exige. Précédé
       d'une vérification dans le code de SMAPI de ce qu'il compare vraiment
       à la connexion. Lié à B6-T3 (fermiers invités). · **M**
-- [ ] **C8 — Tous les fichiers de traduction, lus et éditables** *(demandé
+- [ ] **C8 — Tous les fichiers de traduction, lus et éditables, dans toutes les langues** *(demandé
       par l'auteur le 2026-12-27)*. Aujourd'hui le hub ne connaît que les
       `i18n/<langue>.json` de SMAPI et Content Patcher (`DOMAINE.md` §5,
       `I18nLenientParser`), forme en sous-dossier `i18n/<langue>/*.json`
@@ -746,6 +746,18 @@ reste est au §8.5. Rien d'engagé.
       - (e) textes du jeu remplacés en XNB (`Strings/*.fr-FR.xnb`) : lecture
         par `XnbStringDictionaryReader`, déjà là ; l'écriture XNB est un
         chantier à part, à peser.
+      **Toutes les langues** *(précisé par l'auteur le 2026-12-27)* : lecture,
+      couverture et édition pour toute langue cible, pas seulement `fr` —
+      les codes de SMAPI (`de`, `es`, `fr`, `hu`, `it`, `ja`, `ko`, `pt`,
+      `ru`, `th`, `tr`, `uk`, `zh`, liste à relire dans son code) et les
+      langues ajoutées par mod (`Data/AdditionalLanguages`, code de langue
+      libre) ; langue cible choisie par l'utilisateur, le français par
+      défaut. Un pack vers une autre langue se juge alors sur sa propre
+      langue, plus à 0 % de couverture FR (`DOMAINE.md` §5). À distinguer
+      de l'**interface** de l'app, qui reste en `en` et `fr` (`AGENTS.md`
+      §3, écart du §6) : seuls les fichiers des mods changent de langue.
+      Recoupe le hub multilingue existant (`TranslationHubStore`) : relever
+      d'abord ce qu'il couvre déjà.
       Hors périmètre : chaînes compilées dans les DLL des mods C#.
       Pour chaque format retenu : lecture tolérante (mêmes règles que
       l'i18n : commentaires, virgules finales, CRLF, encodages, jamais de
