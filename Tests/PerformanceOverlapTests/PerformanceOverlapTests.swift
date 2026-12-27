@@ -92,9 +92,9 @@ struct PerformanceOverlapTests {
             PerformanceOverlap.catalog.flatMap { [$0.first, $0.second] }
                 .first { $0.uniqueId == id }?.measuredVersion
         }
-        #expect(measured("palmhacker13.UltraSmooth") == "2.9.6")
-        #expect(measured("phuicmt.SDVRadiance") == "2.5.1")
-        #expect(measured("Arshia1381.Stardropium") == "0.3.0")
+        #expect(measured("palmhacker13.UltraSmooth") == "2.9.23")
+        #expect(measured("phuicmt.SDVRadiance") == "2.5.2")
+        #expect(measured("Arshia1381.Stardropium") == "0.4.0")
         #expect(measured("baiyu.StardewOptimizer") == "3.0.3")
     }
 
@@ -111,7 +111,13 @@ struct PerformanceOverlapTests {
                   "ModEntry+Utility.GetTilesByProperty"] {
             #expect(dropUS.sharedMethods.contains(m))
         }
-        #expect(dropUS.sharedMethods.count == 21)
+        // Stardropium 0.4.0 : deux méthodes de plus, posées des deux côtés
+        // (`docs/audit-stardropium-0.4.0.md`).
+        for m in ["CraftingRecipe.doesFarmerHaveIngredientsInInventory",
+                  "GameLocation.isCollidingPosition"] {
+            #expect(dropUS.sharedMethods.contains(m))
+        }
+        #expect(dropUS.sharedMethods.count == 23)
         let radUS = try #require(PerformanceOverlap.catalog.first {
             $0.key == "palmhacker13.ultrasmooth|phuicmt.sdvradiance"
         })

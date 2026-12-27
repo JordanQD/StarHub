@@ -98,6 +98,11 @@ public struct PerformanceOverlap: Equatable, Sendable {
 }
 
 extension PerformanceOverlap {
+    // Remesure 2026-12-27 (audit-stardropium-0.4.0.md) : UltraSmooth 2.9.23 et
+    // Radiance 2.5.2 décompilés du parc ; Stardropium 0.4.0 lu **dans ses
+    // sources publiques** (commit 42a8bc0, la DLL 0.4.0 n'est pas au parc, qui
+    // porte la 0.3.0). Radiance × UltraSmooth inchangé ; UltraSmooth ×
+    // Stardropium passe de 21 à 23 méthodes.
     // Remesure 2026-11-26 (audit-ultrasmooth-2.9.6.md) : UltraSmooth 2.9.6 et
     // Radiance 2.5.1, 396 et 108 cibles nommées identiques aux versions
     // précédentes ; aucune paire ne bouge.
@@ -113,11 +118,11 @@ extension PerformanceOverlap {
     // d'un nouveau préfixe sur `Condition.UpdateContext` et les internes
     // d'énumérateurs — méthodes internes de Content Patcher, hors jeu, hors
     // catalogue (aucun autre mod du catalogue ne les touche).
-    private static let ultraSmooth = Member(uniqueId: "palmhacker13.UltraSmooth", measuredVersion: "2.9.6",
+    private static let ultraSmooth = Member(uniqueId: "palmhacker13.UltraSmooth", measuredVersion: "2.9.23",
                                             assemblyName: "UltraSmooth")
-    private static let stardropium = Member(uniqueId: "Arshia1381.Stardropium", measuredVersion: "0.3.0",
+    private static let stardropium = Member(uniqueId: "Arshia1381.Stardropium", measuredVersion: "0.4.0",
                                             assemblyName: "Stardropium")
-    private static let radiance = Member(uniqueId: "phuicmt.SDVRadiance", measuredVersion: "2.5.1",
+    private static let radiance = Member(uniqueId: "phuicmt.SDVRadiance", measuredVersion: "2.5.2",
                                          assemblyName: "SDV-Radiance")
     private static let stardewOptimizer = Member(uniqueId: "baiyu.StardewOptimizer", measuredVersion: "3.0.3",
                                                  assemblyName: "StardewOptimizer")
@@ -148,9 +153,19 @@ extension PerformanceOverlap {
             // tampon que Stardropium rend réutilisable). Puis les deux setters
             // TMXTile du chargement de carte, et l'index de cases de Farm Type
             // Manager (neuf côté UltraSmooth en 2.6.0, inerte sans FTM).
-            sharedMethods: ["ArgUtility.SplitBySpaceAndGet", "Bush.draw", "FarmAnimal.draw",
+            // Remesure 2026-12-27 (UltraSmooth 2.9.23, Stardropium 0.4.0) : deux
+            // méthodes de plus. `doesFarmerHaveIngredientsInInventory` (préfixe
+            // de l'index d'ingrédients de Stardropium, `CraftingCatalogOptimizer`
+            // chez UltraSmooth) ; `isCollidingPosition` (transpileur des
+            // délégués chez Stardropium, préfixe `BarnDoorwayOptimizer` chez
+            // UltraSmooth). Stardropium 0.4.0 porte un `HarmonyConflictGuard`
+            // qui s'efface devant un préfixe étranger sur les méthodes de
+            // fabrication. Les autres cibles neuves ne sont posées que d'un côté.
+            sharedMethods: ["ArgUtility.SplitBySpaceAndGet", "Bush.draw",
+                            "CraftingRecipe.doesFarmerHaveIngredientsInInventory", "FarmAnimal.draw",
                             "FishingRod.distanceToLand", "FruitTree.draw", "Furniture.draw",
-                            "Game1.getTimeOfDayString", "GameLocation.passTimeForObjects",
+                            "Game1.getTimeOfDayString", "GameLocation.isCollidingPosition",
+                            "GameLocation.passTimeForObjects",
                             "GameLocation.timeUpdate",
                             "Grass.draw", "HoeDirt.draw", "ItemQueryResolver.TryResolve",
                             "LightSource.Draw", "ModEntry+Utility.GetTilesByProperty", "NPC.update",

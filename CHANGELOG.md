@@ -12,6 +12,10 @@ where the exact log format was verified.
 
 ## [Unreleased]
 
+### Changed
+
+- Performance overlap warnings: UltraSmooth and Stardropium now share 23 patched methods instead of 21 (crafting ingredient check and collision test), measured on UltraSmooth 2.9.23, Radiance 2.5.2 and Stardropium 0.4.0.
+
 ## [1.75.0] - 2026-12-27
 
 ### Added
