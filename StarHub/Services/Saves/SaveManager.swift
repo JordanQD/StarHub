@@ -576,20 +576,12 @@ public final class SaveManager: @unchecked Sendable {
         // Marque relevée **avant** la lecture, qui la consomme.
         let hadBOM = Self.fileStartsWithBOM(at: info.fileURL)
         guard var content = try? String(contentsOf: info.fileURL, encoding: .utf8) else { return false }
-        
-        // Replace values using regex
-        content = replaceFirstTagInPlayer(tag: "name", with: newName, in: content)
-        content = replaceFirstTagInPlayer(tag: "farmName", with: newFarm, in: content)
-        content = replaceFirstTagInPlayer(tag: "favoriteThing", with: newFav, in: content)
-        content = replaceFirstTagInPlayer(tag: "money", with: "\(newMoney)", in: content)
-        content = replaceFirstTagInPlayer(tag: "totalMoneyEarned", with: "\(newTotalMoneyEarned)", in: content)
-
-        content = replaceFirstTagInPlayer(tag: "maxHealth", with: "\(newMaxHealth)", in: content)
-        content = replaceFirstTagInPlayer(tag: "maxStamina", with: "\(newMaxStamina)", in: content)
-        content = replaceFirstTagInPlayer(tag: "goldenWalnuts", with: "\(newGoldenWalnuts)", in: content)
-        content = replaceFirstTagInPlayer(tag: "qiGems", with: "\(newQiGems)", in: content)
-        content = replaceFirstTagInPlayer(tag: "clubCoins", with: "\(newClubCoins)", in: content)
-        
+        // Champs du fermier, recopiés aussi dans `SaveGameInfo` après l'écriture (X158).
+        let farmerFields = [("name", newName), ("farmName", newFarm), ("favoriteThing", newFav), ("money", "\(newMoney)"),
+                            ("totalMoneyEarned", "\(newTotalMoneyEarned)"), ("maxHealth", "\(newMaxHealth)"),
+                            ("maxStamina", "\(newMaxStamina)"), ("qiGems", "\(newQiGems)"), ("clubCoins", "\(newClubCoins)")]
+        for (tag, value) in farmerFields { content = replaceFirstTagInPlayer(tag: tag, with: value, in: content) }
+        content = replaceFirstTagInPlayer(tag: "goldenWalnuts", with: "\(newGoldenWalnuts)", in: content)  // hors `<player>`
         let oldSpouse = info.spouse   // NPC name before the edit
         
         // Spouse: update or remove tag inside <player> block
@@ -610,11 +602,24 @@ public final class SaveManager: @unchecked Sendable {
             guard let payload = content.data(using: .utf8) else { return false }
             try PureBinarySave.write(Self.bytes(payload, preservingBOM: hadBOM),
                                      to: info.fileURL)
+            syncSaveGameInfo(in: info.fileURL.deletingLastPathComponent(), fields: farmerFields)
             return true
         } catch {
             print("Failed to write updated save: \(error)")
             return false
         }
+    }
+    
+    /// X158 — l'écran de chargement lit `SaveGameInfo` (racine `<Farmer>`). Champ absent laissé tel quel ; échec non
+    /// bloquant : la partie est écrite, et le jeu réécrit ce fichier à sa prochaine sauvegarde.
+    private func syncSaveGameInfo(in folder: URL, fields: [(String, String)]) {
+        let url = folder.appendingPathComponent("SaveGameInfo")
+        let hadBOM = Self.fileStartsWithBOM(at: url)
+        do {  // fichier absent ou illisible : rien à recopier
+            var content = try String(contentsOf: url, encoding: .utf8)
+            for (tag, value) in fields { content = SavePlayerFields.replacingRootChild(tag, with: value, in: content) ?? content }
+            try PureBinarySave.write(Self.bytes(Data(content.utf8), preservingBOM: hadBOM), to: url)
+        } catch { return }
     }
     
     /// Demotes a former spouse: `Status` Married → Friendly, `WeddingDate`
@@ -1110,8 +1115,8 @@ public final class SaveManager: @unchecked Sendable {
         guard PureBinarySave.allowsEditing(info.fileURL), backupSave(info: info) else { return false }
         
         let hadBOM = Self.fileStartsWithBOM(at: info.fileURL)
-        guard let data = try? Data(contentsOf: info.fileURL),
-              let document = try? XMLDocument(data: data, options: .documentTidyXML),
+        guard let data = try? Data(contentsOf: info.fileURL),  // jamais `.documentTidyXML` : il effaçait les `_questTitle`… (X157)
+              let document = try? XMLDocument(data: data, options: [.nodePreserveAll]),
               let root = document.rootElement() else {
             return false
         }
@@ -1152,7 +1157,7 @@ public final class SaveManager: @unchecked Sendable {
         }
         
         do {
-            let updatedXMLData = document.xmlData(options: .nodePrettyPrint)
+            let updatedXMLData = document.xmlData(options: [.nodePreserveAll])  // sans réindenter : 36 → 90 Mo (X157)
             try PureBinarySave.write(Self.bytes(updatedXMLData, preservingBOM: hadBOM),
                                      to: info.fileURL)
             return true
