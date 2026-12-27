@@ -11,6 +11,15 @@ struct TranslationTargetLanguageTests {
         #expect(TranslationTargetLanguage.auto.resolve(appLanguage: "en", systemLocales: ["en-US"]) == .zh)
     }
 
+    @Test func englishAutoNeedsManualSelection() {
+        #expect(TranslationTargetLanguage.auto.needsManualSelection(appLanguage: "en"))
+        #expect(TranslationTargetLanguage.auto.resolveOptional(appLanguage: "en") == nil)
+        #expect(!TranslationTargetLanguage.auto.needsManualSelection(appLanguage: "zh-Hans"))
+        #expect(!TranslationTargetLanguage.auto.needsManualSelection(appLanguage: "fr"))
+        #expect(!TranslationTargetLanguage.zh.needsManualSelection(appLanguage: "en"))
+        #expect(TranslationTargetLanguage.Resolved.zh.localizedName(in: "en").lowercased().contains("chinese"))
+    }
+
     @Test func explicitPreferenceOverridesAppLanguage() {
         #expect(TranslationTargetLanguage.fr.resolve(appLanguage: "zh-Hans", systemLocales: ["zh-Hans-CN"]) == .fr)
         #expect(TranslationTargetLanguage.zh.resolve(appLanguage: "fr", systemLocales: ["fr-FR"]) == .zh)

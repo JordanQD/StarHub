@@ -1493,6 +1493,14 @@ final class StarHubTHViewModel {
         translationTargetPreference.resolve(appLanguage: localization.currentLanguage)
     }
 
+    var needsManualTranslationLanguage: Bool {
+        translationTargetPreference.needsManualSelection(appLanguage: localization.currentLanguage)
+    }
+
+    var activeTranslationLanguageDisplayName: String {
+        activeTranslationLanguage.localizedName(in: localization.currentLanguage)
+    }
+
     func setTranslationTargetPreference(_ newValue: TranslationTargetLanguage) {
         guard translationTargetPreference != newValue else { return }
         translationTargetPreference = newValue

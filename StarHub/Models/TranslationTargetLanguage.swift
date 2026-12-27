@@ -75,6 +75,18 @@ public enum TranslationTargetLanguage: String, CaseIterable, Codable, Sendable, 
             }
         }
 
+        /// Language name localized for the current UI language (e.g. "Simplified Chinese" in English UI,
+        /// "简体中文" in Chinese UI), falling back to `nativeName`.
+        public func localizedName(in appLanguage: String) -> String {
+            let targetIdentifier = self == .zh ? "zh-Hans" : smapiCode
+            let uiLocale = Locale(identifier: appLanguage)
+            if let localized = uiLocale.localizedString(forIdentifier: targetIdentifier),
+               !localized.isEmpty {
+                return localized
+            }
+            return nativeName
+        }
+
         /// Official Nexus Mods translation tag (used by `NexusModSearch`).
         public var nexusTag: String {
             switch self {
@@ -198,6 +210,21 @@ public enum TranslationTargetLanguage: String, CaseIterable, Codable, Sendable, 
 
     /// Concrete selectable languages (excluding `.auto`).
     public static var selectableLanguages: [Resolved] { Resolved.allCases }
+
+    /// Resolves the target language strictly from the explicit preference or the active app language,
+    /// returning `nil` when `.auto` is selected and the app UI itself is in English (or another
+    /// non-target language), so the UI can prompt the user to choose a target language explicitly.
+    public func resolveOptional(appLanguage: String) -> Resolved? {
+        if let explicit = Resolved(rawValue: rawValue) {
+            return explicit
+        }
+        return Self.mapLocale(appLanguage)
+    }
+
+    /// True when `.auto` cannot derive a non-English target language from the current app language.
+    public func needsManualSelection(appLanguage: String) -> Bool {
+        resolveOptional(appLanguage: appLanguage) == nil
+    }
 
     /// Resolves `.auto` from StarHub's active app language and macOS preferred languages.
     public func resolve(appLanguage: String,

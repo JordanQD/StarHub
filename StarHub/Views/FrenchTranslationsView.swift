@@ -7,6 +7,7 @@ struct FrenchTranslationsView: View {
     var viewModel: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
+    @Environment(\.openSettings) private var openSettings
 
     private var store: FrenchTranslationSweepStore { viewModel.translationSweep }
 
@@ -46,6 +47,29 @@ struct FrenchTranslationsView: View {
     }
 
     var body: some View {
+        if viewModel.needsManualTranslationLanguage {
+            ContentUnavailableView {
+                Label(localization.L(L10n.FrTranslations.chooseLanguageTitle), systemImage: "globe")
+            } description: {
+                Text(localization.L(L10n.FrTranslations.chooseLanguageDesc))
+            } actions: {
+                Button {
+                    viewModel.navigationStore.openSettings(.translationLanguage)
+                    openSettings()
+                } label: {
+                    Label(localization.L(L10n.FrTranslations.openSettings), systemImage: "gearshape")
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppDesign.Color.windowBg)
+            .navigationSubtitle("")
+        } else {
+            activeBody
+        }
+    }
+
+    private var activeBody: some View {
         let all = rows
         let mods = viewModel.mods, state = worklistState
         let work = TranslationWorklist.items(in: mods, state: state)
@@ -53,7 +77,7 @@ struct FrenchTranslationsView: View {
         let unmeasured = TranslationWorklist.unmeasuredCount(in: mods, pass: viewModel.frenchCoverage)
         let shown = segment ?? (work.isEmpty && unmeasured == 0 ? .nexus : .worklist)
 
-        Group {
+        return Group {
             if shown == .worklist {
                 worklistContent(items: work, untranslated: untranslated, unmeasured: unmeasured)
             } else {
@@ -66,7 +90,7 @@ struct FrenchTranslationsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppDesign.Color.windowBg)
         .onAppear { if segment == nil { segment = shown } }
-        .navigationSubtitle("\(viewModel.activeTranslationLanguage.nativeName) (\(viewModel.activeTranslationLanguage.smapiCode))")
+        .navigationSubtitle("\(viewModel.activeTranslationLanguageDisplayName) (\(viewModel.activeTranslationLanguage.smapiCode))")
         .searchable(text: $searchText, isPresented: $searchPresented,
                     placement: .toolbar, prompt: localization.L(L10n.Mods.searchMods))
         .background {
@@ -176,7 +200,7 @@ struct FrenchTranslationsView: View {
             } description: {
                 if untranslated > 0 {
                     Text(String(format: localization.L(L10n.FrTranslations.worklistUntranslated),
-                                untranslated, viewModel.activeTranslationLanguage.nativeName))
+                                untranslated, viewModel.activeTranslationLanguageDisplayName))
                 }
             } actions: {
                 if untranslated > 0 {
@@ -199,7 +223,7 @@ struct FrenchTranslationsView: View {
                                            order: worklistOrder,
                                            untranslated: isSearching ? 0 : untranslated,
                                            unmeasured: isSearching ? 0 : unmeasured,
-                                           targetLanguageName: viewModel.activeTranslationLanguage.nativeName,
+                                           targetLanguageName: viewModel.activeTranslationLanguageDisplayName,
                                            open: { openMod($0) },
                                            showNexus: { segment = .nexus })
             }

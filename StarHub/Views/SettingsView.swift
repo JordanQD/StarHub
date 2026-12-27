@@ -246,8 +246,12 @@ struct SettingsView: View {
         } header: {
             Text(localization.L(L10n.Settings.translationSection))
         } footer: {
-            Text(String(format: localization.L(L10n.Settings.translationActiveFileHint),
-                        resolved.nativeName, resolved.primaryFileName))
+            if vm.needsManualTranslationLanguage {
+                Text(localization.L(L10n.Settings.translationEnglishAutoHint))
+            } else {
+                Text(String(format: localization.L(L10n.Settings.translationActiveFileHint),
+                            vm.activeTranslationLanguageDisplayName, resolved.primaryFileName))
+            }
         }
     }
 
