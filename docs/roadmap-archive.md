@@ -8080,3 +8080,138 @@ sans lire une ligne de log.
       « partie » pour une partie du jeu et « sauvegarde » pour une copie (page
       « Parties », comme la barre latérale). L'anglais n'est pas touché ; les
       « désactivé » qui désignent une option ou la manette restent.
+
+## Archivage du 2026-12-27 — remise à niveau
+
+Items cochés sortis de la roadmap le 2026-12-27, récit intact.
+
+### 4. Correctifs identifiés (suite)
+
+**Deux correctifs** issus de l'audit de l'éditeur de sauvegardes du
+2026-11-26 (`SaveManager.swift`, `SaveEditorView.swift`), mesurés sur une
+copie de la partie « Zofia » de l'auteur, rien écrit dans `Saves/` :
+
+- [x] **X157 — Modifier l'inventaire efface 101 éléments de la partie.**
+      ✅ *Corrigé le 2026-11-27* : lecture et écriture en `[.nodePreserveAll]`,
+      `SaveInventoryRoundTripTests` (3 tests, rouges avant, verts après) ;
+      reste à valider en jeu sur une partie réelle.
+      `updateInventory` (`SaveManager.swift` L.1113) analyse la partie avec
+      `XMLDocument(…, options: .documentTidyXML)` puis la réécrit en entier :
+      le mode « tidy » **supprime tout élément dont le nom commence par `_`**
+      et resserre les espaces des textes. Mesuré en repassant le sac sans
+      rien changer : `_questTitle`, `_questDescription` et
+      `_currentObjective` des **33 quêtes** du journal disparaissent (dont
+      « La Quête de la Mystérieuse Dame » de Cornucopia), plus
+      `_plankPosition` et `_plankDirection` d'un lieu ; une lettre perd ses
+      retours à la ligne ; `.nodePrettyPrint` fait passer le fichier de 36 à
+      90 Mo. Effet en jeu d'une quête sans titre non vérifié ; le backup pris
+      avant écriture permet de revenir. **Correctif vérifié sur la même
+      copie** : lire et écrire avec `[.nodePreserveAll]` — 0 écart sur les
+      1 644 859 éléments, taille d'origine à 9 Ko près (`standalone="yes"`
+      ajouté à la déclaration). Test rouge d'abord dans
+      `Tests/SaveManagerTests` (une partie avec `<_questTitle>`, aller-retour
+      par `updateInventory`, l'élément doit rester). · **S**
+- [x] **X158 — Une partie éditée garde son ancien nom à l'écran de
+      chargement du jeu.**
+      ✅ *Corrigé le 2026-11-27* : `updateSave` recopie les champs du
+      fermier dans `SaveGameInfo` (enfants directs de `<Farmer>`,
+      `SavePlayerFields.replacingRootChild`, marque d'octets rendue) ;
+      `SaveGameInfoSyncTests` (rouge avant, vert après). Reste à voir à
+      l'écran du jeu. `updateSave` (L.570) n'écrit que le fichier
+      principal, pas `SaveGameInfo`, que lit l'écran de chargement : nom,
+      ferme et argent changés y restent anciens jusqu'à la prochaine
+      sauvegarde du jeu. La duplication (`modifyInternalSaveNames`) traite
+      déjà les deux fichiers. Démontré par le code, à confirmer à l'écran du
+      jeu. · **S**
+
+
+### Hub de traduction FR, phase 2 — Axe C, C7 (Translation Hub)
+
+- [x] **C7-T1 — Preuve du lien hors Nexus par empreinte de clés** *(idée à
+      peser — **mesurée le 2026-11-18, verdict favorable, livrée le
+      2026-11-19** ; la « validation écran » du même jour portait sur un
+      **faux positif** — `EasyAccessButtonsFR` est un fork complet (DLL
+      propre), pas un pack : un candidat à `EntryDll` est désormais exclu.
+      Le parc n'a plus de vrai cas ; validation à refaire sur un vrai pack
+      i18n posé comme un mod ;)*. Leur chaîne
+      d'évidence à cinq niveaux (manifeste, confirmation, identifiant exact,
+      nom + clés, **empreinte des clés**) rattache une traduction à son mod
+      hôte même sans page Nexus : comparer l'ensemble des clés d'un
+      `i18n/default.json` candidat aux mods installés. Notre recherche
+      d'identité interroge Nexus ; la voie hors-ligne couvrirait les
+      traductions sans identifiant. **Mesure faite sur le parc** (script
+      jetable, parseur i18n lenient — les 313 traductions JSONC du parc
+      exigent la lecture tolérante, strict JSON en perd 300+) : 598
+      traductions posées (565 `fr`, 33 `th`), **586 mesurables** ; l'hôte
+      vrai sort **en tête pour 97,6 %** d'entre elles et **sans ex-æquo pour
+      95,6 %**. Les 14 ratés se réduisent à deux familles : dix packs sociaux
+      d'une même série dont les clés `fr` ne recouvrent pas leur propre i18n
+      d'origine (aucun critère de clés ne peut les joindre — Translation Hub
+      les rejetterait pareil) et un pack de buissons dont les clés sont
+      identiques à celles de ses voisins Cornucopia (l'ex-æquo se tranche par
+      le nom de dossier — leur niveau « nom + clés »). L'empreinte seule
+      suffit dans ~95 cas sur 100, le nom du dossier tranche le reste.
+      **Livrée** : `Models/TranslationLinkProposal.swift` (trois signaux :
+      marqueur de nom, langue des valeurs, recouvrement non-self ≥ 0,70 ;
+      jumeaux d'`uniqueId` exclus ; paires réciproquement marquées
+      silencieuses), `DeclaredTranslation` option B (id et dossier de pack
+      optionnels — rétrocompatible), carte sur la fiche du pack + compteur
+      discret au panorama, refus mémorisés par `folderName|mtime`.
+      Spec et plan : `docs/superpowers/{specs,plans}/…-translation-link-
+      proposals*` (gitignorés). C7-T2/C7-T3 restent à peser.
+- [x] **C7-T2 — Détection de doublon avant écrasement** *(idée à peser —
+      **livrée le 2026-11-19** ; validation écran à faire)*.
+      Deux traductions actives d'un même mod + locale = **les deux suspendues**
+      chez eux ; chez nous, une seconde traduction FR posée remplace la
+      première en silence (fichier compagnon réécrit). Idée : avertir à
+      l'installation quand une traduction FR existe déjà pour ce mod, avec
+      choix remplacer / garder. Recoupe X137 (recherche du lot ZIP).
+      **Livrée** : la garde pure (`Models/TranslationDuplicateGuard.swift`)
+      nomme l'existant **avant** l'écriture — traduction posée par l'app
+      (identité exacte : même id Nexus ou même nom = mise à jour muette ;
+      fantôme B4-T4 muet), lien C7-T1 déclaré (avec pause annoncée du pack :
+      « Remplacer » = oubli de déclaration **+ pause réversible du pack**,
+      jamais une suppression, refus C7-T1 mémorisé pour ne pas re-proposer
+      le pack à l'hôte qu'il vient de perdre), packs du parc en simple
+      ligne d'information. Dialogue Remplacer/Garder hébergé au niveau
+      racine **et** dans la feuille d'installation (elle couvre la racine) ;
+      une seule confirmation à la fois ; « Garder » n'écrit rien.
+
+### Éditeur de sauvegardes complet — Axe B6
+
+- [x] **B6-T1 — Modèle de la partie en mémoire.** Aujourd'hui `updateSave`
+      remplace du texte par expressions régulières dans 36 Mo et seul
+      l'inventaire passe par un arbre XML. Toutes les fonctions suivantes
+      demandent un arbre chargé une fois, modifié, puis écrit d'un coup avec
+      contrôle d'empreinte (B5-T1). Socle des autres items. · **L**
+      **Avancement 2026-11-27** : `Models/SaveDocument.swift` livré — lecture
+      unique en `XMLDocument` (`.nodePreserveAll` ; mesuré sur deux vraies
+      parties : seule la forme des éléments vides et `standalone="yes"`
+      changent, 1,6 s par sens sur 37,5 Mo), écriture sous garde (empreinte
+      SHA-256 de l'ouverture et de la lecture d'écran relue avant backup et
+      juste avant remplacement, refus X138, backup, marque d'octets). Le sac
+      y passe (`SaveDocument+Inventory.swift`, 10 tests), puis la fiche du
+      fermier et le mariage (`SaveDocument+Farmer.swift` : `updateSave` sans
+      regex, `SaveManager.swift` 1 163 → 845 lignes). Puis (même jour) : jeu lancé
+      revérifié **au moment d'écrire** (`SaveManager.gameIsRunning`, lu hors
+      main) — plus de bouton « écraser quand même » dans ce cas ; partie
+      modifiée depuis l'ouverture : l'écrasement confirmé passe, sinon refus ;
+      messages propres (`saves_write_changed_on_disk`,
+      `saves_write_game_running`) ; l'éditeur ne se ferme qu'après une
+      écriture réussie. **Non vérifié en jeu.**
+- [x] **B6-T2 — Parties PureBinarySave éditables.** Format vérifié en 2.0.8
+      le 2026-11-27 (`docs/audit-ultrasmooth-2.9.6.md`) : la partie reste un
+      XML en Brotli sous l'en-tête `PPBS` de la 1.0.10
+      (`PureBinarySave+File.swift`, qui ne contrôle pas encore l'Adler-32) ;
+      les 28 octets et le `.bin.sync` sont décodés. Puis : XML complet = éditer le XML et écarter le `.bin`
+      (la garde `.bin.sync` du mod re-migre) ; XML réduit à un talon (refusé
+      aujourd'hui par X138) = reconstruire le XML complet depuis le `.bin`,
+      l'éditer, écarter le `.bin`. · **M**
+      **Livré le 2026-11-27** (`PureBinarySave+Editing.swift`) : partie vraie
+      lue dans le `.bin` (talon, ou `.bin` plus récent de plus de 3 s), écrite
+      en XML complet, `.bin` à la Corbeille ; `SaveGameInfo` recopié de son
+      `.bin` quand il le faut, refus si l'écran de chargement serait perdu ;
+      empreinte d'écriture étendue au `.bin` ; la page Parties montre la même
+      version. L'app n'écrit jamais de `.bin`. Refus X138 gardé pour un `.bin`
+      illisible, la copie et le nettoyage. **Non vérifié en jeu** (charger
+      une partie éditée depuis son `.bin`, mod actif).

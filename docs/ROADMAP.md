@@ -82,13 +82,14 @@ les chantiers, **§7** pour la dette technique.
 
 Ce ne sont pas des fonctionnalités : ce sont des choses cassées ou dégradées.
 
-Les X1–X138 et X140–X156 vivent à l'archive, indexés au §11. X120–X127 (audit du delta du 2026-10-09, `docs/archive/audits-code/audit-delta-2026-10-09.md`)
+Les X1–X138 et X140–X158 vivent à l'archive, indexés au §11. X120–X127 (audit du delta du 2026-10-09, `docs/archive/audits-code/audit-delta-2026-10-09.md`)
 ont été corrigés le jour même et sont partis à l'archive ; **X128** (page Quarantaine vide sous son badge) aussi, livré en v1.61.1 ;
 **X129**, **X130** et **X131** (rejeté en vérif écran de X129) livrés le 2026-10-10.
 **X132** et **X133** (audit du module Performances) livrés le 2026-10-11 ; **X134** et **X135** (audit du delta « mesure pilotée ») le 2026-10-14 ; **X136** (`config.json` livré jamais modifié, gardé à la mise à jour) le même jour ; **X137** (recherche du lot ZIP de traduction) le 2026-10-18.
 **X140** (le résumé de lignes répétées d'UltraSmooth lu comme une entrée du journal), **X141** (restauration de configs jeu ouvert) et **X142** (réglages sans libellés avec Modern Config Menu) livrés le 2026-11-02 ; **X143** (raccourcis MCM réduits à leur première touche) le 2026-11-04.
 **X138** (parties modifiées et PureBinarySave) clos le 2026-11-04 ; **X144** (mise à jour qui renaît) et **X145** (notes de Keybind Sheet, vérifié sans correctif) le 2026-11-05 ; **X146** (conflits prévus absents du badge, audit du ViewModel) **X147** (réouverture de la fenêtre pendant une mesure, audit de `StarHubTHApp`) **X148** (magasins oubliés par le renommage), **X149** et **X150** (`check_sources.py`, `release.py`), **X151** à **X153** (sonde : retour au titre, sauvegarde introuvable, aide des mini-stats), **X154** (partie de la mesure « après »), **X155** (⌘O depuis une fiche) et **X156** (`.rar` sur le Dock) le même jour.
 **Vérifiés par l'auteur le 2026-11-05**, à l'écran et en jeu : X146 à X148, X151 à X155, sonde 0.9.37. X156 reste à confirmer sur un Mac sans The Unarchiver, VLC ni Simple Comic.
+**X157** (inventaire qui effaçait les éléments `_…` de la partie) et **X158** (`SaveGameInfo` tenu à jour) livrés le 2026-11-27, à l'archive le 2026-12-27 ; **reste à valider en jeu** sur une partie réelle.
 **Un correctif ouvert**, né d'un mod tiers (décompilation du 2026-11-02,
 [`audit-ultrasmooth-2.7.2.md`](audit-ultrasmooth-2.7.2.md)) :
 
@@ -110,43 +111,6 @@ ont été corrigés le jour même et sont partis à l'archive ; **X128** (page Q
       **Relevé le 2026-11-18 sur la 2.9.2 décompilée** : l'option reste vraie
       par défaut et un correctif 2.8.x empêche une copie de configuration de
       l'éteindre — [`audit-ultrasmooth-2.9.2.md`](audit-ultrasmooth-2.9.2.md).
-
-**Deux correctifs** issus de l'audit de l'éditeur de sauvegardes du
-2026-11-26 (`SaveManager.swift`, `SaveEditorView.swift`), mesurés sur une
-copie de la partie « Zofia » de l'auteur, rien écrit dans `Saves/` :
-
-- [x] **X157 — Modifier l'inventaire efface 101 éléments de la partie.**
-      ✅ *Corrigé le 2026-11-27* : lecture et écriture en `[.nodePreserveAll]`,
-      `SaveInventoryRoundTripTests` (3 tests, rouges avant, verts après) ;
-      reste à valider en jeu sur une partie réelle.
-      `updateInventory` (`SaveManager.swift` L.1113) analyse la partie avec
-      `XMLDocument(…, options: .documentTidyXML)` puis la réécrit en entier :
-      le mode « tidy » **supprime tout élément dont le nom commence par `_`**
-      et resserre les espaces des textes. Mesuré en repassant le sac sans
-      rien changer : `_questTitle`, `_questDescription` et
-      `_currentObjective` des **33 quêtes** du journal disparaissent (dont
-      « La Quête de la Mystérieuse Dame » de Cornucopia), plus
-      `_plankPosition` et `_plankDirection` d'un lieu ; une lettre perd ses
-      retours à la ligne ; `.nodePrettyPrint` fait passer le fichier de 36 à
-      90 Mo. Effet en jeu d'une quête sans titre non vérifié ; le backup pris
-      avant écriture permet de revenir. **Correctif vérifié sur la même
-      copie** : lire et écrire avec `[.nodePreserveAll]` — 0 écart sur les
-      1 644 859 éléments, taille d'origine à 9 Ko près (`standalone="yes"`
-      ajouté à la déclaration). Test rouge d'abord dans
-      `Tests/SaveManagerTests` (une partie avec `<_questTitle>`, aller-retour
-      par `updateInventory`, l'élément doit rester). · **S**
-- [x] **X158 — Une partie éditée garde son ancien nom à l'écran de
-      chargement du jeu.**
-      ✅ *Corrigé le 2026-11-27* : `updateSave` recopie les champs du
-      fermier dans `SaveGameInfo` (enfants directs de `<Farmer>`,
-      `SavePlayerFields.replacingRootChild`, marque d'octets rendue) ;
-      `SaveGameInfoSyncTests` (rouge avant, vert après). Reste à voir à
-      l'écran du jeu. `updateSave` (L.570) n'écrit que le fichier
-      principal, pas `SaveGameInfo`, que lit l'écran de chargement : nom,
-      ferme et argent changés y restent anciens jusqu'à la prochaine
-      sauvegarde du jeu. La duplication (`modifyInternalSaveNames`) traite
-      déjà les deux fichiers. Démontré par le code, à confirmer à l'écran du
-      jeu. · **S**
 
 ---
 
@@ -269,57 +233,9 @@ des manifestes). Une pastille qui ne s'allumerait jamais : **C6-T1 n'est pas liv
 > [SOURCES.md](SOURCES.md) §5 et sa note datée du 2026-11-18) : un hub i18n en
 > jeu concurrent de l'axe C, qui fusionne en mémoire par un postfixe sur
 > l'interne SMAPI. Rien d'engagé — la phase 2 reste refermée ; ces items ne
-> s'ouvrent que si l'axe C rouvre.
+> s'ouvrent que si l'axe C rouvre. **C7-T1** et **C7-T2** livrés le
+> 2026-11-19, à l'archive le 2026-12-27 ; restent C7-T3 et C7-T4.
 
-- [x] **C7-T1 — Preuve du lien hors Nexus par empreinte de clés** *(idée à
-      peser — **mesurée le 2026-11-18, verdict favorable, livrée le
-      2026-11-19** ; la « validation écran » du même jour portait sur un
-      **faux positif** — `EasyAccessButtonsFR` est un fork complet (DLL
-      propre), pas un pack : un candidat à `EntryDll` est désormais exclu.
-      Le parc n'a plus de vrai cas ; validation à refaire sur un vrai pack
-      i18n posé comme un mod ;)*. Leur chaîne
-      d'évidence à cinq niveaux (manifeste, confirmation, identifiant exact,
-      nom + clés, **empreinte des clés**) rattache une traduction à son mod
-      hôte même sans page Nexus : comparer l'ensemble des clés d'un
-      `i18n/default.json` candidat aux mods installés. Notre recherche
-      d'identité interroge Nexus ; la voie hors-ligne couvrirait les
-      traductions sans identifiant. **Mesure faite sur le parc** (script
-      jetable, parseur i18n lenient — les 313 traductions JSONC du parc
-      exigent la lecture tolérante, strict JSON en perd 300+) : 598
-      traductions posées (565 `fr`, 33 `th`), **586 mesurables** ; l'hôte
-      vrai sort **en tête pour 97,6 %** d'entre elles et **sans ex-æquo pour
-      95,6 %**. Les 14 ratés se réduisent à deux familles : dix packs sociaux
-      d'une même série dont les clés `fr` ne recouvrent pas leur propre i18n
-      d'origine (aucun critère de clés ne peut les joindre — Translation Hub
-      les rejetterait pareil) et un pack de buissons dont les clés sont
-      identiques à celles de ses voisins Cornucopia (l'ex-æquo se tranche par
-      le nom de dossier — leur niveau « nom + clés »). L'empreinte seule
-      suffit dans ~95 cas sur 100, le nom du dossier tranche le reste.
-      **Livrée** : `Models/TranslationLinkProposal.swift` (trois signaux :
-      marqueur de nom, langue des valeurs, recouvrement non-self ≥ 0,70 ;
-      jumeaux d'`uniqueId` exclus ; paires réciproquement marquées
-      silencieuses), `DeclaredTranslation` option B (id et dossier de pack
-      optionnels — rétrocompatible), carte sur la fiche du pack + compteur
-      discret au panorama, refus mémorisés par `folderName|mtime`.
-      Spec et plan : `docs/superpowers/{specs,plans}/…-translation-link-
-      proposals*` (gitignorés). C7-T2/C7-T3 restent à peser.
-- [x] **C7-T2 — Détection de doublon avant écrasement** *(idée à peser —
-      **livrée le 2026-11-19** ; validation écran à faire)*.
-      Deux traductions actives d'un même mod + locale = **les deux suspendues**
-      chez eux ; chez nous, une seconde traduction FR posée remplace la
-      première en silence (fichier compagnon réécrit). Idée : avertir à
-      l'installation quand une traduction FR existe déjà pour ce mod, avec
-      choix remplacer / garder. Recoupe X137 (recherche du lot ZIP).
-      **Livrée** : la garde pure (`Models/TranslationDuplicateGuard.swift`)
-      nomme l'existant **avant** l'écriture — traduction posée par l'app
-      (identité exacte : même id Nexus ou même nom = mise à jour muette ;
-      fantôme B4-T4 muet), lien C7-T1 déclaré (avec pause annoncée du pack :
-      « Remplacer » = oubli de déclaration **+ pause réversible du pack**,
-      jamais une suppression, refus C7-T1 mémorisé pour ne pas re-proposer
-      le pack à l'hôte qu'il vient de perdre), packs du parc en simple
-      ligne d'information. Dialogue Remplacer/Garder hébergé au niveau
-      racine **et** dans la feuille d'installation (elle couvre la racine) ;
-      une seule confirmation à la fois ; « Garder » n'écrit rien.
 - [ ] **C7-T3 — Compteurs par locale avant écriture** *(idée à peser)*. Leur
       fusion compte par locale les clés posées, **rejetées** (ensemble de
       jetons `{{…}}` divergent de l'original) et **manquantes** (clés de
@@ -779,56 +695,21 @@ lui sont demandés en PR ciblées ; les trois idées ci-dessous restent à peser
 
 ---
 
-### Éditeur de sauvegardes complet — **Axe B6** · **à cadrer** *(demandé le 2026-11-27)*
+### Éditeur de sauvegardes complet — **Axe B6** · **en cours** *(demandé le 2026-11-27)* — **B6-T1** et **B6-T2** livrés le 2026-11-27, à l'archive le 2026-12-27
 
 Demande de l'auteur : **toutes** les fonctions de l'éditeur de MoonValley
 dans le nôtre ([audit de leur code](SOURCES.md), notes hors dépôt
 `~/Outils/analyses/moonvalley/mecaniques.md` §4 et §8), **et** les parties
 PureBinarySave prises en compte et éditables. Idées seulement : MoonValley
-n'a pas de licence, tout se réécrit. Cadrage en cours (design, puis plan) :
-**ordre des lots à trancher avec l'auteur**, rien de codé.
+n'a pas de licence, tout se réécrit. Livré par parties : A (coffres),
+B (catalogue), C (icônes du jeu), D (objets des mods Content Patcher) ;
+suivante : E, qualité des objets (affichage et édition), plan à écrire.
 
 À garder quoi qu'il arrive : pas de plafond de taille (le leur, 32 Mio,
 refuse la partie de 37,5 Mo de l'auteur), marque d'octets rendue (X21),
 garde X138, backup avant écriture, lecture et écriture sans perte
 (`.nodePreserveAll`, X157), et les trois verrous de B5-T1.
 
-- [x] **B6-T1 — Modèle de la partie en mémoire.** Aujourd'hui `updateSave`
-      remplace du texte par expressions régulières dans 36 Mo et seul
-      l'inventaire passe par un arbre XML. Toutes les fonctions suivantes
-      demandent un arbre chargé une fois, modifié, puis écrit d'un coup avec
-      contrôle d'empreinte (B5-T1). Socle des autres items. · **L**
-      **Avancement 2026-11-27** : `Models/SaveDocument.swift` livré — lecture
-      unique en `XMLDocument` (`.nodePreserveAll` ; mesuré sur deux vraies
-      parties : seule la forme des éléments vides et `standalone="yes"`
-      changent, 1,6 s par sens sur 37,5 Mo), écriture sous garde (empreinte
-      SHA-256 de l'ouverture et de la lecture d'écran relue avant backup et
-      juste avant remplacement, refus X138, backup, marque d'octets). Le sac
-      y passe (`SaveDocument+Inventory.swift`, 10 tests), puis la fiche du
-      fermier et le mariage (`SaveDocument+Farmer.swift` : `updateSave` sans
-      regex, `SaveManager.swift` 1 163 → 845 lignes). Puis (même jour) : jeu lancé
-      revérifié **au moment d'écrire** (`SaveManager.gameIsRunning`, lu hors
-      main) — plus de bouton « écraser quand même » dans ce cas ; partie
-      modifiée depuis l'ouverture : l'écrasement confirmé passe, sinon refus ;
-      messages propres (`saves_write_changed_on_disk`,
-      `saves_write_game_running`) ; l'éditeur ne se ferme qu'après une
-      écriture réussie. **Non vérifié en jeu.**
-- [x] **B6-T2 — Parties PureBinarySave éditables.** Format vérifié en 2.0.8
-      le 2026-11-27 (`docs/audit-ultrasmooth-2.9.6.md`) : la partie reste un
-      XML en Brotli sous l'en-tête `PPBS` de la 1.0.10
-      (`PureBinarySave+File.swift`, qui ne contrôle pas encore l'Adler-32) ;
-      les 28 octets et le `.bin.sync` sont décodés. Puis : XML complet = éditer le XML et écarter le `.bin`
-      (la garde `.bin.sync` du mod re-migre) ; XML réduit à un talon (refusé
-      aujourd'hui par X138) = reconstruire le XML complet depuis le `.bin`,
-      l'éditer, écarter le `.bin`. · **M**
-      **Livré le 2026-11-27** (`PureBinarySave+Editing.swift`) : partie vraie
-      lue dans le `.bin` (talon, ou `.bin` plus récent de plus de 3 s), écrite
-      en XML complet, `.bin` à la Corbeille ; `SaveGameInfo` recopié de son
-      `.bin` quand il le faut, refus si l'écran de chargement serait perdu ;
-      empreinte d'écriture étendue au `.bin` ; la page Parties montre la même
-      version. L'app n'écrit jamais de `.bin`. Refus X138 gardé pour un `.bin`
-      illisible, la copie et le nettoyage. **Non vérifié en jeu** (charger
-      une partie éditée depuis son `.bin`, mod actif).
 - [ ] **B6-T3 — Vue d'ensemble complète.** En plus de nos champs : santé et
       énergie actuelles, niveaux et points d'expérience des six métiers,
       date de la partie (jour, saison, année), argent total gagné ; fermier
@@ -874,6 +755,10 @@ garde X138, backup avant écriture, lecture et écriture sans perte
       XNB (compressions LZX et LZ4) pour afficher les objets et les
       portraits. Le plus gros morceau ; à peser contre un catalogue sans
       images. · **XL**
+      **Avancement 2026-12-25** (partie C de B6-T4) : textures `Texture2D`
+      lues en LZX (`XnbTexture`, `XnbContainer.decompressLZX`), icônes des
+      objets et gros objets affichées. **Reste** : LZ4 (refusé,
+      `ReadError.lz4Unsupported`), portraits.
 - [ ] **B6-T6 — Sac avec catalogue illustré.** Ajouter ou remplacer un
       objet en le choisissant (parties 1.6 et plus), quantité, qualité,
       copier, supprimer ; outils, armes, anneaux, bottes, chemises. Dépend
@@ -2241,6 +2126,8 @@ suffixe (`H-T5b`, pas `H-T5B`).
 | **Bilan+Release** | 2026-09-09 | *Demande de l'auteur* — le popup post-mise-à-jour (écran de succès interne de la feuille d'installation) était petit, figé, pauvre ; et l'app ne savait pas qu'une nouvelle release d'elle-même sortait. **Livré le jour même** : fenêtre de bilan dédiée et redimensionnable (`InstallReportWindow`, scène `installReport`), résumé chiffré en tête (`InstallReportSummary`, Core — les renommages suggérés sortent du compte à traduire), « Voir la fiche » sans refermer (canal `reportDetailFocus`, décidé par MainView qui seule lit `currentTab`), dépôt multiple chaîné depuis le bilan (file migrée en VM, `InstallDropQueue` en Core) ; et le check de release GitHub (`AppReleasePolicy` en Core, réutilise `NexusUpdateChecker.compare` et `UpdateCheckPolicy`), alerte en sheet au lancement accrochée à `onReveal` (leçon X65), priorité aux feuilles fonctionnelles, état + vérification manuelle en À propos, clés `starhubFR.` namespacées. L'accusé de récupération de fichiers reste dans la feuille — un message, pas un bilan. Spec + plan : `docs/superpowers/` (gitignorés) |
 | **X104** | 2026-09-09 | Déposer une traduction Nexus laissait son dossier `StarHubFR-download-<UUID>` vide en tmp — le `defer` n'effaçait que le fichier, quand le flux des mods passe par `discardDownloaded` (fichier + dossier) à la fermeture de la feuille ; **corrigé en séance** : `discardDownloaded` au `defer` — l'archive y vient toujours du téléchargeur, le geste est sûr sans condition (`MainView:onDismiss` déjà au pattern) |
 | **X156** | 2026-11-05 | Le Dock n'acceptait un `.rar` que si une app tierce déclarait le type, inconnu de macOS. `Info.plist` l'importe (`UTImportedTypeDeclarations`) |
+| **X157** | 2026-11-27 | Repasser le sac effaçait 101 éléments `_…` de la partie (`.documentTidyXML`) ; lecture et écriture en `.nodePreserveAll` |
+| **X158** | 2026-11-27 | Une partie éditée gardait son ancien nom à l'écran de chargement : `updateSave` recopie le fermier dans `SaveGameInfo` |
 | **X155** | 2026-11-05 | ⌘O restait sans effet depuis une fiche ou l'éditeur de config, puis la feuille s'ouvrait à leur fermeture. Feuille et demande passent de la liste à `MainView` |
 | **X154** | 2026-11-05 | La mesure « après » présélectionnait le premier fermier de la liste et pouvait comparer deux fermes sans alerte. Elle propose la partie chargée dans la session de la mesure « avant » |
 | **X153** | 2026-11-05 | L'aide GMCM des mini-stats annonçait le coin haut droit et un effet au prochain lancement : elles s'affichent en haut à gauche, dès l'enregistrement |
@@ -2348,6 +2235,8 @@ suffixe (`H-T5b`, pas `H-T5B`).
 | **C4-T12** | 2026-09-24 | Le conflit se voit dès la capture : l'annotation « lié à » lit toutes les liaisons actives (`KeybindReport.activeUses`), plus les seules collisions — une touche portée par un seul autre mod est nommée tout de suite ; même mod exclu |
 | **C4-T14** | 2026-09-24 | Les entrées des listes déroulantes prennent le libellé que le mod publie : `config.<clé>.values.<valeur>` des packs CP (617 listes sur 1227, 59 packs en français) et `config.<clé>.<valeur>` des mods C# ; seules les valeurs admises sont cherchées |
 | **C5-T2** | 2026-09-23 | README : bannières rapatriées de `stardew-thai-translations` dans `assets/banners/`, changelog intégré « deux dernières versions », A1-T6/T8 décrits ; le hub thaï n'y figurait déjà plus |
+| **C7-T1** | 2026-11-19 | Lien d'une traduction hors Nexus prouvé par empreinte de clés (`TranslationLinkProposal`) |
+| **C7-T2** | 2026-11-19 | Doublon de traduction détecté avant écrasement (`TranslationDuplicateGuard`) |
 | **C4-T18** | 2026-11-05 | Valeur par défaut d'un réglage de mod C# : la sonde 0.9.33 exporte une config neuve, et l'éditeur en tire le badge « Modifié » et le bouton de retour (`GmcmModOptions+Defaults`) |
 | **C4-T22** | 2026-11-02 | Clés d'API et mots de passe masqués dans le formulaire de l'éditeur (`ConfigSecretField`), sur des formes précises de noms |
 | **C4-T21** | 2026-11-02 | Touches rejouées : `Tabs[].Keybinds` de Taum's Inventory Hotkeys sort des collisions (`emitted`), et un bouton sans mod actif pour sa touche est signalé (`KeybindScanner.relays`) |
@@ -2428,6 +2317,13 @@ suffixe (`H-T5b`, pas `H-T5B`).
 | **A5-T6** | 2026-10-08 | Dépendances cachées sur le code d'un autre mod : chaînes `#US` résolues contre les `TypeDef` réels (161 paires, 21 actives non déclarées) ; fiche et aperçu de mise à jour. Vérification à l'écran par l'auteur en attente |
 | **A5-T9** | 2026-10-08 | `Load` exclusifs sous `When` de config mesurés : 0 paire active, 3 couples nouveaux seulement si des packs en pause revenaient (Dizzi Force × Choice, 91 cibles) ; laissé sans code, décision de l'auteur |
 | **A5-T7** | 2026-09-26 | Deux mods de performance qui patchent les mêmes méthodes : catalogue décompilé (marche 1), puis carte Harmony de la sonde (marche 2) — Stardropium × UltraSmooth 6, pas 9 |
+
+**Éditeur de sauvegardes complet — Axe B6 · en cours**
+
+| Item | Livré | Ce qui était en cause |
+|---|---|---|
+| **B6-T1** | 2026-11-27 | Partie lue une fois en arbre XML (`SaveDocument`), écrite d'un coup sous garde d'empreinte, jeu lancé revérifié à l'écriture |
+| **B6-T2** | 2026-11-27 | Parties PureBinarySave éditables : partie vraie lue dans le `.bin`, écrite en XML complet, `.bin` à la Corbeille |
 
 **Découverte de nouveaux mods — Axe G · livré en v1.25.0**
 
