@@ -16,7 +16,6 @@ extension L10n.Mods {
     static let groupingCategory = "mods_grouping_category"
     static let groupUngrouped = "mods_group_ungrouped"
     static let groupUncategorized = "mods_group_uncategorized"
-    static let groupContinued = "mods_group_continued"
     static let groupCount = "mods_group_count"
     static let groupMoveTo = "mods_group_move_to"
     static let groupNew = "mods_group_new"

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// I-T21 lot 2 — la liste découpée par « Regrouper par » : sections, bandeaux,
-/// pagination par places (`ModGroupPages`), et la carte de grille commune aux
+/// pagination par places (`ModGroupSections`), et la carte de grille commune aux
 /// deux rendus. Fichier à part : `ModListView.swift` est verrouillé par le
 /// cliquet de taille.
 extension ModListView {
@@ -9,55 +9,18 @@ extension ModListView {
     var viewModel: StarHubTHViewModel { vm }
 
     struct GroupedLayout {
-        /// Vide hors regroupement : la liste garde son rendu d'avant.
-        let pages: [[ModListPageSection]]
+        /// Vide hors regroupement : la liste est alors une section unique.
+        let sections: [ModListSectionModel]
         /// L'ordre de navigation et de sélection : sans les sections repliées.
         let navigable: [ModItem]
-
-        func shown(page: Int) -> Int? {
-            guard pages.indices.contains(page - 1) else { return nil }
-            return pages[page - 1].reduce(0) { $0 + $1.mods.count }
-        }
-
-        /// Le pied compte les mods visibles, dans l'ordre navigable : les mods
-        /// d'une section repliée n'ont aucune place dans la plage.
-        var total: Int? { pages.isEmpty ? nil : navigable.count }
-
-        func rangeStart(page: Int) -> Int? {
-            pages.isEmpty ? nil : ModGroupPages.modsBefore(page: page, in: pages) + 1
-        }
     }
 
     func groupedLayout(_ display: [ModItem]) -> GroupedLayout {
         let grouping = ModGrouping(rawValue: groupingRaw) ?? .none
-        guard grouping != .none, !display.isEmpty else { return GroupedLayout(pages: [], navigable: display) }
-        let sections = ModGroupPages.sections(display: display, mode: grouping, state: viewModel.groups.state,
-                                              category: sectionCategory)
-        return GroupedLayout(pages: ModGroupPages.pages(sections, pageSize: pageSize),
-                             navigable: sections.filter { !$0.collapsed }.flatMap(\.mods))
-    }
-
-    @ViewBuilder
-    func groupedPage(_ page: [ModListPageSection]) -> some View {
-        ForEach(page, id: \.section.key) { part in
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-                ModListSectionHeader(page: part, viewModel: viewModel, localization: localization, listState: listState) {
-                    toggleCollapse(part.section)
-                }
-                if !part.mods.isEmpty {
-                    switch listLayout {
-                    case .list:
-                        ModRowsStack(mods: part.mods, viewModel: viewModel, localization: localization, listState: listState)
-                    case .grid:
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: AppDesign.Grid.minCardWidth),
-                                                    spacing: AppDesign.Grid.gutter)],
-                                  spacing: AppDesign.Grid.gutter) {
-                            ForEach(part.mods) { mod in modGridCard(mod) }
-                        }
-                    }
-                }
-            }
-        }
+        guard grouping != .none, !display.isEmpty else { return GroupedLayout(sections: [], navigable: display) }
+        let sections = ModGroupSections.sections(display: display, mode: grouping, state: viewModel.groups.state,
+                                                 category: sectionCategory)
+        return GroupedLayout(sections: sections, navigable: sections.filter { !$0.collapsed }.flatMap(\.mods))
     }
 
     func sectionCategory(_ mod: ModItem) -> (id: Int, name: String)? {
@@ -73,7 +36,7 @@ extension ModListView {
     func revealInGroups(_ mod: ModItem) {
         let grouping = ModGrouping(rawValue: groupingRaw) ?? .none
         guard grouping != .none,
-              let section = ModGroupPages.sections(display: [mod], mode: grouping, state: viewModel.groups.state,
+              let section = ModGroupSections.sections(display: [mod], mode: grouping, state: viewModel.groups.state,
                                                    category: sectionCategory).first,
               section.collapsed else { return }
         viewModel.groups.update { $0.setCollapsed(section.key, false) }
@@ -89,7 +52,6 @@ extension ModListView {
         .pickerStyle(.menu)
         .fixedSize()
         .help(localization.L(L10n.Mods.grouping))
-        .onChange(of: groupingRaw) { _, _ in listState.filters.page = 1 }
     }
 
     /// Une carte de la grille — la même dans le rendu groupé et l'autre.

@@ -3,21 +3,6 @@ import SwiftUI
 // Lignes, groupes et badges de la liste de mods (P8, geste B, 2026-09-14),
 // sortis de `ModListView`. `anomalyReasons` est internal (lue par la vue
 // principale) ; les badges restent `private`, ils ne servent qu'ici.
-// MARK: - Section Group
-struct ModSectionGroup: View {
-    let title: String
-    let mods: [ModItem]
-    var vm: StarHubTHViewModel
-    @ObservedObject var localization: LocalizationStore
-    @ObservedObject var listState: ModListState
-
-    var body: some View {
-        StandardSection(title: title) {
-            ModRowsStack(mods: mods, viewModel: vm, localization: localization, listState: listState)
-        }
-    }
-}
-
 // MARK: - Mod Group Row
 struct ModGroupRow: View {
     let mod: ModItem
@@ -70,7 +55,7 @@ struct ModListRow: View {
     /// vide sans explication.
     @ObservedObject var listState: ModListState
     @State private var isHovered = false
-    /// E2 — ligne étroite : colonnes à leur largeur naturelle (`ModRowsStack`).
+    /// E2 — ligne étroite : colonnes à leur largeur naturelle (`ModContinuousList`).
     @Environment(\.modRowCompact) var compactRow
     var isChild: Bool = false
     var isGroupHeader: Bool = false

@@ -961,7 +961,6 @@
 "mods_link_to_nexus_hint" = "Posé à la main, donc sans page Nexus rattachée — c'est pourquoi aucune mise à jour ne peut être repérée. Choisissez ci-dessous l'entrée correspondante pour en rattacher une.";
 "mods_missing_dependencies_prefix" = "Manquant :";
 "mods_mods" = "Gestion des mods";
-"mods_next_page_hint" = "Page suivante";
 "mods_nexus_fetch_failed" = "Échec de la récupération : %@";
 "mods_nexus_fetch_success" = "Récupération réussie";
 "mods_nexus_fetched_category" = "Catégorie : %@";
@@ -998,14 +997,13 @@
 "mods_open_folder_a11y_hint" = "Ouvre le dossier de ce mod dans le Finder";
 "mods_open_in_finder" = "Ouvrir dans le Finder";
 "mods_pack_multiple_authors" = "Plusieurs auteurs";
-"mods_page_showing" = "Affichage %d–%d sur %d";
+"mods_list_status" = "%lld mods · %lld en pause";
 "mods_page_weight" = "%@ dans ce cadrage";
 "mods_pager_next" = "Mod suivant du cadrage";
 "mods_pager_previous" = "Mod précédent du cadrage";
 "mods_pager_unavailable" = "Ce mod n'est pas dans le cadrage courant";
 "mods_premium_only_hint" = "Le téléchargement direct demande un compte Nexus Premium — passez par le bouton Nexus.";
 "mods_premium_update" = "MàJ Premium";
-"mods_prev_page_hint" = "Page précédente";
 "mods_probe_manual_title" = "Mode d'emploi de la sonde";
 "mods_probe_manual_what" = "Mod d'observation de StarHubFR : il mesure le temps de trame et cartographie les patches Harmony. Il n'optimise rien, ne touche à aucun autre mod et n'accède à aucun réseau.";
 "mods_probe_manual_how" = "Mesure guidée : préparez-la dans Diagnostic → Performances, lancez le jeu, puis jouez normalement au lieu indiqué. Le bandeau en haut à gauche compte les minutes gardées ; cinq minutes stables ferment la mesure.";
@@ -1072,7 +1070,6 @@
 "mods_grouping_category" = "Catégorie";
 "mods_group_ungrouped" = "Sans groupe";
 "mods_group_uncategorized" = "Sans catégorie";
-"mods_group_continued" = "%@ (suite)";
 "mods_group_count" = "%lld · %lld en pause";
 "mods_group_move_to" = "Ranger dans";
 "mods_group_new" = "Nouveau groupe…";

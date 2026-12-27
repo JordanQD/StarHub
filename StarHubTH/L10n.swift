@@ -406,8 +406,6 @@ enum L10n {
         static let sortNameDescending   = "mods_sort_name_descending"
         static let sortActivationOrder  = "mods_sort_activation_order"
         static let sortInstallDate      = "mods_sort_install_date"
-        static let prevPageHint         = "mods_prev_page_hint"
-        static let nextPageHint         = "mods_next_page_hint"
         // Le mode d'emploi de la sonde, en tête de sa fiche (demande du
         // 2026-10-04) : l'outil maison se lit avant sa description.
         static let probeManualTitle     = "mods_probe_manual_title"
@@ -787,7 +785,7 @@ enum L10n {
         static let cardActive = "mods_card_active"
         static let cardPaused = "mods_card_paused"
         // Pagination
-        static let pageShowing          = "mods_page_showing"
+        static let listStatus           = "mods_list_status"
         static let spoiler              = "mods_spoiler"
         static let spoilerShow          = "mods_spoiler_show"
         static let spoilerHide          = "mods_spoiler_hide"

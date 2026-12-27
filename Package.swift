@@ -149,7 +149,6 @@ let package = Package(
                 "Models/ModGroups.swift",
                 "Models/KeybindFamilyFile.swift",
                 "Models/ModGroupSections.swift",
-                "Models/ModListMeasureMode.swift",
                 "Models/KeyboardShortcutCatalog.swift",
                 "Models/TextScale.swift",
                 "Models/CompatibilityResolution.swift",

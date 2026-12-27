@@ -90,7 +90,7 @@ extension ModListRow {
 }
 
 /// Ligne de mod étroite (E2) : mesurée une fois sur la pile des lignes
-/// (`ModRowsStack`), lue par chaque ligne.
+/// (`ModContinuousList`), lue par chaque ligne.
 private struct ModRowCompactKey: EnvironmentKey {
     static let defaultValue = false
 }

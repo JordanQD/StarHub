@@ -5,15 +5,6 @@ import SwiftUI
 // `Models/ModListFilters.swift` : ils sont entrés dans `StarHubTHCore` pour
 // se tester (F1 — voir l'en-tête de ce fichier).
 
-/// A single slot in the pagination footer: either a numbered page button or
-/// an ellipsis gap. Using an enum (instead of a sentinel like `-1`) makes it
-/// impossible for an ellipsis to collide with a page number identity, which
-/// would crash SwiftUI if duplicate `id` values appeared in `ForEach`.
-private enum PageSlot {
-    case page(Int)
-    case ellipsis
-}
-
 struct ModListView: View {
     /// ⌘F amène ici (voir `SearchFieldShortcut`).
     @FocusState var searchFocused: Bool
@@ -42,10 +33,6 @@ struct ModListView: View {
     /// internal : lu par l'extension du panneau (`ModListView+Filters.swift`) —
     /// `private` est file-scopé pour les extensions (P8, geste A).
     var filters: ModListFilters { listState.filters }
-    /// Nombre de mods rendus par page — liste **et** grille, une seule
-    /// constante pour les deux dispositions. 12 depuis le 2026-09-09 (15
-    /// auparavant), à la demande de l'auteur. Mesure : `ModListMeasureMode`.
-    let pageSize: Int = ModListMeasureMode.current().pageSize(paged: 12)
     /// A1-T1 — récapitulatif des dépendances requises absentes du disque.
     @State var showMissingDependencies = false
     /// La grille optionnelle du lot Mods (H-T4). Liste par défaut : 966 mods
@@ -100,29 +87,6 @@ struct ModListView: View {
         guard filters.scope == .issues, let kind = problemKind else { return scoped }
         // La puce réduit la liste cadrée, sans recalculer le cadrage.
         return scoped.filter { problemKinds(of: $0).contains(kind) }
-    }
-
-    private func totalPages(for mods: [ModItem]) -> Int {
-        guard !mods.isEmpty else { return 1 }
-        return Int(ceil(Double(mods.count) / Double(pageSize)))
-    }
-
-    /// The clamped page used for both the slice and the footer, so they can
-    /// never disagree even during the transient render before `ModListFilters`
-    /// resets the page.
-    private func effectivePage(totalPages: Int) -> Int {
-        min(max(1, filters.page), totalPages)
-    }
-
-    /// Mods on the current page. Always clamped so a shrinking result set
-    /// (e.g. typing more search characters) never produces an out-of-range
-    /// index.
-    private func pageMods(from mods: [ModItem], page: Int) -> [ModItem] {
-        let total = mods.count
-        guard total > 0 else { return [] }
-        let start = (page - 1) * pageSize
-        let end = min(start + pageSize, total)
-        return Array(mods[start..<end])
     }
 
     /// Les mods sur lesquels un menu compte ses options : ceux que la vue
@@ -295,13 +259,10 @@ struct ModListView: View {
         let impactCounts = impactFilterCounts()
         let scoped = vm.scopedMods(from: filtered, scope: filters.scope)
         let display = displayMods(from: filtered)
-        let grouped = groupedLayout(display)   // I-T21 : vide hors « Regrouper par »
-        let pages = grouped.pages.isEmpty ? totalPages(for: display) : grouped.pages.count
-        let page = effectivePage(totalPages: pages)
-        let paged = pageMods(from: display, page: page)
+        let layout = groupedLayout(display)   // I-T21 : sections vides hors « Regrouper par »
         // L'instantané que le pager de la fiche lira (H-T4b) : le cadrage
-        // ordonné **complet**, pas la tranche de page courante.
-        let displayIds = grouped.navigable.map(\.folderName)
+        // ordonné **complet**, sections repliées exclues.
+        let displayIds = layout.navigable.map(\.folderName)
         VStack(spacing: 0) {
 
             // ── Sticky header ────────────────────────────────────────────
@@ -321,7 +282,7 @@ struct ModListView: View {
             Divider()
 
             // ── Scrollable list — ↑ ↓ Début Fin Entrée (ModListView+Keyboard) ──
-            ScrollViewReader { proxy in BackToTopScrollView(localization, showsIndicators: false) {
+            ScrollViewReader { proxy in BackToTopScrollView(localization, animated: false) {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.xxl) {
                     if filtered.isEmpty {
                         if vm.scanStore.mods.isEmpty {
@@ -344,53 +305,28 @@ struct ModListView: View {
                             problemKind = nil
                         }
                     } else {
-                        // Render the current page only. Une seule section sous
+                        // Liste continue paresseuse : les lignes ne se créent qu'à
+                        // l'écran (voir `ModContinuousList`). Une seule section sous
                         // « Tous » : la couper en Activés / En pause imposait un
                         // ordre que le tri choisi n'avait pas demandé.
-                        if !grouped.pages.isEmpty { groupedPage(grouped.pages[page - 1]) } else { switch listLayout {
-                        case .list:
-                            ModSectionGroup(title: scopeSectionTitle, mods: paged, vm: vm, localization: localization, listState: listState)
-                        case .grid:
-                            // Même section, même titre, même page que la liste
-                            // (P2 : le compte honnête ne change pas avec la
-                            // densité) — seule la manière de rendre change.
-                            // L'expansion des packs n'existe pas ici : une
-                            // carte par pack, ses composants s'ouvrent depuis
-                            // la fiche (voir « Ce que ce plan ne fait pas »).
-                            StandardSection(title: scopeSectionTitle) {
-                                LazyVGrid(columns: [GridItem(.adaptive(minimum: AppDesign.Grid.minCardWidth),
-                                                            spacing: AppDesign.Grid.gutter)],
-                                          spacing: AppDesign.Grid.gutter) {
-                                    ForEach(paged) { mod in modGridCard(mod) }
-                                }
-                            }
-                        } }   // fin du rendu sans regroupement
+                        ModContinuousList(display: display, sections: layout.sections, plainTitle: scopeSectionTitle,
+                                          layout: listLayout, viewModel: vm, localization: localization,
+                                          listState: listState, onToggleCollapse: toggleCollapse) { modGridCard($0) }
                     }
                 }
                 .padding(.horizontal, AppDesign.Spacing.xl)
                 .padding(.top, AppDesign.Spacing.lg)
             }
             .focusable().focusEffectDisabled()
-            .onKeyPress(keys: Self.navigationKeys) { handleListKey($0, display: grouped.navigable, groupedPages: grouped.pages, page: page, proxy: proxy) } }
+            .onKeyPress(keys: Self.navigationKeys) { handleListKey($0, display: layout.navigable, proxy: proxy) } }
             if listLayout == .list { ModListSelectionBar(viewModel: vm, localization: localization, listState: listState, order: displayIds) }
-            // ── Sticky pagination footer ─────────────────────────────────
-            // Pinned under the scrolling list, like LogsView's status bar.
-            if !filtered.isEmpty && !display.isEmpty && pages > 1 {
+            // ── Pied fixe : le compte, sans pages ────────────────────────
+            if !filtered.isEmpty && !display.isEmpty {
                 Divider()
-                paginationFooter(total: grouped.total ?? display.count, rangeStart: grouped.rangeStart(page: page) ?? (page - 1) * pageSize + 1,
-                                 shown: grouped.shown(page: page) ?? paged.count, page: page, totalPages: pages)
-                    .padding(.horizontal, AppDesign.Spacing.xl)
-                    .padding(.vertical, 10)
-                    .background(Color(nsColor: .controlBackgroundColor))
+                listStatusBar(total: layout.navigable.count, paused: layout.navigable.filter { !$0.isEnabled }.count)
             }
         }
         .background(Color(nsColor: .controlBackgroundColor))
-        // Les cinq `.onChange` par critère sont partis dans `ModListFilters` :
-        // la règle y est portée par le type, donc un filtre ajouté plus tard ne
-        // peut plus oublier sa remise à la page 1. Reste celui-ci, qui ne
-        // dépend d'aucun filtre : la liste a changé de taille sous nos pieds
-        // (installation, suppression, activation d'un profil).
-        .onChange(of: vm.scanStore.mods.count)    { _, _ in listState.filters.page = 1 }
         .onChange(of: filters.scope) { _, _ in problemKind = nil }
         .sheet(item: $listState.groupNameRequest) { ModGroupNameSheet(request: $0, viewModel: viewModel, localization: localization) }
         // Clicking a mod name in the logs must land on that mod, not on the full
@@ -449,91 +385,15 @@ struct ModListView: View {
         }
     }
 
-    /// Prev/Next navigation + numbered page buttons shown below the mod list
-    /// when the result set spans more than one page. Takes the already-computed
-    /// total/shown/page/totalPages from `body` instead of re-deriving them.
-    ///
-    /// Shows up to 7 page slots with smart ellipsis: first, last, current,
-    /// and neighbors — so the user can jump visually without typing.
-    private func paginationFooter(total: Int, rangeStart: Int, shown: Int, page: Int, totalPages: Int) -> some View {
-        let rangeEnd = rangeStart + shown - 1
-        return VStack(spacing: AppDesign.Spacing.sm) {
-            HStack(spacing: 6) {
-                Button {
-                    // `page` bornée : un repli laisse `filters.page` trop haute.
-                    if page > 1 { listState.filters.page = page - 1 }
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(AppDesign.Font.iconXS(.semibold))
-                }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
-                .controlSize(.small)
-                .disabled(page == 1)
-                .iconHelp(localization.L(L10n.Mods.prevPageHint))
-
-                // Numbered page buttons with ellipsis logic.
-                ForEach(Array(pageSlots(current: page, total: totalPages).enumerated()), id: \.offset) { _, slot in
-                    switch slot {
-                    case .ellipsis:
-                        Text("…")
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(AppDesign.Color.dimmedSecondary(0.6))
-                            .frame(width: 24)
-                    case .page(let n):
-                        Button {
-                            listState.filters.page = n
-                        } label: {
-                            Text("\(n)")
-                                .font(AppDesign.Font.caption(n == page ? .semibold : .regular))
-                                .foregroundColor(n == page ? .white : .primary)
-                                .frame(width: 24, height: 22)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 5)
-                                        .fill(n == page ? Color.accentColor : Color.secondary.opacity(0.08))
-                                )
-                        }
-                        .buttonStyle(.plain).focusRing(cornerRadius: 5)
-                        .pointingHandCursor()
-                    }
-                }
-
-                Button {
-                    if page < totalPages { listState.filters.page = page + 1 }
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(AppDesign.Font.iconXS(.semibold))
-                }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
-                .controlSize(.small)
-                .disabled(page >= totalPages)
-                .iconHelp(localization.L(L10n.Mods.nextPageHint))
-            }
-
-            if shown > 0 {   // une page de bandeaux repliés seuls n'a aucune plage
-                Text(String(format: localization.L(L10n.Mods.pageShowing), rangeStart, rangeEnd, total))
-                    .font(AppDesign.Font.iconXS)
-                    .foregroundColor(AppDesign.Color.dimmedSecondary(AppDesign.Opacity.secondary))
-            }
-        }
-        .padding(.top, AppDesign.Spacing.xs)
-    }
-
-    /// Builds the list of page-number slots to render. Always includes first,
-    /// last, current, and the current's immediate neighbors; collapses the
-    /// middle with `.ellipsis` when the total exceeds 7 slots. The enum makes
-    /// it impossible for an ellipsis to collide with a page number.
-    private func pageSlots(current: Int, total: Int) -> [PageSlot] {
-        if total <= 7 {
-            return (1...total).map { .page($0) }
-        }
-        var slots: [PageSlot] = [.page(1)]
-        let lower = max(2, current - 1)
-        let upper = min(total - 1, current + 1)
-        if lower > 2 { slots.append(.ellipsis) }
-        slots.append(contentsOf: (lower...upper).map { .page($0) })
-        if upper < total - 1 { slots.append(.ellipsis) }
-        slots.append(.page(total))
-        return slots
+    /// Le pied de la liste continue : le compte du cadrage, dont les mods en
+    /// pause — la liste n'a plus de pages pour le dire.
+    private func listStatusBar(total: Int, paused: Int) -> some View {
+        Text(String(format: localization.L(L10n.Mods.listStatus), Int64(total), Int64(paused)))
+            .font(AppDesign.Font.footnote).foregroundStyle(.secondary).monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.sm)
+            .background(Color(nsColor: .controlBackgroundColor))
     }
 
     /// Dropdown choosing how the mods list is ordered. `.name` mirrors the

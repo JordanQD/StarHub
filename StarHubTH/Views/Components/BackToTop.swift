@@ -154,16 +154,20 @@ struct BackToTopScrollView<Content: View>: View {
     @ObservedObject var localization: LocalizationStore
     var showsIndicators = true
     var threshold: CGFloat = 300
+    /// Faux : le retour en haut saute sans animation. Sur la liste des mods
+    /// (liste paresseuse de plus de mille lignes), un défilement animé patine.
+    var animated = true
     @ViewBuilder let content: Content
     @State private var scrolledPast = false
     @State private var recheck = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ localization: LocalizationStore, showsIndicators: Bool = true, threshold: CGFloat = 300,
-         @ViewBuilder content: () -> Content) {
+         animated: Bool = true, @ViewBuilder content: () -> Content) {
         self.localization = localization
         self.showsIndicators = showsIndicators
         self.threshold = threshold
+        self.animated = animated
         self.content = content()
     }
 
@@ -179,7 +183,7 @@ struct BackToTopScrollView<Content: View>: View {
             .overlay(alignment: .bottomTrailing) {
                 if scrolledPast {
                     BackToTopButton(title: localization.L(L10n.Main.backToTop)) {
-                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                        withAnimation(reduceMotion || !animated ? nil : .easeOut(duration: 0.2)) {
                             proxy.scrollTo(BackToTop.anchor, anchor: .top)
                         }
                         recheck += 1
