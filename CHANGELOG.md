@@ -12,15 +12,13 @@ where the exact log format was verified.
 
 ## [Unreleased]
 
+## [1.75.0] - 2026-12-27
+
 ### Added
 
 - Mods list: one continuous list instead of 12-mod pages, loaded as you scroll (590 MB on a 1,157-mod folder, against 640 MB paged). Section headers stay pinned at the top while scrolling.
 
 - Mods list, grouped view: a “Jump to…” menu at the bottom of the list goes straight to a category or group, and “Collapse all” / “Expand all” fold every section at once.
-
-### Fixed
-
-- Mods list, grouped by category: collapsing a category near the end of the list now works — the page used to jump back before the collapsed header could be seen.
 
 - Save editor: items added by Content Patcher mods now show their icon and their name (from the mod's translation) in the bag and chests; game items show first, mod items follow once the Mods folder is read.
 
@@ -79,6 +77,7 @@ where the exact log format was verified.
 
 ### Fixed
 
+- Mods list, grouped by category: collapsing a category near the end of the list now works — the page used to jump back before the collapsed header could be seen.
 - The version of a mod whose `manifest.json` contains a banner comment (`//****`) is read again after a Nexus update: such a line used to hide the `Version` field.
 - **The save editor no longer loses half of your edits**: the farmer sheet
   and the backpack had two separate Save buttons, and saving one dropped
