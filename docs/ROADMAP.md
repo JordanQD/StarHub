@@ -695,6 +695,36 @@ lui sont demandés en PR ciblées ; les trois idées ci-dessous restent à peser
 
 ---
 
+### Propositions de l'agent — à peser *(revue « carte blanche » du 2026-12-27)*
+
+Trois idées neuves, nées de la revue d'ensemble du 2026-12-27 ; l'ordre
+proposé pour tout le reste est au §8.5. Rien d'engagé.
+
+- [ ] **A7-T1 — Mise à jour à l'essai.** Mettre à jour un mod, lancer le
+      jeu, lire le journal SMAPI ; si le mod mis à jour lève des erreurs ou
+      ne se charge pas, proposer de revenir à la version d'avant en un clic.
+      Les briques existent — sauvegarde d'installation prise avant la mise à
+      jour, restauration (`restoreBackup`, qui restaure **en désactivé**,
+      §5.6 d'`AGENTS.md`), diagnostic du journal — il manque l'enchaînement
+      et le lien « cette erreur vient de la mise à jour d'hier ». À trancher :
+      restaurer activé dans ce seul cas, ou garder la règle. · **M**
+- [ ] **A7-T2 — « Qu'est-ce qui a changé depuis que ça marchait ? »**
+      Photo du parc (mods actifs, versions, empreintes des `config.json`)
+      prise à chaque partie lancée sans erreur SMAPI ; après un plantage,
+      montrer l'écart avec la dernière photo saine, avant de proposer la
+      bissection (A1). Souvent plus court : trois mods changés contre neuf
+      cents à bissecter. Recoupe le critère de succès du chantier « ce mod
+      est cassé depuis… ». À mesurer d'abord : coût de la photo sur 1 157
+      mods, place disque. · **M**
+- [ ] **B8-T1 — Vérification avant une partie à plusieurs.** Comparer le
+      parc de deux joueurs (export léger : `UniqueID` et version, sans clés
+      privées, cf. B5-T4) et dire ce qui empêchera la connexion — mod
+      absent d'un côté, versions différentes d'un mod qui l'exige. Précédé
+      d'une vérification dans le code de SMAPI de ce qu'il compare vraiment
+      à la connexion. Lié à B6-T3 (fermiers invités). · **M**
+
+---
+
 ### Éditeur de sauvegardes complet — **Axe B6** · **en cours** *(demandé le 2026-11-27)* — **B6-T1** et **B6-T2** livrés le 2026-11-27, à l'archive le 2026-12-27
 
 Demande de l'auteur : **toutes** les fonctions de l'éditeur de MoonValley
@@ -1201,6 +1231,10 @@ seul, et VoiceOver restitue chaque écran majeur sans piège.
       notarisation, ou **Sentinel** pour lever la quarantaine côté utilisateur). · **M**
       *Le 2026-10-15* : la levée de quarantaine par Sentinel est documentée pour l'utilisateur
       (README FR/EN, guides) ; signature et notarisation restent ouvertes.
+      *Le 2026-12-27* : proposé en tête des priorités (§8.5) avec les mises à
+      jour automatiques par **Sparkle** — l'app n'est installable et tenable à
+      jour qu'en contournant Gatekeeper, ce qui borne l'audience de la page
+      Nexus. Sparkle exige une app signée : les deux vont ensemble.
 
 #### E3 — Éditeur de sauvegardes *(à arbitrer avant engagement)*
 
@@ -1252,7 +1286,10 @@ produit. Trois verrous à lever *avant* d'écrire la moindre ligne :
 | Copier les **profils Stardrop** tels quels | **Écarté** | Le clonage sans dimension FR reproduit un concurrent sans raison d'exister ; **B3-T4** relie au contraire profil, diagnostic et couverture de traduction. |
 | *audit* Activation Stardrop par **junctions/symlinks** (`SMAPI_MODS_PATH`) | **Écarté** | Choix d'architecture différent du préfixe `X`/`.X` natif SMAPI : plus complexe et dépendant des permissions OS. Notre convention reste plus simple et fiable. Cf. `docs/audit-stardrop.md`. |
 | *audit* **`SimpleObscure`** (chiffrement maison de la clé Nexus côté Stardrop) | **Écarté** | Obfuscation : clé AES + IV stockées en clair à côté du ciphertext. Inférieure au **Keychain macOS** que StarHubFR utilise déjà. |
-| *audit* **Auto-update in-app façon Stardrop** (move + restart) | **Écarté (pour l'instant)** | Fragile sur macOS. Si on l'ouvre un jour → **Sparkle**, pas ce bricolage. |
+| *audit* **Auto-update in-app façon Stardrop** (move + restart) | **Écarté (pour l'instant)** | Fragile sur macOS. Si on l'ouvre un jour → **Sparkle**, pas ce bricolage. *Proposé le 2026-12-27 avec E2-T3 (§8.5) : Sparkle, après la signature.* |
+| **Plusieurs thèmes** (Stardop en a 12) | **Écarté** *(2026-12-27)* | Peu de valeur pour beaucoup de surface à tenir : chaque vue se vérifie déjà en clair et en sombre (axe H). |
+| **D'autres langues d'interface** (le fork JordanQD ajoute le chinois) | **Écarté** *(2026-12-27)* | L'app parle `en` et `fr` (`AGENTS.md` §3) : le positionnement français est sa raison d'être, chaque langue de plus double la relecture. |
+| **Backend communautaire** (D3) avant la voie sans serveur | **Reporté** *(2026-12-27)* | D3-T3 (rapport exporté, importé) se tente d'abord ; un serveur engage hébergement, consentement et maintenance. |
 | Collections Nexus (complétude d'un modpack) | **Reporté** | Fort couplage à des collections mouvantes ; à reconsidérer après **E1**. |
 
 *(La piste GMCM/Modern Config Menu a quitté cette section, a été instruite en **C4-T3**
@@ -1368,6 +1405,17 @@ Ce n'est pas une release : c'est une contrainte qui traverse toutes les autres.
         résultats ramène à la page 1, le tri n'y touche pas, et `focus(on:)`
         lève tout filtre susceptible d'écarter. C'était le déblocage que X91
         avait laissé documenté. 2 370 tests verts.
+- [ ] **F10** — **Un juge qui tourne à nouveau, et vite** *(proposé le
+      2026-12-27)*. (a) CI macOS sans runner depuis le 2026-12-02 (arm64 et
+      Intel, dépôt public : la facturation est hors de cause) : ticket au
+      support GitHub, ou runner auto-hébergé sur le Mac de l'auteur — alors
+      **d'abord** Settings → Actions → « Require approval for all external
+      contributors », limiter le job à `push` ne protège rien (une PR de fork
+      apporte ses propres workflows). (b) Suite de tests : ~25 min pour un
+      seul `swift test --filter` en local (263 paquets) ; séparer une suite
+      rapide (Core pur, à chaque changement) de la suite complète (nuit ou
+      CI), et mesurer où passe le temps (compilation ou exécution) avant de
+      découper. · **M**
 
 ---
 
@@ -1922,6 +1970,30 @@ c'est le mécanisme en cause qu'on prolongerait.
 du joueur ; A les remet là où le mod les cherche, et l'annonce. Les deux sont
 complémentaires, et C étant acquis, une erreur de A reste réversible — ce qui
 autorise A à préserver large plutôt que juste.
+
+### 8.5 Ordre proposé le 2026-12-27 — revue « carte blanche » *(à valider par l'auteur)*
+
+Proposition de l'agent, pas une décision : elle ne remplace pas le 8.0 tant
+que l'auteur ne l'a pas tranchée. Si trois seulement : **1, 3, 4**.
+
+1. **F10** — un juge qui tourne (CI macOS, suite de tests rapide).
+2. **F1** — découper le ViewModel (8 090 lignes le 2026-12-27) : chaque
+   fonction neuve paie ce poids.
+3. **E2-T3** + **Sparkle** — signature, notarisation, mises à jour
+   automatiques : l'app installable par n'importe qui.
+4. **C7-T5**, **C7-T6** — traductions tenues à jour après une mise à jour
+   du mod (clés ajoutées comptées, seules les manquantes complétées) :
+   l'axe que personne d'autre n'a s'use en silence à chaque mise à jour.
+5. **A7-T1** — mise à jour à l'essai, retour en un clic.
+6. **A7-T2** — l'écart avec la dernière partie saine, avant la bissection.
+7. **E1-T1**, **B5-T4** — profils partageables sans clés privées.
+8. **B8-T1** — vérification avant une partie à plusieurs.
+9. **B6, réordonné** — d'abord ce qui sert aux joueurs : qualité des objets
+   (partie E), relations (**B6-T7**), sac illustré (**B6-T6**) ; la carte de
+   la ferme (**B6-T9**, XL) et l'éditeur libre (**B6-T10**) en dernier.
+
+Écartés ou reportés le même jour (thèmes, autres langues, backend avant
+D3-T3) : §6.
 
 ## 9. Suivi
 
