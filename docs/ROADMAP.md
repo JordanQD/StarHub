@@ -701,6 +701,17 @@ Trois idées neuves, nées de la revue d'ensemble du 2026-12-27, et une
 demande de l'auteur du même jour (**C8**) ; l'ordre proposé pour tout le
 reste est au §8.5. Rien d'engagé.
 
+- [ ] **A5-T11 — Remesurer le catalogue A5-T7 sur Stardropium 0.4.0.**
+      *(ajouté le 2026-12-27, depuis le [relevé des sources](SOURCES.md))*
+      Le dernier relevé des cibles de patch date de la 0.2.9 ; la 0.4.0
+      ajoute `HarmonyConflictGuard` et une dizaine de modules (Content
+      Patcher, chargeur de données, menu de fabrication, allocations,
+      recherche de personnages) qui recoupent probablement UltraSmooth 2.9.23.
+      Décompiler la 0.4.0, relever les méthodes patchées, recompter les paires
+      dans `Models/PerformanceOverlap.swift`, auditer dans
+      `docs/audit-stardropium-0.4.0.md`. Le journal Nexus étant muet, le
+      commit `42a8bc0` est la seule source. · **M**
+
 - [ ] **A7-T1 — Mise à jour à l'essai.** Mettre à jour un mod, lancer le
       jeu, lire le journal SMAPI ; si le mod mis à jour lève des erreurs ou
       ne se charge pas, proposer de revenir à la version d'avant en un clic.

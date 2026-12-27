@@ -607,6 +607,24 @@ API inchangée, une clé `VirtualKeyboardSize` ; sur le parc, son `fr.json`
 a **43 clés de retard** (180 sur 223) et celui d'UltraSmooth **127** (230
 sur 351 `config.*`).
 
+### Relevé du 2026-12-27 — treize écarts, une liste noire triplée
+
+Journaux lus par `--fetch-changelogs`, puis `--changelog-reviewed` et un seul
+`--update` (commit `da1dd4c8`).
+
+| Source | Écart | Décision |
+|---|---|---|
+| `smapi/blacklist` | 22 → **64 mods** (`Id` + `Message` partout, aucune entrée sans `Id`, une seule entrée de fichier : `Auto_Alchemistry.bat`) | contrat inchangé, décodeur inchangé ; croisé au parc le jour même : **0 correspondance** sur les 64 identifiants (1 317 manifestes, casse ignorée), `Auto_Alchemistry.bat` absent. Rien à porter dans l'app : la liste se télécharge à l'exécution (cache d'une heure), le prochain lancement sert déjà les 64 |
+| `mod/pure-binary-save` | 2.0.8 → **2.0.14** | caches d'assets et de cartes (langues non anglaises, fil de chargement, `Data/TriggerActions`), fermeture du jeu, cadeaux de PNJ. **Garde `.bin.sync` et copie du XML non touchées** : `PureBinarySave+File.swift` et `+Editing.swift` restent valables |
+| `mod/ultrasmooth` | 2.9.6 → **2.9.23** | compat et performances ; Fast Warp passe sur la page principale, trois bascules neuves — corpus `config.*` de l'éditeur (115 clés) à recompter si on veut le garder exact |
+| `mod/radiance` | 2.5.1 → **2.5.2** | F7 laissé à QuickSave quand il est installé — à garder pour la détection de conflits de raccourcis (C4) |
+| `mod/stardew-g-core` | 1.5.0 → **1.14.0** | sans rapport avec nos zones ; se met en retrait de Radiance, F7 ne coupe plus Radiance |
+| `mod/stardropium` | 0.3.0 → **0.4.0** | journal Nexus muet au-delà de 0.2.2-beta, **non marqué lu**. Le commit 0.4.0 (`42a8bc0`, 54 fichiers) ajoute `HarmonyConflictGuard` et une dizaine de modules (Content Patcher, chargeur de données, menu de fabrication, allocations, recherche de personnages) : **catalogue A5-T7 à remesurer** (A5-T11, ROADMAP) |
+| `mod/stardropium-src` | `121b839` → `42a8bc0` | les deux commits sont 0.3.2-alpha (2026-12-05) et 0.4.0 (2026-12-27) |
+| `mod/translation-hub`, `mod/yet-another-mod-menu` | 0.6.1 → 0.6.2, 1.2.0 → 1.2.1 | aucun journal publié pour le premier ; le second corrige un bouton de l'écran-titre |
+| `save-editor` | `af312d7` → `a428a3e` | interface (consolidation, toasts, export) et bundle 1.6.15 épinglé ; rien pour B6-T9 |
+| `JuniGrid`, `fork/StarHubFR`, `fork/JordanQD` | v1.3.8 ; v1.75.0 ; inscription | concurrent relevé pour ses idées ; nos propres publications ; fork du jour (§5) |
+
 ### Ce que Stardrop a livré depuis notre audit
 
 Notre audit date du **2026-07-31** ; Stardrop a poussé jusqu'au **2026-09-01**
