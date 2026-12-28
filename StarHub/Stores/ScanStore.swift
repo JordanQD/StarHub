@@ -55,6 +55,22 @@ final class ScanStore {
     /// comme un bug.
     private(set) var isMeasuringModsFolder = false
 
+    /// True once the first mod scan (or empty-folder resolution) has published into `mods`.
+    /// Used to gate cold-start `nxm://` install sheets so installed-mod matching never runs
+    /// against an empty pre-scan list.
+    var hasCompletedInitialScan: Bool { modsRevision > 0 }
+    @ObservationIgnored private var initialScanWaiters: [() -> Void] = []
+
+    /// Runs `action` immediately if the initial scan has already finished, or defers it
+    /// until the first `setMods(...)` call completes (one-shot).
+    func onInitialScanFinished(_ action: @escaping () -> Void) {
+        if hasCompletedInitialScan {
+            action()
+        } else {
+            initialScanWaiters.append(action)
+        }
+    }
+
     /// La cascade du parc connu — l'app câble les consommateurs (le détail
     /// des trois est de l'app ; la règle testée ici est « toute pose
     /// prévient »).
@@ -85,6 +101,11 @@ final class ScanStore {
         self.modsFolderWasReadable = modsFolderWasReadable
         if let gameDir, !gameDir.isEmpty { folderStamps = FolderStamps.read(gameDir: gameDir) }
         onModsChanged?(mods)
+        if !initialScanWaiters.isEmpty {
+            let waiters = initialScanWaiters
+            initialScanWaiters.removeAll()
+            waiters.forEach { $0() }
+        }
     }
 
     /// Le scan reconstruit l'index de duplication à sa fin.

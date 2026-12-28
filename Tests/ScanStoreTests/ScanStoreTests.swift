@@ -128,6 +128,26 @@ import Foundation
         #expect(s.isMeasuringModsFolder == false)
     }
 
+    @Test func initialScanGateDefersUntilFirstSetModsAndFiresOnce() {
+        let s = ScanStore()
+        #expect(!s.hasCompletedInitialScan)
+        var calls = 0
+        s.onInitialScanFinished { calls += 1 }
+        #expect(calls == 0)
+
+        s.setMods([makeMod("Automate")])
+        #expect(s.hasCompletedInitialScan)
+        #expect(calls == 1)
+
+        // Subsequent setMods does not re-fire consumed waiters.
+        s.setMods([makeMod("Automate"), makeMod("ContentPatcher")])
+        #expect(calls == 1)
+
+        // New waiter after initial scan executes immediately.
+        s.onInitialScanFinished { calls += 1 }
+        #expect(calls == 2)
+    }
+
     // MARK: - Fixtures
 
     private func makeMod(_ name: String) -> ModItem {

@@ -2009,6 +2009,7 @@ enum L10n {
         static let nexusDlBadLink       = "vm_nexus_dl_bad_link"
         static let nexusDlBusy          = "vm_nexus_dl_busy"
         static let nexusDlStarting      = "vm_nexus_dl_starting"
+        static let nexusNxmToast        = "vm_nexus_nxm_toast"
         static let nexusDlQueued        = "vm_nexus_dl_queued"
         static let nexusDlCompleted     = "vm_nexus_dl_completed"
         static let manifestVersionFixed     = "vm_manifest_version_fixed"

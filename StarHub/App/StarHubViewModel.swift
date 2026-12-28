@@ -160,6 +160,9 @@ final class StarHubTHViewModel {
     var nexusQuota: NexusQuota? { accountStore.quota }
     /// Set when a Nexus download finishes; MainView opens the install sheet.
     var pendingDownloadedZip: URL?
+    /// True while a cold-start `nxm://` download finished before the first mod scan completed
+    /// and is briefly waiting for `scanStore.hasCompletedInitialScan` before opening the sheet.
+    private var isAwaitingInitialScanForInstall = false
     /// Ce que l'app sait du téléchargement qui attend sa feuille. `facts`
     /// seulement si l'app a **choisi** le fichier : l'ancre juge alors « plus
     /// récent », pas « libellé plus grand » (X9).
@@ -3887,7 +3890,7 @@ final class StarHubTHViewModel {
     /// feuille, `isDownloadingFromNexus` dans `handleNexusDownloadResult`.
     private func rejectNexusDownloadIfBusy() -> Bool {
         guard NexusDownloadFlow.isBusy(isDownloading: isDownloadingFromNexus,
-                                       hasPendingZip: pendingDownloadedZip != nil)
+                                       hasPendingZip: pendingDownloadedZip != nil || isAwaitingInitialScanForInstall)
         else { return false }
         showModal(message: localization.L(L10n.VM.nexusDlBusy))
         return true
@@ -3899,6 +3902,11 @@ final class StarHubTHViewModel {
             showModal(message: localization.L(L10n.VM.nexusDlBadLink))
             return
         }
+        toastStore.show(
+            String(format: localization.L(L10n.VM.nexusNxmToast), link.modId),
+            symbol: "arrow.down.circle.fill",
+            tint: .accentColor
+        )
         enqueueOrStartNexusDownload(.init(modId: link.modId, fileId: link.fileId,
                                           game: link.gameDomain, key: link.key,
                                           expires: link.expires))
@@ -3944,7 +3952,7 @@ final class StarHubTHViewModel {
         switch NexusDownloadFlow.route(
             entry,
             isBusy: NexusDownloadFlow.isBusy(isDownloading: isDownloadingFromNexus,
-                                             hasPendingZip: pendingDownloadedZip != nil)) {
+                                             hasPendingZip: pendingDownloadedZip != nil || isAwaitingInitialScanForInstall)) {
         case .enqueue(let entry):
             if downloadStore.enqueue(entry) {
                 log(nexusDownloadLogMessage(named: L10n.VM.nexusDlQueuedNamed,
@@ -3975,7 +3983,7 @@ final class StarHubTHViewModel {
     /// fin sans feuille, fin de traduction, fermeture de la feuille.
     func drainQueuedNexusDownloads() {
         guard !NexusDownloadFlow.isBusy(isDownloading: isDownloadingFromNexus,
-                                        hasPendingZip: pendingDownloadedZip != nil),
+                                        hasPendingZip: pendingDownloadedZip != nil || isAwaitingInitialScanForInstall),
               let next = downloadStore.dequeue() else { return }
         startNexusDownload(next)
     }
@@ -3990,9 +3998,7 @@ final class StarHubTHViewModel {
             self.clearNexusDownloadState()
             switch NexusDownloadFlow.completion(for: result, modId: modId) {
             case .installable(let zip, let modId, let facts):
-                self.pendingDownloadedZip = zip
-                self.pendingNexusSource = NexusInstallSource(modId: modId, facts: facts)
-                self.missingDependencyStore.takeExpectation(for: modId)
+                self.presentDownloadedZipWhenReady(zip: zip, modId: modId, facts: facts)
                 self.log(self.nexusDownloadLogMessage(named: L10n.VM.nexusDlCompletedNamed,
                                                       plain: L10n.VM.nexusDlCompleted,
                                                       modId: modId))
@@ -4010,6 +4016,35 @@ final class StarHubTHViewModel {
             // Fin sans feuille : la file reprend. Sur succès, le garde attend la
             // fermeture de la feuille.
             self.drainQueuedNexusDownloads()
+        }
+    }
+
+    /// Presents the downloaded archive install sheet immediately if the initial mod scan
+    /// has finished, or defers presentation until `scanStore.hasCompletedInitialScan` fires
+    /// (with a 5-second safety timeout so an unconfigured game folder never stalls).
+    private func presentDownloadedZipWhenReady(zip: URL, modId: Int, facts: NexusInstallFacts?) {
+        let present: @MainActor () -> Void = { [weak self] in
+            guard let self else { return }
+            self.isAwaitingInitialScanForInstall = false
+            self.pendingDownloadedZip = zip
+            self.pendingNexusSource = NexusInstallSource(modId: modId, facts: facts)
+            self.missingDependencyStore.takeExpectation(for: modId)
+        }
+        if scanStore.hasCompletedInitialScan || gameDir.isEmpty {
+            present()
+            return
+        }
+        isAwaitingInitialScanForInstall = true
+        var delivered = false
+        let deliverOnce: @MainActor () -> Void = {
+            guard !delivered else { return }
+            delivered = true
+            present()
+        }
+        scanStore.onInitialScanFinished { deliverOnce() }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            deliverOnce()
         }
     }
 

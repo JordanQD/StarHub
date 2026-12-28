@@ -68008,6 +68008,29 @@
         }
       }
     },
+    "vm_nexus_nxm_toast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing download for Nexus mod #%lld…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation du téléchargement du mod Nexus #%lld…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备下载 Nexus 模组 #%lld…"
+          }
+        }
+      }
+    },
     "vm_no_dependencies_found": {
       "extractionState": "manual",
       "localizations": {
