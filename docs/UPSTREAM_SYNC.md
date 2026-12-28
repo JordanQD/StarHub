@@ -7,8 +7,8 @@ This document tracks the selective upstream sync status from [`mrbabilo/StarHubF
 ## Current Baseline
 
 - **Upstream Repository**: `https://github.com/mrbabilo/StarHubFR.git` (`upstream/main`)
-- **Synced Up To Commit**: `27bebc50` (`fix(manifest): Strip line comments before JSON5 decoding`)
-- **Last Synced**: 2026-12-27
+- **Synced Up To Commit**: `9f5505e4` (`feat(sources): catalogue des recouvrements remesuré (Stardropium 0.4.0, UltraSmooth 2.9.23)`)
+- **Last Synced**: 2026-12-28
 
 ## Synced Scope (`d0806d35..27bebc50`)
 
@@ -24,6 +24,10 @@ This document tracks the selective upstream sync status from [`mrbabilo/StarHubF
 - **UI (macOS HIG Redesign)**: `SaveDetailView` (Chests segment + unified save bar & discard/stale alerts), `SaveEditorView`, `SaveEditorStatsSections`, `SaveEditorInventorySection`, `SaveChestsView`, `ItemIconView`, `SaveActionsMenu`.
 - **Localization**: All 35 new B6 keys added across `en`, `fr`, and `zh-Hans` in `assets/Localizable.xcstrings` (and 3 deprecated keys removed).
 - **Tests**: Ported all 20 upstream test files (`SaveManagerTests`, `XnbStringDictionaryReaderTests`, `NavigationStoreTests`, `FolderArchiveTests` flake fix `4ff2414b`).
+
+### Step 3 — Upstream `v1.75.0` & Performance Overlap Re-measurement (`27bebc50..9f5505e4`)
+- `9f5505e4`: Updated `PerformanceOverlap.swift` and `PerformanceOverlapTests.swift` to UltraSmooth 2.9.23, SDV-Radiance 2.5.2, and Stardropium 0.4.0 (23 shared patched methods between UltraSmooth and Stardropium).
+- Upstream `ModContinuousList` (`14ce324d` / `1040a8df`) intentionally skipped as `JordanQD/StarHub` already uses a continuous native macOS `Table` / list layout without 12-item pagination.
 
 ## Intentionally Skipped
 - Upstream agent/workflow/documentation housekeeping commits (`AGENTS.md`, `docs/agents/`, `docs/ROADMAP.md`, `.claude/`).

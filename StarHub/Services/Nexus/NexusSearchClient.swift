@@ -86,6 +86,48 @@ enum NexusSearchClient {
              requiresKey: false, decode: { NexusModDetailV2.decode($0) }, completion: completion)
     }
 
+    /// Async GraphQL v2 mod detail fetch routed through `NexusRequestBuilder`
+    /// (attaches API key when configured + shared 429 rate-limit handling) and
+    /// persists fresh responses to `ModDetailCache`.
+    static func fetchModDetail(modId: Int) async -> ModDetailRaw? {
+        let raw: ModDetailRaw? = await withCheckedContinuation { continuation in
+            modDetailRaw(modId: modId) { result in
+                if case .success(let value) = result {
+                    continuation.resume(returning: value)
+                } else {
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
+        if let raw {
+            ModDetailCache.save(modId: modId, raw)
+        }
+        return raw
+    }
+
+    /// Async GraphQL v2 recommendation fetch ("More by Author" + "Similar in Category")
+    /// routed through `NexusRequestBuilder` + shared 429 rate-limit handling.
+    static func fetchRecommendations(uploaderId: Int?, categoryName: String?,
+                                     excludingModId: Int) async -> NexusModRecommendations {
+        guard let body = NexusModDetailV2.recommendationsBody(
+            uploaderId: uploaderId,
+            categoryName: categoryName,
+            gameId: NexusRequestBuilder.gameId
+        ) else {
+            return .empty
+        }
+        return await withCheckedContinuation { continuation in
+            send(body: body, requiresKey: false,
+                 decode: { NexusModDetailV2.decodeRecommendationsResult($0, excludingModId: excludingModId) }) { result in
+                if case .success(let value) = result {
+                    continuation.resume(returning: value)
+                } else {
+                    continuation.resume(returning: .empty)
+                }
+            }
+        }
+    }
+
     /// L'entonnoir commun : clé, requête, quota, 429, 200-avec-`errors`.
     /// Une seule copie pour la recherche, le listing et la fiche — pas de
     /// variantes qui divergent. `requiresKey: false` n'est ouvert qu'à la

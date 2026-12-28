@@ -33,9 +33,17 @@ struct NexusModCardSummary: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Keyless Nexus Mods GraphQL v2 detail & recommendation queries.
+/// Result pair returned by Nexus GraphQL v2 recommendation queries.
+struct NexusModRecommendations: Equatable, Sendable {
+    let byAuthor: [NexusModCardSummary]
+    let similar: [NexusModCardSummary]
+
+    static let empty = NexusModRecommendations(byAuthor: [], similar: [])
+}
+
+/// Pure encoder/decoder for Nexus Mods GraphQL v2 detail & recommendation queries.
+/// All network transport goes through `NexusSearchClient` -> `NexusRequestBuilder`.
 enum NexusModDetailV2 {
-    static let endpoint = URL(string: "https://api.nexusmods.com/v2/graphql")!
     static let stardewGameId = 1303
 
     /// Single keyless GraphQL request fetching full App Store–style mod metadata
@@ -46,8 +54,8 @@ enum NexusModDetailV2 {
           mods(filter: { gameId: { value: $game, op: EQUALS },
                          modId: { value: $id, op: EQUALS } }, count: 1) {
             nodes {
-              name summary description version
-              endorsements downloads adultContent fileSize
+              name summary description endorsements version
+              downloads adultContent fileSize
               createdAt updatedAt
               author
               uploader { name memberId }
@@ -145,25 +153,6 @@ enum NexusModDetailV2 {
         return .success(raw)
     }
 
-    /// Keyless GraphQL fetch for mod detail, automatically saving to `ModDetailCache`.
-    static func fetchDetail(modId: Int, gameId: Int = stardewGameId) async -> ModDetailRaw? {
-        guard let bodyData = body(modId: modId, gameId: gameId) else { return nil }
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.httpBody = bodyData
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("StarHub", forHTTPHeaderField: "User-Agent")
-        request.timeoutInterval = 15
-
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode),
-              case .success(let raw) = decode(data)
-        else { return nil }
-
-        ModDetailCache.save(modId: modId, raw)
-        return raw
-    }
-
     // MARK: - Recommendations (More by Author + Similar in Category)
 
     static func recommendationsBody(uploaderId: Int?, categoryName: String?, gameId: Int = stardewGameId) -> Data? {
@@ -226,23 +215,16 @@ enum NexusModDetailV2 {
         return (Array(parseNodes("byAuthor").prefix(6)), Array(parseNodes("similar").prefix(6)))
     }
 
-    static func fetchRecommendations(uploaderId: Int?, categoryName: String?, excludingModId: Int,
-                                     gameId: Int = stardewGameId) async -> (byAuthor: [NexusModCardSummary], similar: [NexusModCardSummary]) {
-        guard let bodyData = recommendationsBody(uploaderId: uploaderId, categoryName: categoryName, gameId: gameId)
-        else { return ([], []) }
-
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.httpBody = bodyData
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("StarHub", forHTTPHeaderField: "User-Agent")
-        request.timeoutInterval = 15
-
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode)
-        else { return ([], []) }
-
-        return decodeRecommendations(data, excludingModId: excludingModId)
+    static func decodeRecommendationsResult(_ data: Data, excludingModId: Int) -> Result<NexusModRecommendations, NexusModSearch.Failure> {
+        let parsed: Any
+        do { parsed = try JSONSerialization.jsonObject(with: data) } catch { return .failure(.malformed) }
+        guard let root = parsed as? [String: Any] else { return .failure(.malformed) }
+        if let errors = root["errors"] as? [[String: Any]], !errors.isEmpty {
+            let message = errors.compactMap { $0["message"] as? String }.joined(separator: " · ")
+            return .failure(.service(message.isEmpty ? "unknown" : message))
+        }
+        let pair = decodeRecommendations(data, excludingModId: excludingModId)
+        return .success(NexusModRecommendations(byAuthor: pair.byAuthor, similar: pair.similar))
     }
 
     // MARK: - Helpers

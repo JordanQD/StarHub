@@ -559,11 +559,11 @@ struct ModDetailView: View {
             storeRaw = cached
         }
         if storeRaw?.downloads == nil || storeRaw?.uploaderId == nil {
-            if let fresh = await NexusModDetailV2.fetchDetail(modId: nexusId) {
+            if let fresh = await NexusSearchClient.fetchModDetail(modId: nexusId) {
                 storeRaw = fresh
             }
         }
-        let recs = await NexusModDetailV2.fetchRecommendations(
+        let recs = await NexusSearchClient.fetchRecommendations(
             uploaderId: storeRaw?.uploaderId,
             categoryName: storeRaw?.categoryName,
             excludingModId: nexusId

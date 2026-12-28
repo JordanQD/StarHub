@@ -85,17 +85,16 @@ struct PerformanceOverlapTests {
         }
     }
 
-    /// Remesure du 2026-11-05 sur les versions du parc : UltraSmooth 2.7.6 ;
-    /// Radiance 2.4.5 depuis le 2026-11-02, Stardropium 0.3.0 et
-    /// StardewOptimizer 3.0.3 depuis le 2026-10-19.
+    /// Remesure du 2026-11-18 sur les versions du parc : UltraSmooth 2.9.2 et
+    /// Radiance 2.4.9 ; Stardropium 0.3.0, StardewOptimizer 3.0.3.
     @Test func lesVersionsMesureesSontCellesDuParc() {
         func measured(_ id: String) -> String? {
             PerformanceOverlap.catalog.flatMap { [$0.first, $0.second] }
                 .first { $0.uniqueId == id }?.measuredVersion
         }
-        #expect(measured("palmhacker13.UltraSmooth") == "2.9.6")
-        #expect(measured("phuicmt.SDVRadiance") == "2.5.1")
-        #expect(measured("Arshia1381.Stardropium") == "0.3.0")
+        #expect(measured("palmhacker13.UltraSmooth") == "2.9.23")
+        #expect(measured("phuicmt.SDVRadiance") == "2.5.2")
+        #expect(measured("Arshia1381.Stardropium") == "0.4.0")
         #expect(measured("baiyu.StardewOptimizer") == "3.0.3")
     }
 
@@ -112,7 +111,13 @@ struct PerformanceOverlapTests {
                   "ModEntry+Utility.GetTilesByProperty"] {
             #expect(dropUS.sharedMethods.contains(m))
         }
-        #expect(dropUS.sharedMethods.count == 21)
+        // Stardropium 0.4.0 : deux méthodes de plus, posées des deux côtés
+        // (`docs/audit-stardropium-0.4.0.md`).
+        for m in ["CraftingRecipe.doesFarmerHaveIngredientsInInventory",
+                  "GameLocation.isCollidingPosition"] {
+            #expect(dropUS.sharedMethods.contains(m))
+        }
+        #expect(dropUS.sharedMethods.count == 23)
         let radUS = try #require(PerformanceOverlap.catalog.first {
             $0.key == "palmhacker13.ultrasmooth|phuicmt.sdvradiance"
         })

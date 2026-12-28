@@ -315,12 +315,12 @@ struct OnlineModDetailView: View {
             isLoading = true
         }
 
-        if let fresh = await NexusModDetailV2.fetchDetail(modId: hit.modId) {
+        if let fresh = await NexusSearchClient.fetchModDetail(modId: hit.modId) {
             raw = fresh
         }
         isLoading = false
 
-        let recs = await NexusModDetailV2.fetchRecommendations(
+        let recs = await NexusSearchClient.fetchRecommendations(
             uploaderId: raw?.uploaderId,
             categoryName: raw?.categoryName ?? hit.categoryName,
             excludingModId: hit.modId
