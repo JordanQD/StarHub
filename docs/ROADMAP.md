@@ -32,18 +32,22 @@
   - 将存档操作（复制/删除/分支/恢复/保存）、配置编辑器、批量清理与排查结束等 12+ 处无意义的 `showModal` 成功弹窗统一改为非阻塞 `showToast`；仅保留真正错误与危险操作的二次确认弹窗。
 
 ### 阶段 B：核心页面信息架构与 HIG 深度重构
-- [ ] **MD-1：模组详情页（`ModDetailView`）信息架构重排**
+- [x] **MD-1：模组详情页（`ModDetailView`）信息架构重排**
   - 废除 5 个平铺后台 Tab，改为「App Store 纯粹单页详情 + 按需次级入口」：
     - 默认仅展示 Hero（封面、标题、启用开关、配置、`…` 菜单）+ 异常驱动横幅（仅在有更新/缺前置/报错/冲突时浮现）+ 简介、截图、更新日志、基本信息。
     - 仅对含 `i18n` 的 Mod 显示翻译入口；「管理（分类 / Nexus ID / 笔记 / 方案独立配置）」与健康体检详情收进 `…` 菜单 Sheet。
-- [ ] **MD-2：模组详情页视觉统一与文件拆分**
+- [x] **MD-2：模组详情页视觉统一与文件拆分**
   - 拆除旧版 `GroupBox` + 手动 `Divider()`、`.cardSurface()` 与渐变 `IconTile`，统一改用 `Form(.grouped)` + `LabeledContent` + `.toggleStyle(.switch)`；拆分 1500+ 行巨型视图并清除死代码。
-- [ ] **MD-5：模组翻译页（`FrenchTranslationsView`）合并为单页上下分栏**
+- [ ] **MD-5：模组翻译页（`TranslationsView`）合并为单页上下分栏**
   - 参考「模组更新」页，取消顶栏「待翻 | Nexus」标签切换，合并为同一滚动页内的两个分区（`待处理翻译` + `社区翻译更新`），并按 macOS HIG 统一卡片与列表样式。
-- [ ] **MD-7：模组备份与存储页（`BackupsView` / `MaintenanceView`）重新规划**
-  - 厘清安装备份、配置备份、可恢复文件与存储清理的职责边界，重点重构**模组废纸篓（Deleted-Mods Trash）**的交互与入口归属。
-- [ ] **MD-10：模组方案（`ModProfilesView`）双击进入二级详情页**
-  - 将原 `ProfileDiagnosticsView` 弹窗 Sheet 升级为原生二级详情页（与模组/存档详情一致，顶栏左侧自动显示 `<` 返回键），集中展示方案内模组、缺失/依赖诊断、方案配置对比与笔记。
+- [ ] **MD-13：单模组翻译编辑器（`ModTranslationPageView` / `TranslationDiffView`）HIG 重构**
+  - 将页面内搜索框、筛选胶囊、导入批次与折叠按钮迁入原生窗口顶栏（`.searchable` + `.toolbar`）；
+  - 用原生 `Table` / `List` 与底部 `.bar` 状态栏替换手绘表格头、长绿条与自定义分组折行，并修复残留的 `i18n/fr.json` 提示错位问题。
+- [ ] **MD-7：模组备份与存储页（`BackupsView` / `MaintenanceView`）重新规划 + 原生 Inspector**
+  - 厘清安装备份、配置备份、可恢复文件与存储清理的职责边界，重点重构**模组废纸篓（Deleted-Mods Trash）**的交互与入口归属；
+  - 为安装备份与配置备份引入原生右侧 `.inspector` 检查器（选中即查看备份原因、路径、体积、受保护文件提示及恢复/删除操作），解放主表格列宽。
+- [ ] **MD-10：模组方案（`ModProfilesView`）接入原生右侧 Inspector**
+  - 取代原 `ProfileDiagnosticsView` 弹窗 Sheet：左侧保持纯净方案 `Table`，选中任意方案后在右侧原生 `.inspector` 面板实时展示方案内模组摘要、缺失/依赖诊断、方案独立配置与备注，并提供一键应用与编辑入口（顶栏配 `sidebar.trailing` 开关按钮）。
 - [ ] **MD-11：诊断 > 快捷键页（`KeybindKeyboardView` / `KeybindReportSection`）HIG 视觉翻新**
   - 保留自研 MacBook（ISO/ANSI）+ 鼠标 + 手柄键位冲突可视化，不引入第三方库；去除 `.cardSurface()` 与 `.checkbox`，改用原生 `Form(.grouped)` 容器与系统材质键帽风格。
 

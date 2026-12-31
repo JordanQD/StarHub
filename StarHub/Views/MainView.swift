@@ -64,6 +64,7 @@ struct MainView: View {
         if navigation.viewingOnlineMod != nil { return "" }
         if currentTab == .saves && navigation.editingSave != nil { return navigation.editingSave!.playerName }
         if currentTab == .mods && navigation.editingModConfig != nil { return navigation.editingModConfig!.name }
+        if currentTab == .mods && navigation.editingModTranslation != nil { return navigation.editingModTranslation!.name }
         if currentTab == .mods && navigation.viewingModDetail != nil { return "" }
         // Le titre de base — exhaustif, **jamais de `default:`** : une
         // destination ajoutée sans titre est une erreur de build, pas une
@@ -133,6 +134,9 @@ struct MainView: View {
                         if let mod = navigation.editingModConfig {
                             ModConfigEditorView(vm: vm, localization: localization, mod: mod,
                                                 focusKeyPath: navigation.pendingConfigFocusKeyPath)
+                        } else if let mod = navigation.editingModTranslation {
+                            ModTranslationPageView(vm: vm, localization: localization, mod: mod)
+                                .id("tr-\(mod.folderName)")
                         } else if let online = navigation.viewingOnlineMod {
                             OnlineModDetailView(vm: vm, localization: localization, hit: online,
                                                 sidebarVisibility: $columnVisibility)
@@ -193,6 +197,10 @@ struct MainView: View {
             navigation.setEditingModConfig(nil)
             return
         }
+        if navigation.editingModTranslation != nil {
+            navigation.editingModTranslation = nil
+            return
+        }
         if navigation.popOnlineMod() { return }
         if currentTab == .discover, let discoverySection {
             forwardDiscoverySection = discoverySection
@@ -225,6 +233,7 @@ struct MainView: View {
         navigation.viewingModDetail != nil
             || navigation.viewingOnlineMod != nil
             || navigation.editingModConfig != nil
+            || navigation.editingModTranslation != nil
             || navigation.editingSave != nil
             || (currentTab == .discover && discoverySection != nil)
     }

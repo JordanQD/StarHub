@@ -329,6 +329,8 @@ final class NavigationStore {
     /// seul exemplaire vit dans `rescanKeybindsAfterConfigWrite()` (VM) ;
     /// le canal ci-dessous n'est que l'un de ses appelants.
     private(set) var editingModConfig: ModItem?
+    /// Mod currently open in the secondary Translation page.
+    var editingModTranslation: ModItem?
     /// Mod config editor mode: `0` = Visual, `1` = Raw JSON (controlled via View menu bar).
     var configEditorTab: Int = 0
 

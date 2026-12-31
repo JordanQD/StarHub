@@ -851,6 +851,7 @@ enum L10n {
         static let noteTitle            = "mods_note_title"
         static let noteTitleProfile     = "mods_note_title_profile"
         static let noteHint             = "mods_note_hint"
+        static let notePlaceholder      = "mods_note_placeholder"
         static let noteNeedsProfile     = "mods_note_needs_profile"
         // B3-T5 — le config.json du mod suit le profil actif.
         static let profileConfigTitle      = "mods_profile_config_title"

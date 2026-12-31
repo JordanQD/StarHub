@@ -43,90 +43,72 @@ struct SupplementSection: View {
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
+    @State private var isExpanded = false
+
     private var search: SupplementSearch? {
         vm.translationHub.supplementSearches[mod.folderName]
     }
     private var isSearching: Bool { vm.translationHub.isSupplementsSearching(mod.folderName) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Button {
-                    vm.searchSupplements(for: mod)
-                } label: {
-                    Label(localization.L(L10n.Mods.searchShortSupplement),
-                          systemImage: "puzzlepiece.extension")
-                        .font(AppDesign.Font.footnote)
-                }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
-                .controlSize(.small)
-                .disabled(isSearching || !vm.hasNexusApiKey)
-                .help(vm.hasNexusApiKey ? localization.L(L10n.Mods.supplementSearch)
-                                        : localization.L(L10n.Mods.nexusNoApiKey))
-                .pointingHandCursor()
+        let installed = vm.addons(for: mod)
+        let extraCount = installed.count + (search?.hits.count ?? 0)
+
+        DisclosureGroup(isExpanded: $isExpanded) {
+            VStack(alignment: .leading, spacing: 8) {
                 if isSearching {
-                    ProgressView().controlSize(.small)
-                    Text(localization.L(L10n.Mods.supplementSearching))
-                        .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
-                } else if search != nil {
-                    Button {
-                        vm.dismissSupplementResults(for: mod)
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(localization.L(L10n.Mods.supplementSearching))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain).focusRing()
-                    .iconHelp(localization.L(L10n.Mods.searchClose))
-                    .pointingHandCursor()
-                } else if !vm.hasNexusApiKey {
+                } else if !vm.hasNexusApiKey && search == nil && installed.isEmpty {
                     NexusAccessNote(message: localization.L(L10n.Mods.nexusNoApiKey),
                                     navigation: vm.navigationStore, localization: localization)
                 }
-            }
-            // Ce que le registre connaît déjà, sans Nexus.
-            let installed = vm.addons(for: mod)
-            if !installed.isEmpty || !(search?.alreadyInstalled.isEmpty ?? true) {
-                Text(localization.L(L10n.Mods.installedSection))
-                    .font(AppDesign.Font.footnote(.semibold))
-                ForEach(installed, id: \.nexusName) { addon in installedRow(addon) }
-                // Reconnus **et absents du registre** : sinon une greffe s'affichait
-                // deux fois.
-                ForEach((search?.alreadyInstalled ?? []).filter { hit in
-                    !installed.contains { known in
-                        known.nexusModId == hit.modId
-                            || NexusModSearch.namesMatch(known.nexusName, hit.name)
+
+                if !installed.isEmpty || !(search?.alreadyInstalled.isEmpty ?? true) {
+                    Text(localization.L(L10n.Mods.installedSection))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    ForEach(installed, id: \.nexusName) { addon in installedRow(addon) }
+                    ForEach((search?.alreadyInstalled ?? []).filter { hit in
+                        !installed.contains { known in
+                            known.nexusModId == hit.modId
+                                || NexusModSearch.namesMatch(known.nexusName, hit.name)
+                        }
+                    }) { hit in asModRow(hit) }
+                }
+
+                if !isSearching, let search {
+                    if search.hits.isEmpty, search.alreadyInstalled.isEmpty {
+                        Text(localization.L(L10n.Mods.supplementNone))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(search.hits.prefix(6)) { hit in candidate(hit) }
                     }
-                }) { hit in asModRow(hit) }
+                }
             }
-            // Rien avant la recherche : vide se lirait « aucun supplément ».
-            if !isSearching, let search {
-                // Les deux moitiés vides : sinon « rien trouvé » sous ce qui était trouvé.
-                if search.hits.isEmpty, search.alreadyInstalled.isEmpty {
-                    Text(localization.L(L10n.Mods.supplementNone))
-                        .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
-                } else {
-                    Text(String(format: localization.L(L10n.Mods.supplementFound), search.hits.count))
-                        .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
-                    if search.isCapped {
-                        Text(String(format: localization.L(L10n.Mods.supplementCapped),
-                                    search.serverTotal, search.received))
-                            .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.secondary)
-                    }
-                    ForEach(search.hits.prefix(6)) { hit in candidate(hit) }
-                    // Réserve visible : titres qui citent le mod, pas suppléments établis.
-                    Text(localization.L(L10n.Mods.supplementHint))
-                        .font(AppDesign.Font.iconXS)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 6)
+        } label: {
+            HStack(spacing: 6) {
+                Text(localization.L(L10n.Mods.searchShortSupplement))
+                    .font(.subheadline.weight(.medium))
+                if extraCount > 0 {
+                    Text("(\(extraCount))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
                 }
             }
         }
-        .padding(.top, 4)
+        .onChange(of: isExpanded) { _, expanded in
+            if expanded && search == nil && !isSearching && vm.hasNexusApiKey {
+                vm.searchSupplements(for: mod)
+            }
+        }
     }
 
     /// Greffe posée par la feuille : retirable et rattachable à Nexus.
