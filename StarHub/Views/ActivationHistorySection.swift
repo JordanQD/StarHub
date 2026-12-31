@@ -10,10 +10,12 @@ struct ActivationHistorySheet: View {
             HStack {
                 Text(localization.L(L10n.Mods.tabHistory))
                     .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
 
             Divider()
 
@@ -23,15 +25,14 @@ struct ActivationHistorySheet: View {
 
             HStack {
                 Spacer()
-                Button(localization.L(L10n.Main.ok)) { isPresented = false }
-                    .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.defaultAction)
+                Button(localization.L(L10n.Main.close)) { isPresented = false }
+                    .keyboardShortcut(.cancelAction)
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
-        .frame(width: 560, height: 440)
-        .onExitCommand { isPresented = false }
+        .frame(minWidth: 520, idealWidth: 560, minHeight: 400, idealHeight: 460)
     }
 }
 

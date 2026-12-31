@@ -23,6 +23,7 @@ struct ModProfilesView: View {
 
     @State private var searchText = ""
     @State private var searchPresented = false
+    @State private var showInspector = true
     @State private var selection: Set<UUID> = []
     @State private var sortOrder: [KeyPathComparator<ProfileTableEntry>] = [
         .init(\.activeRank, order: .forward),
@@ -34,7 +35,6 @@ struct ModProfilesView: View {
     @State private var renamingProfile: ModProfile?
     @State private var renameText = ""
     @State private var profileToDelete: ModProfile?
-    @State private var profileSheet: ProfileDiagnosticsView.Request?
     @State private var profileImportingFavorites: ModProfile?
     @State private var profileImportingBlacklisted: ModProfile?
     @State private var showHistorySheet = false
@@ -78,13 +78,13 @@ struct ModProfilesView: View {
         return entries.sorted(using: sortOrder)
     }
 
+    private var selectedEntry: ProfileTableEntry? {
+        guard selection.count == 1, let id = selection.first else { return nil }
+        return tableEntries.first(where: { $0.id == id })
+    }
+
     private var toolbarTargetEntry: ProfileTableEntry? {
-        let entries = tableEntries
-        if selection.count == 1, let id = selection.first,
-           let match = entries.first(where: { $0.id == id }) {
-            return match
-        }
-        return entries.first(where: \.isActive) ?? entries.first
+        selectedEntry ?? tableEntries.first(where: \.isActive) ?? tableEntries.first
     }
 
     var body: some View {
@@ -126,6 +126,10 @@ struct ModProfilesView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppDesign.Color.windowBg)
         .navigationSubtitle(headerSummary)
+        .inspector(isPresented: $showInspector) {
+            inspectorContent
+                .inspectorColumnWidth(min: 280, ideal: 320, max: 400)
+        }
         .searchable(text: $searchText, isPresented: $searchPresented,
                     placement: .toolbar, prompt: localization.L(L10n.Mods.searchMods))
         .background {
@@ -135,27 +139,21 @@ struct ModProfilesView: View {
                 .accessibilityHidden(true)
         }
         .toolbar {
-            if let target = toolbarTargetEntry {
-                ToolbarItemGroup(placement: .automatic) {
-                    if !target.isActive {
-                        Button {
-                            vm.applyProfile(id: target.id)
-                        } label: {
-                            Text(localization.L(L10n.Profiles.activate))
-                                .padding(.horizontal, 6)
-                        }
-                        .disabled(vm.isApplyingProfile)
-                    }
+            ToolbarItem {
+                Button {
+                    presentNewProfileAlert()
+                } label: {
+                    Label(localization.L(L10n.Profiles.addProfile), systemImage: "plus")
+                }
+                .help(localization.L(L10n.Profiles.addProfile))
+            }
 
-                    Button {
-                        vm.applyProfile(id: target.id)
-                        currentTab = .mods
-                    } label: {
-                        Text(localization.L(L10n.Profiles.manageMods))
-                            .padding(.horizontal, 6)
-                    }
-                    .disabled(vm.isApplyingProfile)
+            if #available(macOS 26.0, *) {
+                ToolbarSpacer(.fixed)
+            }
 
+            ToolbarItemGroup(placement: .automatic) {
+                if let target = toolbarTargetEntry {
                     Menu {
                         profileContextActions(for: target)
                     } label: {
@@ -163,9 +161,7 @@ struct ModProfilesView: View {
                     }
                     .help(localization.L(L10n.Mods.moreActions))
                 }
-            }
 
-            ToolbarItemGroup(placement: .automatic) {
                 Button {
                     showHistorySheet = true
                 } label: {
@@ -174,11 +170,11 @@ struct ModProfilesView: View {
                 .help(localization.L(L10n.Mods.tabHistory))
 
                 Button {
-                    presentNewProfileAlert()
+                    showInspector.toggle()
                 } label: {
-                    Label(localization.L(L10n.Profiles.addProfile), systemImage: "plus")
+                    Label(localization.L(L10n.Mods.tabOverview), systemImage: "sidebar.trailing")
                 }
-                .help(localization.L(L10n.Profiles.addProfile))
+                .help(localization.L(L10n.Mods.tabOverview))
             }
 
             if #available(macOS 26.0, *) {
@@ -273,19 +269,32 @@ struct ModProfilesView: View {
         .task { vm.refreshProfileTranslationCoverage() }
         .onAppear(perform: consumePreviewRequest)
         .onChange(of: navigation.pendingProfilePreview) { _, _ in consumePreviewRequest() }
-        .sheet(item: $profileSheet) { request in
-            ProfileDiagnosticsView(
+    }
+
+    // MARK: - Native Right Inspector
+
+    @ViewBuilder
+    private var inspectorContent: some View {
+        if let target = selectedEntry {
+            ProfileInspectorView(
                 viewModel: vm,
                 localization: localization,
-                profile: request.profile,
-                isPresented: Binding(get: { profileSheet != nil },
-                                     set: { if !$0 { profileSheet = nil } }),
-                onOpenTranslation: { folderName in
-                    vm.openTranslation(forFolder: folderName)
+                profile: target.profile,
+                isActive: target.isActive,
+                onActivate: { vm.applyProfile(id: target.id) },
+                onManageMods: {
+                    vm.applyProfile(id: target.id)
                     currentTab = .mods
                 },
-                focus: request.focus
+                onOpenTranslation: { folderName in
+                    vm.navigationStore.openModTranslation(folderName: folderName, returnTo: .profiles)
+                }
             )
+        } else {
+            ContentUnavailableView {
+                Label(localization.L(L10n.Profiles.title), systemImage: "person.2")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -295,22 +304,22 @@ struct ModProfilesView: View {
         let byId = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0) })
 
         return Table(entries, selection: $selection, sortOrder: $sortOrder) {
-            TableColumn(localization.L(L10n.Mods.tableEnabled), value: \.activeRank) { row in
-                Group {
-                    if vm.applyingProfileId == row.id {
-                        ProgressView().controlSize(.mini)
-                    } else if row.isActive {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(AppDesign.Color.installed)
-                            .help(localization.L(L10n.Profiles.active))
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-            }
-            .width(min: 44, ideal: 52, max: 64)
-
             TableColumn(localization.L(L10n.Mods.tableName), value: \.name) { row in
-                HStack(spacing: 6) {
+                HStack(spacing: 7) {
+                    Group {
+                        if vm.applyingProfileId == row.id {
+                            ProgressView().controlSize(.mini)
+                        } else if row.isActive {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(AppDesign.Color.installed)
+                                .help(localization.L(L10n.Profiles.active))
+                        } else {
+                            Image(systemName: "circle")
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .frame(width: 16, alignment: .center)
+
                     Text(row.profile.name)
                         .font(.body.weight(row.isActive ? .semibold : .regular))
                         .lineLimit(1)
@@ -326,53 +335,33 @@ struct ModProfilesView: View {
                     }
                 }
             }
-            .width(min: 180, ideal: 280)
+            .width(min: 200, ideal: 300)
 
             TableColumn(localization.L(L10n.Profiles.colMods), value: \.modCount) { row in
-                Button {
-                    profileSheet = .init(profile: row.profile, focus: .preview)
-                } label: {
-                    Text("\(row.modCount)")
-                        .monospacedDigit()
-                        .foregroundStyle(.primary)
-                }
-                .buttonStyle(.plain)
-                .pointingHandCursor()
-                .help(localization.L(L10n.ProfilePreview.columnHelp))
+                Text("\(row.modCount)")
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
             }
             .width(min: 60, ideal: 80)
 
             TableColumn(localization.L(L10n.Profiles.colIssues), value: \.issueCount) { row in
-                Button {
-                    profileSheet = .init(profile: row.profile, focus: nil)
-                } label: {
-                    HStack(spacing: 4) {
-                        if row.issueCount > 0 {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.caption2)
-                                .foregroundStyle(AppDesign.Color.warning)
-                        }
-                        Text("\(row.issueCount)")
-                            .monospacedDigit()
-                            .foregroundStyle(row.issueCount > 0 ? AppDesign.Color.warning : .secondary)
+                HStack(spacing: 4) {
+                    if row.issueCount > 0 {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(AppDesign.Color.warning)
                     }
+                    Text("\(row.issueCount)")
+                        .monospacedDigit()
+                        .foregroundStyle(row.issueCount > 0 ? AppDesign.Color.warning : .secondary)
                 }
-                .buttonStyle(.plain)
-                .pointingHandCursor()
             }
             .width(min: 60, ideal: 80)
 
             TableColumn(localization.L(L10n.Profiles.colConfigs)) { row in
-                Button {
-                    profileSheet = .init(profile: row.profile, focus: .configs)
-                } label: {
-                    Text(row.configCount > 0 ? "\(row.configCount)" : "—")
-                        .monospacedDigit()
-                        .foregroundStyle(row.hasOrphanConfigs ? AppDesign.Color.warning : .secondary)
-                }
-                .buttonStyle(.plain)
-                .disabled(row.configCount == 0)
-                .pointingHandCursor()
+                Text(row.configCount > 0 ? "\(row.configCount)" : "—")
+                    .monospacedDigit()
+                    .foregroundStyle(row.hasOrphanConfigs ? AppDesign.Color.warning : .secondary)
             }
             .width(min: 60, ideal: 80)
 
@@ -404,16 +393,14 @@ struct ModProfilesView: View {
                 profileContextActions(for: row)
             }
         } primaryAction: { ids in
-            guard ids.count == 1, let id = ids.first, let row = byId[id] else { return }
-            profileSheet = .init(profile: row.profile, focus: .preview)
+            guard ids.count == 1, let id = ids.first else { return }
+            selection = [id]
+            showInspector = true
         }
     }
 
     @ViewBuilder
     private func profileContextActions(for row: ProfileTableEntry) -> some View {
-        Button(localization.L(L10n.ProfilePreview.menuEntry)) {
-            profileSheet = .init(profile: row.profile, focus: .preview)
-        }
         Button(localization.L(L10n.Profiles.rename)) {
             renamingProfile = row.profile
             renameText = row.profile.name
@@ -442,14 +429,15 @@ struct ModProfilesView: View {
         VStack(spacing: 0) {
             Divider()
             HStack {
+                Spacer(minLength: 0)
                 Text(headerSummary)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                Spacer()
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, AppDesign.Spacing.xl)
-            .padding(.vertical, AppDesign.Spacing.xs)
+            .padding(.vertical, 6)
         }
         .background(.bar)
     }
@@ -561,6 +549,7 @@ struct ModProfilesView: View {
     private func consumePreviewRequest() {
         guard let id = navigation.pendingProfilePreview else { return }
         navigation.pendingProfilePreview = nil
-        profileSheet = profiles.first { $0.id == id }.map { .init(profile: $0, focus: .preview) }
+        selection = [id]
+        showInspector = true
     }
 }

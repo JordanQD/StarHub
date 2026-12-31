@@ -1,27 +1,14 @@
 import SwiftUI
 
-/// Ce que deux profils retiennent du `config.json` d'un mod, clé à clé —
-/// l'écran qui rend la divergence *lisible* (spec §7).
-///
-/// **Lecture seule**, délibérément : un bouton « copier cette valeur de A
-/// vers B » ouvrirait un second chemin d'écriture dans les configs ; la spec
-/// exige le premier éprouvé avant d'instruire le second. Le patron vient de
-/// `TranslationRecoveryDiffView` ; le code n'est pas repris — la
-/// comparaison de traduction travaille sur des fichiers plats, celle-ci
-/// sur des arbres à 8 niveaux.
+/// Native macOS Sheet comparing a mod's `config.json` across two profiles (read-only).
 struct ProfileConfigCompareView: View {
     var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     let other: ModProfile
     @Binding var isPresented: Bool
-    /// R4 — dans la feuille d'un profil, la comparaison **remplace** son
-    /// contenu (pas de feuille sur feuille) : pas de taille propre, et le
-    /// bouton du pied ramène à la liste au lieu de fermer.
     var embedded = false
 
-    /// Rempli à l'apparition, jamais au rendu : chaque appel ouvre et
-    /// décode les magasins des deux profils.
     @State private var diffs: [ConfigKeyDiff] = []
     @State private var unparseable = false
     @State private var missing = false
@@ -31,26 +18,41 @@ struct ProfileConfigCompareView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(format: localization.L(L10n.Mods.profileConfigDiffTitle),
-                            mod.name, activeName, other.name))
-                    .font(AppDesign.Font.headline(.semibold))
-                Text(localization.L(L10n.Mods.profileConfigDiffNote))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: localization.L(L10n.Mods.profileConfigDiffTitle),
+                                mod.name, activeName, other.name))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(localization.L(L10n.Mods.profileConfigDiffNote))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
             }
-            .padding(20)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
 
             Divider()
 
             if missing {
-                centered(localization.L(L10n.Mods.profileConfigDiffMissing))
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Mods.profileConfigDiffMissing), systemImage: "doc.questionmark")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if unparseable {
-                centered(localization.L(L10n.Mods.profileConfigDiffUnparseable))
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Mods.profileConfigDiffUnparseable), systemImage: "exclamationmark.triangle")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if diffs.isEmpty {
-                centered(localization.L(L10n.Mods.profileConfigDiffNone))
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Mods.profileConfigDiffNone), systemImage: "checkmark.circle")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ConfigDiffList(localization: localization, diffs: diffs, nameA: activeName, nameB: other.name)
             }
@@ -59,17 +61,18 @@ struct ProfileConfigCompareView: View {
 
             HStack {
                 Spacer()
-                Button(embedded ? "‹ " + localization.L(L10n.Main.navBack) : localization.L(L10n.Main.ok)) {
+                Button(embedded ? "‹ " + localization.L(L10n.Main.navBack) : localization.L(L10n.Main.close)) {
                     isPresented = false
                 }
-                .keyboardShortcut(.defaultAction)
+                .keyboardShortcut(.cancelAction)
             }
-            .padding(16)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
-        .frame(width: embedded ? nil : 720, height: embedded ? nil : 540)
+        .frame(minWidth: embedded ? nil : 680, idealWidth: embedded ? nil : 720,
+               minHeight: embedded ? nil : 480, idealHeight: embedded ? nil : 540)
         .onAppear {
-            // Rien mémorisé d'un côté : ce n'est ni une erreur ni un diff —
-            // l'écran le dit, il ne l'invente pas.
             guard let active = vm.modProfiles.first(where: { $0.id == vm.activeProfileId }),
                   vm.profileConfigText(mod: mod, profile: active) != nil,
                   vm.profileConfigText(mod: mod, profile: other) != nil else {
@@ -82,17 +85,5 @@ struct ProfileConfigCompareView: View {
                 unparseable = true
             }
         }
-    }
-
-    private func centered(_ text: String) -> some View {
-        VStack {
-            Spacer()
-            Text(text)
-                .font(AppDesign.Font.caption)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
     }
 }

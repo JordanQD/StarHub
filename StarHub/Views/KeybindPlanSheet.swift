@@ -63,15 +63,21 @@ struct KeybindPlanSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+        VStack(spacing: 0) {
             header
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
+            Divider()
             content
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
             footer
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
         }
-        .padding(AppDesign.Spacing.lg)
-        .frame(minWidth: 520, idealWidth: 640, minHeight: 420, idealHeight: 560)
+        .frame(minWidth: 540, idealWidth: 640, minHeight: 420, idealHeight: 540)
         .onAppear {
             refreshEnvironment()
             if service.state != .applying { recompute() }
@@ -79,8 +85,6 @@ struct KeybindPlanSheet: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refreshEnvironment()
         }
-        // Un scan qui se termine sous un plan prêt (ou pas encore calculé)
-        // le rendrait périmé : recalcul. Un verdict affiché reste affiché.
         .onChange(of: scanService.isScanning) { _, scanning in
             guard !scanning else { return }
             switch service.state {
@@ -91,9 +95,11 @@ struct KeybindPlanSheet: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+        HStack(spacing: AppDesign.Spacing.md) {
             Text(localization.L(L10n.KeybindPlan.title))
-                .font(AppDesign.Font.headline(.semibold))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
             Picker(localization.L(L10n.KeybindPlan.title), selection: $mode) {
                 Text(localization.L(L10n.KeybindPlan.modeConflicts)).tag(KeybindPlanMode.conflictsOnly)
                 Text(localization.L(L10n.KeybindPlan.modeFull)).tag(KeybindPlanMode.fullLayout)
@@ -108,11 +114,15 @@ struct KeybindPlanSheet: View {
 
     @ViewBuilder private var content: some View {
         if scanService.report == nil {
-            message(localization.L(scanService.isScanning ? L10n.Keybinds.scanning : L10n.KeybindPlan.noReport))
+            ContentUnavailableView {
+                Label(localization.L(scanService.isScanning ? L10n.Keybinds.scanning : L10n.KeybindPlan.noReport),
+                      systemImage: "keyboard")
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             switch service.state {
             case .idle, .computing, .applying:
-                ProgressView().controlSize(.small)
+                ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .ready(let plan):
                 planList(plan)
@@ -122,16 +132,22 @@ struct KeybindPlanSheet: View {
                 verdict(counted(L10n.KeybindPlan.undone, result.restored, skipped: result.skipped.count),
                         skipped: result.skipped)
             case .failed(let failure):
-                statusRow(icon: "exclamationmark.triangle.fill", color: AppDesign.Color.warning,
-                          text: KeybindPlanText.failure(failure, localization.L))
+                Form {
+                    Section {
+                        statusRow(icon: "exclamationmark.triangle.fill", color: AppDesign.Color.warning,
+                                  text: KeybindPlanText.failure(failure, localization.L))
+                    }
+                }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
             }
         }
     }
 
     private func planList(_ plan: KeybindPlan) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                if plan.moves.isEmpty {
+        Form {
+            if plan.moves.isEmpty {
+                Section {
                     if plan.unmovable.isEmpty {
                         statusRow(icon: "checkmark.circle.fill", color: AppDesign.Color.success,
                                   text: localization.L(mode == .fullLayout ? L10n.KeybindPlan.emptyFull
@@ -140,104 +156,94 @@ struct KeybindPlanSheet: View {
                         statusRow(icon: AppDesign.Status.info.symbol, color: .secondary,
                                   text: localization.L(L10n.KeybindPlan.noneMovable))
                     }
-                } else {
-                    Text(String(format: localization.L(L10n.KeybindPlan.moves), plan.moves.count))
-                        .font(AppDesign.Font.footnote(.semibold)).foregroundColor(.secondary)
+                }
+            } else {
+                Section(String(format: localization.L(L10n.KeybindPlan.moves), plan.moves.count)) {
                     ForEach(plan.moves) { move in
                         KeybindPlanRow(move: move, isIncluded: inclusion(move.id),
                                        hasCorrection: familyStore.families[move.modID] != nil,
                                        localize: localization.L) { setFamily($0, for: move.modID) }
                     }
                 }
-                if !plan.unmovable.isEmpty {
-                    unmovableGroup(plan)
+            }
+
+            if !plan.unmovable.isEmpty {
+                Section {
+                    DisclosureGroup(isExpanded: Binding(get: { unmovableExpanded ?? plan.moves.isEmpty },
+                                                        set: { unmovableExpanded = $0 })) {
+                        ForEach(plan.unmovable, id: \.rowID) { setting in
+                            KeybindPlanUnmovableRow(setting: setting,
+                                                    hasCorrection: familyStore.families[setting.modID] != nil,
+                                                    localize: localization.L) { setFamily($0, for: setting.modID) }
+                        }
+                    } label: {
+                        Text(String(format: localization.L(L10n.KeybindPlan.unmovable), plan.unmovable.count))
+                            .font(.body.weight(.medium))
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.trailing, AppDesign.Spacing.sm)
         }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
     }
 
-    private func unmovableGroup(_ plan: KeybindPlan) -> some View {
-        DisclosureGroup(isExpanded: Binding(get: { unmovableExpanded ?? plan.moves.isEmpty },
-                                            set: { unmovableExpanded = $0 })) {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                ForEach(plan.unmovable, id: \.rowID) { setting in
-                    KeybindPlanUnmovableRow(setting: setting,
-                                            hasCorrection: familyStore.families[setting.modID] != nil,
-                                            localize: localization.L) { setFamily($0, for: setting.modID) }
-                }
-            }
-            .padding(.top, AppDesign.Spacing.xs)
-        } label: {
-            Text(String(format: localization.L(L10n.KeybindPlan.unmovable), plan.unmovable.count))
-                .font(AppDesign.Font.body(.semibold))
-        }
-        .padding(.top, AppDesign.Spacing.xs)
-    }
-
-    /// Le verdict d'une application ou d'une annulation, chaque mod sauté
-    /// nommé avec sa raison, puis ce que la nouvelle analyse a trouvé.
     private func verdict(_ summary: String, skipped: [KeybindPlanService.Skip]) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+        Form {
+            Section {
                 statusRow(icon: skipped.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
                           color: skipped.isEmpty ? AppDesign.Color.success : AppDesign.Color.warning,
                           text: summary)
                 ForEach(Array(skipped.enumerated()), id: \.offset) { _, skip in
                     Text("· " + KeybindPlanText.skip(skip, name: modName(skip.folderName), localization.L))
-                        .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 KeybindPlanRemaining(report: scanService.report, isScanning: scanService.isScanning,
                                      localization: localization)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
     }
 
     // MARK: - Pied
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-            // « Jeu ouvert » ne vaut que tant qu'il l'est : `gameRunning` est
-            // relu au retour dans l'app, le refus s'efface avec lui.
             if let refusal = service.refusal, refusal != .gameRunning || gameRunning {
                 Text(KeybindPlanText.failure(refusal, localization.L))
-                    .font(AppDesign.Font.footnote).foregroundColor(AppDesign.Color.warning)
+                    .font(.caption)
+                    .foregroundStyle(AppDesign.Color.warning)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            SplitRow(spacing: AppDesign.Spacing.sm) {
+            HStack(spacing: AppDesign.Spacing.sm) {
+                if canUndo {
+                    Button(localization.L(L10n.KeybindPlan.undo), action: undo)
+                        .disabled(gameRunning || busy)
+                        .help(localization.L(L10n.KeybindPlan.undoHint))
+                }
+                if showsRecompute {
+                    Button(localization.L(L10n.KeybindPlan.recompute), action: recompute)
+                        .disabled(scanService.report == nil || scanService.isScanning)
+                }
                 if let motive = disabledMotive {
                     Text(motive)
-                        .font(AppDesign.Font.footnote).foregroundColor(.secondary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }
-            } trailing: {
-                footerButtons
+                Spacer()
+                Button(localization.L(L10n.KeybindPlan.close)) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                if readyMoves?.isEmpty == false {
+                    Button(localization.L(L10n.KeybindPlan.apply), action: apply)
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(!canApply)
+                        .help(localization.L(L10n.KeybindPlan.applyHint))
+                }
             }
-        }
-    }
-
-    @ViewBuilder private var footerButtons: some View {
-        if canUndo {
-            Button(localization.L(L10n.KeybindPlan.undo), action: undo)
-                .buttonStyle(.bordered).focusRing()
-                .disabled(gameRunning || busy)
-                .help(localization.L(L10n.KeybindPlan.undoHint))
-        }
-        if showsRecompute {
-            Button(localization.L(L10n.KeybindPlan.recompute), action: recompute)
-                .buttonStyle(.bordered).focusRing()
-                .disabled(scanService.report == nil || scanService.isScanning)
-        }
-        Button(localization.L(L10n.KeybindPlan.close)) { dismiss() }
-            .keyboardShortcut(.cancelAction)
-        if readyMoves?.isEmpty == false {
-            Button(localization.L(L10n.KeybindPlan.apply), action: apply)
-                .buttonStyle(.borderedProminent).focusRing()
-                .disabled(!canApply)
-                .help(localization.L(L10n.KeybindPlan.applyHint))
         }
     }
 
