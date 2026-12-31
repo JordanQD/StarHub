@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct BenchmarkPlanTests {
     private func ids() -> () -> String { var n = 0; return { n += 1; return "r\(n)" } }

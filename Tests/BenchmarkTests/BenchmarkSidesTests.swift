@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct BenchmarkSidesTests {
     private func mod(_ f: String, id: String, enabled: Bool = true, version: String = "1.0",

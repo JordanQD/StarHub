@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 12 du plan P2b — le client LLM local : completion, prompt gardé,
 /// retry unique sur marques dures. Zéro vrai réseau : tout passe par un

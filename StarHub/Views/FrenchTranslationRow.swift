@@ -38,7 +38,7 @@ struct FrenchTranslationSection<Content: View>: View {
 
 /// Native grouped `Form` row for one mod and its Nexus translation hits.
 struct FrenchTranslationRow: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     let candidate: FrenchTranslationSweep.Candidate
@@ -237,7 +237,7 @@ struct FrenchTranslationRow: View {
 
 /// Dismissed Nexus translation hits, collapsible inside `Form().formStyle(.grouped)`.
 struct DismissedTranslationHits: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var isOpen = false
 

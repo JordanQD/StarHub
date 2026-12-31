@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// N-11 — un refus mène aux Réglages seulement quand sa cause s'y règle.
 struct TranslationAssistFailureTests {

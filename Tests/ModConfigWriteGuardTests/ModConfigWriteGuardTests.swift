@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C4-T6 — la règle qui décide si l'éditeur peut écrire `config.json`.
 ///

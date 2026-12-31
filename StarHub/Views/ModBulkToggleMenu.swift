@@ -4,7 +4,7 @@ import SwiftUI
 struct ModBulkToggleMenu: View {
     let scoped: [ModItem]
     let selected: [ModItem]
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var target: Bool?
     @State private var showsHistory = false

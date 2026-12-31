@@ -29,7 +29,7 @@ import AppKit
 ///   recalculer les conflits (logique de scanner dupliquée), et ses touches
 ///   ouvrent l'éditeur d'un autre onglet sous la feuille. Liste seule.
 struct KeybindPlanSheet: View {
-    let viewModel: StarHubTHViewModel
+    let viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// `ObservableObject`, pas `@Observable` : sans `@ObservedObject`, le
     /// rapport rescanné après l'application ne redessinerait pas la feuille.
@@ -54,7 +54,7 @@ struct KeybindPlanSheet: View {
     /// rien (le service a sa propre garde, celle-ci grise les boutons).
     @State private var busy = false
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore) {
         self.viewModel = viewModel
         self.localization = localization
         self.scanService = viewModel.keybindScanService

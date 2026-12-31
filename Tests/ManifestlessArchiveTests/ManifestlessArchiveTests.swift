@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les quatre formes viennent d'archives réelles, téléchargées depuis Nexus.
 struct ManifestlessArchiveTests {

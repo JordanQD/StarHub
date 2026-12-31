@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModImpactScoreTests {
     private func inGame(_ source: String, day: Double, version: String?, fps: Double, spike: Double,

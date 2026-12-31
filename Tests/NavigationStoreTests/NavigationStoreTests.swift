@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état de **navigation** (chantier « vider le VM de son état publié »,
 /// cadrage P8) : les poses inertes se relisent telles quelles, et les deux

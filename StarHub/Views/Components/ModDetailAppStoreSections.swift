@@ -411,7 +411,7 @@ struct ModDetailDescriptionSection: View {
     let author: String
     let nexusURL: URL?
     let supportURL: URL?
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @State private var expanded = false

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce que la page des sauvegardes montre : des mods, pas une liste plate.
 /// Sur un parc réel, 1 494 sauvegardes s'y déversaient d'un bloc.

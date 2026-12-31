@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct NexusRequestBuilderTests {
     // MARK: - isValidModId — garde contre le path traversal / l'injection d'URL

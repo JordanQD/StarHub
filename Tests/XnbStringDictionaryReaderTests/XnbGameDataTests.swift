@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les schémas `Data/Objects` et `Data/BigCraftables` contre les fichiers
 /// réels du jeu installé : chaque entrée lue, fichier consommé jusqu'au

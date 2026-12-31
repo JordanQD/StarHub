@@ -9,7 +9,7 @@ enum UltraSmoothMeasureLive {
     /// benchmark). Ne bloque jamais le lancement. Rend l'avertissement à
     /// montrer à côté du bouton, ou `nil`.
     @discardableResult
-    static func beforeMeasure(_ viewModel: StarHubTHViewModel) -> String? {
+    static func beforeMeasure(_ viewModel: StarHubViewModel) -> String? {
         let loc = viewModel.localization
         let text: String
         switch UltraSmoothMeasureSetting.beforeMeasure(mods: viewModel.mods, gameDir: viewModel.gameDir,
@@ -31,7 +31,7 @@ enum UltraSmoothMeasureLive {
     /// À la sortie du jeu, et à l'apparition de la fenêtre (reprise après un
     /// plantage). `exitedAt` : le jeu est vu fermé depuis ce moment ; un
     /// lancement de mesure postérieur fait attendre la sortie suivante.
-    static func afterGameExit(_ viewModel: StarHubTHViewModel, exitedAt: Date) {
+    static func afterGameExit(_ viewModel: StarHubViewModel, exitedAt: Date) {
         let loc = viewModel.localization
         switch UltraSmoothMeasureSetting.afterMeasure(gameRunning: viewModel.isGameRunning(), exitedAt: exitedAt) {
         case .nothingPending, .notYet, .alreadyOriginal:

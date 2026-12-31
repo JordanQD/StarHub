@@ -8,7 +8,7 @@ import SwiftUI
 /// Fermer en cours de route ne perd rien : chaque résultat est persisté dès
 /// qu'il arrive, avant tout le reste (spec §8.4).
 struct TranslationBatchView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     let locale: String
@@ -73,7 +73,7 @@ struct TranslationBatchView: View {
 
     /// Trois causes de coupure, trois phrases : un quota épuisé se règle chez
     /// DeepL, un rythme refusé en attendant, une clé refusée dans les réglages.
-    private func batchStopMessage(_ stop: StarHubTHViewModel.BatchReport.FallbackStop) -> String {
+    private func batchStopMessage(_ stop: StarHubViewModel.BatchReport.FallbackStop) -> String {
         switch stop {
         case .quotaExhausted: L10n.Mods.translationBatchQuota
         case .rateLimited: L10n.Mods.translationBatchRateLimited
@@ -94,7 +94,7 @@ struct TranslationBatchView: View {
 
     // MARK: - En cours
 
-    private func progressView(_ progress: StarHubTHViewModel.BatchProgress) -> some View {
+    private func progressView(_ progress: StarHubViewModel.BatchProgress) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
             Text(String(format: localization.L(L10n.Mods.translationBatchProgress),
@@ -110,7 +110,7 @@ struct TranslationBatchView: View {
 
     // MARK: - Rapport
 
-    private func reportView(_ report: StarHubTHViewModel.BatchReport) -> some View {
+    private func reportView(_ report: StarHubViewModel.BatchReport) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(format: localization.L(L10n.Mods.translationBatchReport),
                         Int64(report.translated), Int64(report.refusedRowIDs.count),

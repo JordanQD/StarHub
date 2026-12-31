@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 §7 — la machine pure du pilotage : transitions, watchdog, reprise.
 @Suite struct GuidedPilotPlanTests {

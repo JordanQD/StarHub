@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C2-T4 §5 — la branche `.overwriteWithBackup` de `install` est le seul
 /// instant où l'ancien dossier et la source neuve coexistent : c'est là que

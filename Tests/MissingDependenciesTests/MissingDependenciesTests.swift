@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T1 — dépendances absentes du disque, prêtes à installer. Le cas réel du
 /// parc (2026-10-02) : `[QF] Personal Effects`, en pause, exige

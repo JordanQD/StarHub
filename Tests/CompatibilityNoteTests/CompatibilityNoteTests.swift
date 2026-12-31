@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les cas viennent de descriptions Nexus réelles, passées dans le vrai
 /// `DescriptionBlockParser` le 2026-08-29.

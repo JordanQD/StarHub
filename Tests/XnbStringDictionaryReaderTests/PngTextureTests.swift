@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le lecteur de PNG des planches de mods (B6-D3) : PNG fabriqués par
 /// `CGImageDestination` — aucune donnée de jeu ni de mod dans le dépôt.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'exigence qui contraint tout l'écran : une sauvegarde peut être la seule
 /// copie d'un fichier écrit par l'utilisateur.

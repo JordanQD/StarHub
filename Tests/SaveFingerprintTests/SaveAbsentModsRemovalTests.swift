@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T10 — suppression des clés smapi/mod-data des mods disparus.
 /// Forme mesurée sur Zofia (2026-09-23), 35/35 items réguliers.

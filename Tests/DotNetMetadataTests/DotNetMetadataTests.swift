@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le lecteur de métadonnées .NET (**C4-T11 suite**) : ce que
 /// `tools/gmcm_options.py` extrait avec dnfile, lu **en app** pour que les

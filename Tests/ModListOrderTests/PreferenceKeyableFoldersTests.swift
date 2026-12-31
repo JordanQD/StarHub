@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X74 — quels dossiers une préférence peut désigner. La question n'est pas
 /// « quelles identités sont installées » (à quoi `flattenedMods` répond) mais

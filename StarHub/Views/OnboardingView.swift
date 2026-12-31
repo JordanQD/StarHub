@@ -3,9 +3,9 @@ import SwiftUI
 /// Le guide de premier lancement : sheet modale en huit étapes.
 /// Présentation pure — chaque étape appelle des actions existantes du
 /// ViewModel ou embarque une section de Réglages existante. Rien de neuf
-/// n'entre dans `StarHubTHViewModel` (règle F1-T2).
+/// n'entre dans `StarHubViewModel` (règle F1-T2).
 struct OnboardingView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var smapiInstaller: SmapiInstaller
     @State private var step: OnboardingStep = .welcome
@@ -18,7 +18,7 @@ struct OnboardingView: View {
     /// `onboardingCompleted`.
     let onFinish: () -> Void
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, onFinish: @escaping () -> Void) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, onFinish: @escaping () -> Void) {
         self.viewModel = viewModel
         self.localization = localization
         self.smapiInstaller = viewModel.smapiInstaller

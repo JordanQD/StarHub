@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'éditeur range les réglages comme le menu en jeu (GMCM ou
 /// ModernConfigMenu) : mêmes sections, même ordre. Ce que le menu ne montre

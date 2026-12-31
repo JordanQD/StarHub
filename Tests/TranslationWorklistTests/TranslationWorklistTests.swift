@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 private func mod(_ name: String, languages: [String] = ["en", "fr"], enabled: Bool = true) -> ModItem {
     ModItem(uniqueId: "a.\(name)", name: name, folderName: name, version: "1.0.0",

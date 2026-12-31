@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Référence partagée avec la sonde (C#, `ComparableGuardsParityTests`) :
 /// pour chaque minute de la fixture, la raison que les gardes de l'app

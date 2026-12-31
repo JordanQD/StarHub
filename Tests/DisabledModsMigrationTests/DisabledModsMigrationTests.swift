@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La migration one-shot `Mods_disabled/` → préfixe point (REFACTORING §6,
 /// domaine Scan). Chaque mécanisme — drapeau, déplacement, junk ignoré,

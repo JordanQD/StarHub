@@ -6,7 +6,7 @@ import SwiftUI
 /// dans le parc. Le texte suit la sévérité mesurée : ce contenu dort, il
 /// n'est pas cassé (réinstaller le mod le récupère).
 struct SaveAbsentModsSection: View {
-    let vm: StarHubTHViewModel
+    let vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
 

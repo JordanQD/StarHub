@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 private func date(_ iso: String) -> Date {
     let f = DateFormatter()

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La règle de cadrage décide de ce que la liste montre **et** de ce sur quoi
 /// « Tout activer » agit (X57) : une divergence entre les deux fait basculer des

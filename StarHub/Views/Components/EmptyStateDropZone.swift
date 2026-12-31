@@ -8,7 +8,7 @@ import SwiftUI
 // Intégré dans ModListView.swift dans la branche `if vm.scanStore.mods.isEmpty`.
 
 struct EmptyStateDropZone: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onInstall: () -> Void
     @State private var isHovered = false

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'ordre de la liste des mods, demandé le 2026-08-26 : **alphabétique
 /// unique**, packs et mods simples mêlés. Le tri d'origine (`scanMods`) faisait

@@ -11,9 +11,8 @@ extension ModListView {
 
     @ToolbarContentBuilder
     func modListToolbar(display: [ModItem], selected: [ModItem], selectedEntries: [ModItem],
-                        showsFilters: Binding<Bool>, showsLabels: Bool) -> some ToolbarContent {
-        presentationItems(showsLabels: showsLabels)
-        if listLayout == .grid { ToolbarItem { sortPicker } }
+                        showsFilters: Binding<Bool>) -> some ToolbarContent {
+        ToolbarItem { groupingPicker }
         if #available(macOS 26.1, *) {
             ToolbarItem { filterToggleButton(showsFilters: showsFilters) }
                 .visibilityPriority(.high)
@@ -80,57 +79,12 @@ extension ModListView {
     }
 
     @ToolbarContentBuilder
-    private func presentationItems(showsLabels: Bool) -> some ToolbarContent {
-        if listLayout == .grid {
-            ToolbarItem { layoutPicker(showsLabels: showsLabels) }
-            ToolbarItem { groupingPicker }
-        } else {
-            ToolbarItemGroup {
-                layoutPicker(showsLabels: showsLabels)
-                if !showsLabels { groupingPicker }
-            }
-        }
-    }
-
-    @ToolbarContentBuilder
     private func sharingAndSearchItems(selected: [ModItem]) -> some ToolbarContent {
         ToolbarItem {
             ModListShareButton(selected: selected, viewModel: vm, localization: localization)
         }
         if #available(macOS 26.0, *) {
             DefaultToolbarItem(kind: .search, placement: .automatic)
-        }
-    }
-
-    @ViewBuilder
-    private func layoutPicker(showsLabels: Bool) -> some View {
-        let title = localization.L(L10n.Mods.layoutTitle)
-        let grid = localization.L(L10n.Mods.layoutGrid)
-        let list = localization.L(L10n.Mods.layoutList)
-        if showsLabels {
-            Menu {
-                Picker(title, selection: $listLayout) {
-                    Label(grid, systemImage: "square.grid.2x2").tag(ModsListLayout.grid)
-                    Label(list, systemImage: "list.bullet").tag(ModsListLayout.list)
-                }
-                .pickerStyle(.inline)
-                if listLayout == .list {
-                    Divider()
-                    groupingPicker
-                }
-            } label: {
-                Label(title, systemImage: listLayout == .grid ? "square.grid.2x2" : "list.bullet")
-            }
-            .help(title)
-        } else {
-            Picker(title, selection: $listLayout) {
-                Image(systemName: "square.grid.2x2").accessibilityLabel(grid).tag(ModsListLayout.grid)
-                Image(systemName: "list.bullet").accessibilityLabel(list).tag(ModsListLayout.list)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .help(title)
         }
     }
 

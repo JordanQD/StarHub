@@ -15,7 +15,7 @@ struct ProfileRow: View {
     /// La mesure est en cours : un témoin, plutôt qu'un chiffre qui monterait
     /// sous les yeux de l'utilisateur.
     let isMeasuringTranslation: Bool
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onApply: () -> Void
     let onManage: () -> Void

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// E2-T1 — le rapport de modlist exportable : les anomalies en tête, une
 /// ligne par mod, deux formats (Markdown compact à coller, HTML complet à

@@ -3,7 +3,7 @@ import Foundation
 /// R2 (audit UX 2026-10-16) — le journal SMAPI dont dérivent les lignes des
 /// Alertes et la carte Santé, dit de la même façon des deux côtés : sa date,
 /// et son âge quand il est périmé (écrit avant la session de l'app, voir
-/// `StarHubTHViewModel.smapiLogStale`).
+/// `StarHubViewModel.smapiLogStale`).
 ///
 /// Les deux formats suivent la **langue de l'app** (`locale`), pas celle du
 /// système : `Text(date, style: .relative)` du badge « Log périmé » parlait

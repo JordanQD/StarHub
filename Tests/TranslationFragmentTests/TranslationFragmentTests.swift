@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce qu'une sélection de l'anglais a le droit d'être avant de partir chez un
 /// service de traduction.

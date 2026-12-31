@@ -1,4 +1,34 @@
-MIT License
+MIT Non-Commercial License (MIT-NC)
+
+Copyright (c) 2026 JordanQD
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software for strictly non-commercial purposes, including without
+limitation the rights to use, copy, modify, merge, publish, and distribute
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. Non-Commercial Use Only: The Software and any derivative works thereof may
+   not be used for commercial purposes, sold, sublicensed for commercial gain,
+   or used to train, fine-tune, or evaluate commercial AI/ML models or services
+   without prior written permission from the copyright holder.
+2. Attribution: The above copyright notice and this permission notice shall be
+   included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Upstream Notice (Original Portions)
+
+This project includes portions derived from StarHubTH / StarHubFR, which are
+licensed under the original MIT License:
 
 Copyright (c) 2026 AppleBoiy
 

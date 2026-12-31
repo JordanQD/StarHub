@@ -9,12 +9,12 @@ import SwiftUI
 struct DiscoverView: View {
     @Environment(\.openSettings) private var openSettings
 
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @AppStorage("discoveryHideInstalled") private var hideInstalled = false
     @State private var searchText = ""
     @State private var searchFocusRequest = 0
-    @State private var detailRow: StarHubTHViewModel.DiscoveryRow?
+    @State private var detailRow: StarHubViewModel.DiscoveryRow?
     @Binding var section: ModCatalog.SectionKind?
 
     var body: some View { content }
@@ -257,7 +257,7 @@ struct DiscoverView: View {
     }
 
     /// Adapte une ligne de la vitrine aux valeurs qu'attend `ModCard`.
-    private func card(_ row: StarHubTHViewModel.DiscoveryRow) -> some View {
+    private func card(_ row: StarHubViewModel.DiscoveryRow) -> some View {
         let lang = vm.activeTranslationLanguage
         let hasLangTag = row.hit.tags.contains {
             $0.caseInsensitiveCompare(lang.nexusTag) == .orderedSame
@@ -326,9 +326,9 @@ private struct ProminentButton: ViewModifier {
 
 /// La fiche éclair (spec §7.2) : sheet, jamais un état global.
 struct DiscoveryDetailSheet: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
-    let row: StarHubTHViewModel.DiscoveryRow
+    let row: StarHubViewModel.DiscoveryRow
     @Environment(\.dismiss) private var dismiss
 
     /// L'onglet **Files** directement : c'est là qu'on va quand on ouvre la

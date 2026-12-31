@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Lecteur typé guidé par schéma : chaque règle du format
 /// (`ContentReader` / `ReflectiveReader`) testée sur un XNB fabriqué.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T8/A1-T6 — le scanneur et la résolution d'empreintes de sauvegarde.
 ///

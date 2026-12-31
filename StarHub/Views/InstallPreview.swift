@@ -4,7 +4,7 @@ import SwiftUI
 struct InstallPreview: View {
     let zipModInfo: ZipModInfo
     let installer: ModZipInstaller
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var tempDir: URL?
     @Binding var isInstalling: Bool
@@ -415,7 +415,7 @@ struct InstallPreview: View {
 /// in-pack / missing) with optional Nexus link.
 struct DependencyRow: View {
     let entry: InstallPreview.DepEntry
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -527,7 +527,7 @@ struct DependencyRow: View {
 struct ConflictRow: View {
     let conflict: ModConflict
     @Binding var resolution: ConflictResolution
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -579,7 +579,7 @@ struct DetectedModRow: View {
     let onSelectionChange: (InstallSelection) -> Void
     let existingMods: [ModItem]
     var tempDir: URL? = nil
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @State private var showDetails = false

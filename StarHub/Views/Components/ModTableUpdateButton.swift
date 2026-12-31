@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ModTableUpdateButton: View {
     let pending: PendingModUpdates.Pending
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     let localization: LocalizationStore
 
     var body: some View {

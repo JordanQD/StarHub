@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DuplicateSaveSheet: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     @Environment(\.dismiss) var dismiss
@@ -9,7 +9,7 @@ struct DuplicateSaveSheet: View {
     @State private var newName: String
     @State private var newFarm: String
     
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, save: SaveGameInfo) {
+    init(vm: StarHubViewModel, localization: LocalizationStore, save: SaveGameInfo) {
         self.localization = localization
         self.vm = vm
         self.save = save
@@ -59,7 +59,7 @@ struct DuplicateSaveSheet: View {
 }
 
 struct BranchBackupSheet: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let backup: SaveBackup
     @Environment(\.dismiss) var dismiss
@@ -67,7 +67,7 @@ struct BranchBackupSheet: View {
     @State private var newName: String
     @State private var newFarm: String
     
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, backup: SaveBackup) {
+    init(vm: StarHubViewModel, localization: LocalizationStore, backup: SaveBackup) {
         self.localization = localization
         self.vm = vm
         self.backup = backup

@@ -7,7 +7,7 @@ import SwiftUI
 /// les liens comptent ici. Un citant livré dans la même archive est mis à
 /// jour avec sa cible, il n'est pas cité.
 struct HiddenCodeUpdateWarning: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let detectedMods: [DetectedMod]
 

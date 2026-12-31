@@ -3,7 +3,7 @@ import Foundation
 /// P5-9 — ce que la rangée d'un profil lit et déclenche. La règle vit dans
 /// `ProfileAnomaly` (Core) ; ceci la nourrit et appelle les remèdes qui
 /// existaient déjà. Hors du fichier du ViewModel (règle F1-T2).
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     func profileAnomaly(for profile: ModProfile) -> ProfileAnomaly? {
         let store = profilesStore
         return ProfileAnomaly.of(profileId: profile.id, isActive: store.activeProfileId == profile.id,

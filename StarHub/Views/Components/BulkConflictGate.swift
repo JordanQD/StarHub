@@ -8,7 +8,7 @@ import SwiftUI
 /// Même patron que `conflictActivationGate` : l'alerte n'active rien
 /// d'elle-même — confirmer reprend le geste, annuler le clôt sans renommer.
 extension View {
-    func bulkConflictGate(vm: StarHubTHViewModel) -> some View {
+    func bulkConflictGate(vm: StarHubViewModel) -> some View {
         let store = vm.bulkConflictGate
         let localization = vm.localization
         return alert(
@@ -33,7 +33,7 @@ extension View {
 /// fichiers Content Patcher (A5-T4) dit quels assets elle se dispute.
 enum BulkConflictSummary {
     @MainActor
-    static func text(_ pending: BulkConflictGateStore.Pending, vm: StarHubTHViewModel) -> String {
+    static func text(_ pending: BulkConflictGateStore.Pending, vm: StarHubViewModel) -> String {
         let localization = vm.localization
         let limit = 3
         let names = Dictionary(vm.mods.flattenedMods.map { ($0.folderName, $0.name) },

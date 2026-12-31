@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les paires connues d'avance rejoignent les déclarées et les observées :
 /// même filtrage (les deux actifs), même écartement par l'utilisateur.

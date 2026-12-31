@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce qu'un lot de pré-traduction retient de chaque ligne, et quand il
 /// s'arrête.

@@ -17,7 +17,7 @@ struct FolderArchiveRequest: Identifiable {
     /// Tout `Mods/`, mods en pause compris : un mod en pause est un dossier
     /// `.X` dans `Mods/`, et `zip -r .` l'emporte comme les autres.
     @MainActor
-    static func mods(from viewModel: StarHubTHViewModel, _ localization: LocalizationStore) -> FolderArchiveRequest? {
+    static func mods(from viewModel: StarHubViewModel, _ localization: LocalizationStore) -> FolderArchiveRequest? {
         guard !viewModel.gameDir.isEmpty else { return nil }
         let mods = viewModel.mods
         let paused = mods.filter { !$0.isEnabled }.count

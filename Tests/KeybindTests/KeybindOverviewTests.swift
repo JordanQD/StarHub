@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C4-T13 — la vue « tous les raccourcis ».
 struct KeybindOverviewTests {

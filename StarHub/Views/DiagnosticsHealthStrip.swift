@@ -6,14 +6,14 @@ import SwiftUI
 /// terminée), et le chemin vers l'onglet Santé. La décision vit dans
 /// `DiagnosticsStripStatus` (Core, testée).
 struct DiagnosticsHealthStrip: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var compact: Bool = false
     // Observé séparément, comme dans `HomeView` : `BisectionRunner` publie
     // son propre état.
     @ObservedObject private var bisection: BisectionRunner
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, compact: Bool = false) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, compact: Bool = false) {
         self.viewModel = viewModel
         self.localization = localization
         self.compact = compact

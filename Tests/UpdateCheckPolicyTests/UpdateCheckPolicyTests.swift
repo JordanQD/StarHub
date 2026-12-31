@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct UpdateCheckPolicyTests {
     /// Le TTL d'A2-T4 : 12 h retenu au cadrage du 2026-08-31.

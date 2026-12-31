@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un zéro ne vaut « tout est à jour » que mesuré par une passe complète,
 /// sans mod resté sans verdict (I, suite de l'audit UX du 2026-10-02).

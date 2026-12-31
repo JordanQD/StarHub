@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X116 — la forme générée par smapi.io depuis SMAPI `d6f868e`
 /// (`MalwareBlacklistConverter`) : entrées par empreinte du DLL d'entrée,

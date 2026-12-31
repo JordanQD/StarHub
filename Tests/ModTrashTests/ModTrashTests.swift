@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X103-B — la corbeille des mods supprimés : nommage, dépôt, remise en
 /// désactivé, purge. Chaque règle ici est un engagement d'interface : la

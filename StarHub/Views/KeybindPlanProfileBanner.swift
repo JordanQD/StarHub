@@ -7,11 +7,11 @@ import SwiftUI
 /// relu) : le bandeau se tait pendant ce scan, le rapport publié étant alors
 /// l'ancien. La croix le masque jusqu'à la bascule suivante.
 struct KeybindPlanProfileBanner: View {
-    let viewModel: StarHubTHViewModel
+    let viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var service: KeybindScanService
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore) {
         self.viewModel = viewModel
         self.localization = localization
         self.service = viewModel.keybindScanService

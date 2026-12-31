@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 private func semverNewer(_ a: String, _ b: String) -> Bool {
     // Simple stub for tests: dotted numeric compare, a > b.

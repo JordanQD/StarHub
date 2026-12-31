@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La lecture des champs d'un `manifest.json` était écrite **trois fois** :
 /// deux fois dans le scan (branche « cache chaud » et branche « lecture

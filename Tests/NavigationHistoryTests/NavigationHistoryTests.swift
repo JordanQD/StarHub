@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// N-00 (audit UX 2026-10-16) : « Retour » et le ✕ d'une fiche suivent une
 /// seule règle. Une fiche ouverte par un saut ramène à la page d'origine ;

@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ces deux calculs commandent le filtre « Problèmes » et les avertissements de
 /// la fiche mod. Un faux positif y envoie chercher une panne qui n'existe pas ;

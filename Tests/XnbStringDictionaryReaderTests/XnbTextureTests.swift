@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le lecteur `Texture2DReader` (B6-C1) : XNB non compressés fabriqués en
 /// mémoire — aucune donnée du jeu dans le dépôt — plus une lecture d'une

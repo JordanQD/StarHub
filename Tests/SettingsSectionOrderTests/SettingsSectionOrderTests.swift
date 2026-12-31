@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'écran Réglages a grossi par ajouts successifs : onze sections de premier
 /// niveau dans leur ordre d'arrivée. La spec de refonte (§6) demande des « sections unifiées,

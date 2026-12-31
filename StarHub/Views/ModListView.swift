@@ -2,17 +2,15 @@ import SwiftUI
 
 // Les enums de cadrage de la liste (`ModFilter`, `FrenchTranslationScope`,
 // `CategoryScope`, `ModSortOrder`) vivent désormais dans
-// `Models/ModListFilters.swift` : ils sont entrés dans `StarHubTHCore` pour
+// `Models/ModListFilters.swift` : ils sont entrés dans `StarHubCore` pour
 // se tester (F1 — voir l'en-tête de ce fichier).
 
 struct ModListView: View {
     @State private var searchPresented = false
     @State private var showsFilters = false
-    @State private var showsToolbarLabels = false
     @State private var trashPlan: ModTrashSelection.Plan?
-    @FocusState private var gridFocused: Bool
 
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// L'onglet affiché, pour les rares endroits d'où la liste **mène
     /// ailleurs** (le badge de profil actif). Même patron que
@@ -23,7 +21,7 @@ struct ModListView: View {
     /// internal : lu par l'extension du panneau (P8, geste A).
     @ObservedObject var listState: ModListState
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>) {
+    init(vm: StarHubViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>) {
         self.localization = localization
         self.vm = vm
         self.listState = vm.modList
@@ -37,19 +35,8 @@ struct ModListView: View {
     /// `private` est file-scopé pour les extensions (P8, geste A).
     var filters: ModListFilters { listState.filters }
 
-    func selectGridMod(_ mod: ModItem, kind: ModListSelection.ClickKind = .plain) {
-        gridFocused = true
-        listState.clickRow(mod.id, kind: kind, viewModel: vm)
-    }
-
     /// A1-T1 — récapitulatif des dépendances requises absentes du disque.
     @State var showMissingDependencies = false
-    /// La grille optionnelle du lot Mods (H-T4). Liste par défaut : 966 mods
-    /// se parcourent en rangées denses. `@AppStorage` suit le patron de
-    /// `discoveryHideInstalled` (`DiscoverView.swift:15`) — c'est une
-    /// habitude de parcours, pas un état de session.
-    enum ModsListLayout: String { case list, grid }
-    @AppStorage("modsListLayout") var listLayout: ModsListLayout = .list
     @AppStorage(UDKey.modListGrouping) var groupingRaw = ModGrouping.none.rawValue   // I-T21
     /// Drives the confirmation dialog when the user picks "Enable All" or
     /// "Disable All" from the bulk-actions menu. `true` = enabling, `false`
@@ -174,42 +161,6 @@ struct ModListView: View {
         return (filtered.count, enabled, disabled, issues, updates)
     }
 
-    /// Les attributs que la carte porte — les mêmes que la rangée de la
-    /// liste, dans le même ordre : anomalie, note, config gardée par le
-    /// profil. Sur la carte ils ne s'ouvrent pas au clic (celui-ci mène à la
-    /// fiche, qui les détaille) ; leur infobulle porte le texte entier.
-    func gridAttributes(for mod: ModItem) -> [CardAttribute] {
-        var attributes: [CardAttribute] = []
-        // La marque de la sonde d'abord : même famille visuelle que la
-        // capsule de la rangée, sur la carte.
-        if mod.isStarHubProbe {
-            attributes.append(CardAttribute(id: "probe",
-                                            systemImage: "gauge.with.dots.needle.67percent",
-                                            tint: AppDesign.Color.accent,
-                                            help: localization.L(L10n.Mods.probeBadgeHelp)))
-        }
-        if let anomaly = vm.anomaly(for: mod) {
-            attributes.append(CardAttribute(id: "anomaly",
-                                            systemImage: "exclamationmark.triangle.fill",
-                                            tint: anomaly.severity == .error ? AppDesign.Color.error : AppDesign.Color.warning,
-                                            help: anomalyReasons(anomaly, vm: vm)))
-        }
-        if let pending = PendingModUpdates.current(vm).pending(for: mod) { attributes.append(CardAttribute( // I-T13
-            id: "update", systemImage: "arrow.up.circle.fill", tint: AppDesign.Color.info,
-            help: String(format: localization.L(L10n.Updates.availableVersion), pending.availableVersion))) }
-        if let note = vm.modNote(for: mod) {
-            attributes.append(CardAttribute(id: "note", systemImage: "note.text", help: note))
-        }
-        if vm.isProfileConfigManaged(mod) {
-            // Même glyphe que la rangée (voir `profileConfigSlot`) : des
-            // curseurs à 10 pt s'y lisaient comme une note.
-            attributes.append(CardAttribute(id: "profileConfig",
-                                            systemImage: "gearshape",
-                                            help: localization.L(L10n.Mods.profileConfigBadge)))
-        }
-        return attributes
-    }
-
     /// L'adresse de la capture Nexus déjà en cache pour ce mod — celle que la
     /// fiche affiche (`nexusCachedExtras`, persisté : 769 de ses 791 entrées
     /// en portent une). Aucun réseau de plus n'est demandé ici : seules les
@@ -247,20 +198,17 @@ struct ModListView: View {
         let filtered = filteredMods
         let scoped = vm.scopedMods(from: filtered, scope: filters.scope)
         let results = displayMods(from: scoped)
-        let tableEntries = listLayout == .list ? makeTableEntries(results) : [:]
-        let display = listLayout == .list ? sortedTableMods(results, entries: tableEntries) : results
+        let tableEntries = makeTableEntries(results)
+        let display = sortedTableMods(results, entries: tableEntries)
         let sections = groupedSections(display)
         let displayIds = sections.isEmpty ? display.map(\.folderName) : ModGroupSections.navigationOrder(sections)
         let selected = listState.selectedMods(vm, order: displayIds)
-        let selectedIDs = Set(selected.map(\.id))
         let visibleTopLevel = sections.isEmpty ? display : sections.filter { !$0.collapsed }.flatMap(\.mods)
-        let tableRows = listLayout == .list ? visibleTopLevel.flatMap { mod in
+        let tableRows = visibleTopLevel.flatMap { mod in
             expandedTablePacks.contains(mod.id)
                 ? [mod] + sortedTableMods(mod.children ?? [], entries: tableEntries) : [mod]
-        } : []
-        let selectedEntries = listLayout == .list
-            ? selectedTableRows(in: tableRows)
-            : selected
+        }
+        let selectedEntries = selectedTableRows(in: tableRows)
         VStack(spacing: 0) {
 
             if showsFilters {
@@ -277,55 +225,23 @@ struct ModListView: View {
                 Divider()
             }
 
-            // ── Scrollable list — ↑ ↓ Début Fin Entrée (ModListView+Keyboard) ──
-            if listLayout == .list && !display.isEmpty {
+            if !display.isEmpty {
                 modTable(display: display, sections: sections, visibleRows: tableRows, entries: tableEntries)
-            } else {
-                GeometryReader { viewport in
-                    ScrollViewReader { proxy in
-                        BackToTopScrollView(localization, bottomContentMargin: 0) {
-                            LazyVStack(alignment: .leading, spacing: AppDesign.Spacing.xxl) {
-                                if display.isEmpty {
-                                    if vm.scanStore.mods.isEmpty {
-                                        EmptyStateDropZone(vm: vm, localization: localization,
-                                                           onInstall: { navigation.showsInstallSheet = true })
-                                            .padding(.top, 40)
-                                    } else {
-                                        ModListFilteredEmptyState(cause: problemKind == nil ? filters.emptyCause : .combined,
-                                                                  filters: filters, localization: localization) {
-                                            listState.filters.clearFiltering()
-                                            problemKind = nil
-                                        }
-                                    }
-                                } else if !sections.isEmpty {
-                                    groupedResults(sections, selectedIDs: selectedIDs)
-                                } else {
-                                    modResults(display, selectedIDs: selectedIDs)
-                                }
-                            }
-                            .padding(.horizontal, AppDesign.Spacing.xl)
-                            .padding(.top, AppDesign.Spacing.lg)
-                            .padding(.bottom, BackToTopButton.reservedHeight)
-                            .frame(maxWidth: .infinity, minHeight: viewport.size.height, alignment: .topLeading)
-                            .background {
-                                if listLayout == .grid {
-                                    Rectangle()
-                                        .fill(.clear)
-                                        .contentShape(Rectangle())
-                                        .onTapGesture { clearModSelection() }
-                                        .accessibilityHidden(true)
-                                }
-                            }
-                        }
-                        .focusable().focusEffectDisabled()
-                        .focused($gridFocused)
-                        .onKeyPress(keys: Self.navigationKeys) {
-                            handleListKey($0, order: displayIds, results: display, proxy: proxy)
-                        }
-                        .onChange(of: filters) { _, _ in proxy.scrollTo(BackToTop.anchor, anchor: .top) }
-                        .onChange(of: groupingRaw) { _, _ in proxy.scrollTo(BackToTop.anchor, anchor: .top) }
-                    }
+            } else if vm.scanStore.mods.isEmpty {
+                ScrollView {
+                    EmptyStateDropZone(vm: vm, localization: localization,
+                                       onInstall: { navigation.showsInstallSheet = true })
+                        .padding(.horizontal, AppDesign.Spacing.xl)
+                        .padding(.top, 40)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ModListFilteredEmptyState(cause: problemKind == nil ? filters.emptyCause : .combined,
+                                          filters: filters, localization: localization) {
+                    listState.filters.clearFiltering()
+                    problemKind = nil
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -342,11 +258,9 @@ struct ModListView: View {
                 .opacity(0)
                 .accessibilityHidden(true)
         }
-        .background { ModListToolbarDisplayMode(showsLabels: $showsToolbarLabels) }
         .toolbar {
             modListToolbar(display: display, selected: selected, selectedEntries: selectedEntries,
-                           showsFilters: $showsFilters,
-                           showsLabels: showsToolbarLabels)
+                           showsFilters: $showsFilters)
         }
         .itemConfirmationDialog(
             localization.plural(L10n.Mods.trashSelectionTitle, trashPlan?.trashable.count ?? 0),

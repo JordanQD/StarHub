@@ -62,7 +62,7 @@ struct SaveAvatarViewLocal: View {
 struct SaveAvatarView: View {
     let folderName: String
     let size: CGFloat
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
 
     var body: some View {
         SaveAvatarViewLocal(iconPath: vm.getNote(for: folderName).customIconPath ?? "", size: size)
@@ -74,7 +74,7 @@ struct SaveAvatarView: View {
 struct SavePreviewAvatar: View {
     let save: SaveGameInfo
     let size: CGFloat
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
 
     var body: some View {
         let iconPath = vm.getNote(for: save.folderName).customIconPath ?? ""
@@ -118,7 +118,7 @@ private struct SaveCardButtonStyle: ButtonStyle {
 }
 
 struct SavesGridView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let saves: [SaveGameInfo]
     let onDelete: (SaveGameInfo) -> Void
@@ -139,7 +139,7 @@ struct SavesGridView: View {
 }
 
 struct SaveCardView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     let onDelete: () -> Void
@@ -182,7 +182,7 @@ struct SaveCardView: View {
 
 // MARK: - Save Row (Native List)
 struct SaveRow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     let onDelete: () -> Void

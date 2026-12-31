@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Garde zip-slip : refuser une archive dont une entry sortirait de destDir
 /// (`../` ou chemin absolu). `unzip` (Info-ZIP) extrait ces entries hors du

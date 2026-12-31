@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 private actor PerformanceLoadGate {
     private var continuation: CheckedContinuation<ProbePerformanceSnapshot, Never>?

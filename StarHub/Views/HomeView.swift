@@ -14,7 +14,7 @@ private struct LaunchPillSegmentStyle: ButtonStyle {
 /// mode-aware icon & split launch capsule, 4 quick-status tiles, and an
 /// official Steam-icon achievement wall read from local save XMLs.
 struct HomeView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var smapiInstaller: SmapiInstaller
     @ObservedObject private var bisection: BisectionRunner
@@ -49,7 +49,7 @@ struct HomeView: View {
     private static let backdropHeight: CGFloat = 420
     private static let backdropUpwardOffset: CGFloat = -34
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>) {
         self.localization = localization
         self.viewModel = viewModel
         self.smapiInstaller = viewModel.smapiInstaller

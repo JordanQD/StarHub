@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-4 — un faux résultat écarté ne revient pas, et se rétablit.
 struct TranslationHitVerdictsTests {

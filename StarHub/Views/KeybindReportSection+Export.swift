@@ -4,7 +4,7 @@ import AppKit
 extension KeybindReportSection {
     /// C4-T13 — le rapport en Markdown daté, là où l'utilisateur le veut :
     /// panneau d'enregistrement, écriture atomique, échec au journal.
-    static func exportReport(_ report: KeybindScanner.KeybindReport, vm: StarHubTHViewModel) {
+    static func exportReport(_ report: KeybindScanner.KeybindReport, vm: StarHubViewModel) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.plainText]
         panel.nameFieldStringValue = "starhubfr-raccourcis-\(DateFormatter.posixStamp()).md"

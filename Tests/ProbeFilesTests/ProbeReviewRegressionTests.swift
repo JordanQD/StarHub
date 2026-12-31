@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeReviewRegressionTests {
     @Test func concurrentDatesPreserveFractionsAndTimeZones() async {

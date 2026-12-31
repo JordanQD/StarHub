@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les index dérivés du parc (REFACTORING §6, domaine Dépendances) :
 /// aplatissage packs/simples, pli de casse des UniqueIDs, doublons sortis

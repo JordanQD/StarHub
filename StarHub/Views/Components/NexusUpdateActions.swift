@@ -29,7 +29,7 @@ private struct UpdatePillSegmentStyle: ButtonStyle {
 
 struct NexusUpdateActions: View {
     let update: NexusUpdateChecker.ModUpdate
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var isLogOnly = false
 

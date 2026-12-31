@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D4-T3 — la sonde embarquée : quoi proposer, où écrire, quoi garder.
 @Suite struct ProbeBundleTests {

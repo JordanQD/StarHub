@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Quand deux raccourcis sur la même touche se gênent vraiment (2026-10-03,
 /// lecture du code des mods du parc) : touches de modification maintenues,

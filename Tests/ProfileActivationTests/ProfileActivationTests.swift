@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce qu'un clic sur un profil déclenche — l'aiguillage de `applyProfile`.
 ///

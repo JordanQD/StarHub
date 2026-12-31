@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tests pour le filet Pathoschild (A2-T3) :
 /// - strip des commentaires JSONC (`//` ligne, `/* bloc */`) ;

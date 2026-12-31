@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("HealthIssueResolver — SMAPI")
 struct HealthIssueResolverSmapiTests {

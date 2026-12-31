@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 T7 — ce que le runtime réel lit de la sonde pour le runner : la mesure
 /// du plan close, et les minutes gardées au lieu cible depuis le plan

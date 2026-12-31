@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R2 — le store du journal d'application de profil. Son dossier est un
 /// **paramètre** : chaque test lui donne le sien, aucun appel ne peut retomber

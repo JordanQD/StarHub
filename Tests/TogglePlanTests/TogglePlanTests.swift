@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le plan de bascule (REFACTORING §6, domaine Bascule) : rapprochement
 /// enfant→dossier de premier niveau, re-dérivation de l'état visé depuis

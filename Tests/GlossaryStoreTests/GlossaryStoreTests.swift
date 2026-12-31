@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 9 du plan P2b — résolution des sources du glossaire (XNB d'abord,
 /// layout bundle macOS, unpacked en repli) et cache Application Support

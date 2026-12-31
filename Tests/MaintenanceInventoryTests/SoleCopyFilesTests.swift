@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// I-T8 : le segment « Fichiers récupérables » montre aussi les seules copies
 /// de l'Entretien — toutes les sessions, mods désinstallés compris — sans

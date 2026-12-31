@@ -9,7 +9,7 @@ import SwiftUI
 /// L'activation passe par les gardes de l'hôte (`compatibilityGate`,
 /// `conflictActivationGate`), les mêmes que son interrupteur.
 struct DependencyFixActions: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let uniqueId: String
     @Binding var pendingActivation: ModItem?

@@ -20,7 +20,7 @@ struct PendingUpdateList {
 
     /// A live result covers the copy in the last game log. Match installed
     /// components by UniqueID and packs by their parent folder, never by Nexus page.
-    @MainActor init(_ vm: StarHubTHViewModel) {
+    @MainActor init(_ vm: StarHubViewModel) {
         let installed = vm.mods.flattenedMods
         let byID = Dictionary(installed.filter { !$0.uniqueId.isEmpty }.map { ($0.uniqueId.lowercased(), $0) },
                               uniquingKeysWith: { first, _ in first })
@@ -96,7 +96,7 @@ struct PendingUpdateList {
     }
 }
 
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     var pendingUpdateCounts: PendingUpdateCounts {
         let groups = PendingUpdateList(self).groups
         return PendingUpdateCounts(active: groups.active.count, paused: groups.paused.count)

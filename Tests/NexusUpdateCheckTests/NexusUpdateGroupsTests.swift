@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-6a — actifs d'abord, mods en pause à part, ordre gardé.
 struct NexusUpdateGroupsTests {

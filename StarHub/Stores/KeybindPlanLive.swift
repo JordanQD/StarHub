@@ -3,9 +3,9 @@ import Foundation
 /// Plan de raccourcis — le service et le magasin des familles, un par
 /// ViewModel, sans état stocké dans le ViewModel (F1-T2, patron
 /// `ModGroupLive`). Pas une propriété `let` du VM : son initialiseur ne peut
-/// pas capturer `isGameRunning()` du VM, et `StarHubTHViewModel.swift` est
+/// pas capturer `isGameRunning()` du VM, et `StarHubViewModel.swift` est
 /// verrouillé à sa taille par le cliquet.
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     var keybindPlanService: KeybindPlanService { KeybindPlanLive.service(for: self) }
     var keybindFamilyStore: KeybindFamilyStore { KeybindPlanLive.familyStore(for: self) }
 }
@@ -15,7 +15,7 @@ enum KeybindPlanLive {
     @MainActor private static var services: [ObjectIdentifier: KeybindPlanService] = [:]
     @MainActor private static var familyStores: [ObjectIdentifier: KeybindFamilyStore] = [:]
 
-    static func service(for viewModel: StarHubTHViewModel) -> KeybindPlanService {
+    static func service(for viewModel: StarHubViewModel) -> KeybindPlanService {
         let key = ObjectIdentifier(viewModel)
         if let existing = services[key] { return existing }
         // `ModConfigBackupManager()` vise le même dossier que l'instance
@@ -26,7 +26,7 @@ enum KeybindPlanLive {
         return created
     }
 
-    static func familyStore(for viewModel: StarHubTHViewModel) -> KeybindFamilyStore {
+    static func familyStore(for viewModel: StarHubViewModel) -> KeybindFamilyStore {
         let key = ObjectIdentifier(viewModel)
         if let existing = familyStores[key] { return existing }
         // Le magasin naît souvent pendant le rendu : le journal, état observé,

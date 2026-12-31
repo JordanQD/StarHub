@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T11 — le rapport du tri voyage avec le bilan d'un mod, et le résumé
 /// chiffré compte les fantômes retirés.

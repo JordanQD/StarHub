@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La relecture d'un lot revenu d'un **humain** alors que le mod a pu être
 /// traduit entre-temps : la fusion juge chaque entrée contre l'état courant

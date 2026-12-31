@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le trousseau, derrière un seul type. Les tests écrivent sous un compte
 /// jetable — jamais celui de l'application — et nettoient derrière eux.

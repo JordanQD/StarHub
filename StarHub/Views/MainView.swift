@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MainView: View {
-     @Bindable var vm: StarHubTHViewModel
+     @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     // Observé séparément (même patron que `smapiInstaller`/`bisection` dans
     // HomeView) : `report` est publié par `KeybindScanService`, un
@@ -12,7 +12,7 @@ struct MainView: View {
     @State private var discoverySection: ModCatalog.SectionKind?
     @State private var forwardDiscoverySection: ModCatalog.SectionKind?
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore) {
+    init(vm: StarHubViewModel, localization: LocalizationStore) {
         self.localization = localization
         self.vm = vm
         self.keybindScanService = vm.keybindScanService
@@ -170,7 +170,7 @@ struct MainView: View {
                     case .updates:
                         UpdatesView(vm: vm, localization: localization)
                     case .frenchTranslations:
-                        FrenchTranslationsView(viewModel: vm, localization: localization, currentTab: $currentTab)
+                        TranslationsView(viewModel: vm, localization: localization, currentTab: $currentTab)
                     case .logs:
                         DiagnosticsView(viewModel: vm, localization: localization, currentTab: $currentTab)
                     case .home:

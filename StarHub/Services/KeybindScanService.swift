@@ -37,7 +37,7 @@ final class KeybindScanService: ObservableObject {
     private var pendingRescan: (mods: [ModItem], gameDir: String)?
 
     // `nonisolated`, comme `BisectionRunner.init(vm:)` : la propriété qui
-    // porte ce service sur `StarHubTHViewModel` (`keybindScanService`) est
+    // porte ce service sur `StarHubViewModel` (`keybindScanService`) est
     // instanciée depuis une classe qui n'est elle-même pas `@MainActor`.
     // L'init implicite d'une classe `@MainActor` serait isolée et
     // échouerait à la compilation depuis ce contexte (ronde de revue 1,

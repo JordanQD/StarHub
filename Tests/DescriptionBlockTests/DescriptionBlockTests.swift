@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct DescriptionBlockTests {
     // MARK: - Régressions relevées sur une description réelle (SVE, Nexus 3753)

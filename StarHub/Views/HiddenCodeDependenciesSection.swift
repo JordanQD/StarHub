@@ -5,7 +5,7 @@ import SwiftUI
 /// visé ; les noms de type se déplient, sélectionnables (ce sont eux qu'on
 /// cherche dans un changelog ou un rapport de bug).
 struct HiddenCodeDependenciesSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let links: [HiddenCodeDependencies.Link]
 
@@ -26,7 +26,7 @@ struct HiddenCodeDependenciesSection: View {
 }
 
 private struct HiddenCodeLinkRow: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let link: HiddenCodeDependencies.Link
     @State private var expanded = false

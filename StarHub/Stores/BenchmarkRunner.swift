@@ -61,7 +61,7 @@ final class BenchmarkRunner {
     /// en pause pour sa ligne « ce qui change entre A et B ».
     var viewModelMods: [ModItem] { viewModel.mods }
 
-    private unowned let viewModel: StarHubTHViewModel
+    private unowned let viewModel: StarHubViewModel
     private let directory: URL? = AppSupport.directory
     private let files = ProbeFiles()
     @ObservationIgnored private var stopRequested = false
@@ -76,7 +76,7 @@ final class BenchmarkRunner {
     /// Restauration : attendre la fermeture d'un jeu apparu en retard.
     static let restoreWaitSeconds: TimeInterval = 60
 
-    init(viewModel: StarHubTHViewModel) { self.viewModel = viewModel }
+    init(viewModel: StarHubViewModel) { self.viewModel = viewModel }
 
     /// Au démarrage de l'app : plan oublié effacé d'office (un lancement
     /// manuel ne doit jamais être détourné), instantané restant = série

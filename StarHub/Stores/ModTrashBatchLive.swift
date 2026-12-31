@@ -2,7 +2,7 @@ import Foundation
 
 /// I-T21 lot 1 — la corbeille d'une sélection multiple : délégations seules
 /// (F1-T2), la règle vit dans `ModTrashSelection`.
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     /// Déplacer le dossier d'un mod chargé laisse SMAPI pointer dans le vide
     /// jusqu'au lancement suivant ; unitaire et groupé refusent de la même voix.
     func refuseTrashWhileGameRuns() -> Bool {

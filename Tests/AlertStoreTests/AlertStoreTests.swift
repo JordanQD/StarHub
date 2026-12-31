@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @MainActor struct AlertStoreTests {
     @Test func showSetsMessageAndPresents() {

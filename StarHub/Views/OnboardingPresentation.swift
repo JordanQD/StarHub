@@ -16,7 +16,7 @@ struct OnboardingPresentation: ViewModifier {
     var isLaunching: Bool
     var availableAppRelease: GitHubRelease?
     var canPresentReleaseAlert: Bool
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     private var mayPresent: Bool {

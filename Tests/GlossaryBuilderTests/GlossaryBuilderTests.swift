@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 7 du plan P2b — gate qualité et construction typée.
 /// Une règle de gate par test ; la construction vérifie priorité d'assets,

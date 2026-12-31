@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La persistance du registre a trois mécanismes de sûreté — copie de secours à
 /// chaque écriture, restauration sur corruption, reconstruction depuis le

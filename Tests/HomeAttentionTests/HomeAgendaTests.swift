@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// N-04 — « À régler » et « Récemment installés » sous les tuiles de l'Accueil.
 @Suite("Accueil : à régler et récemment installés")

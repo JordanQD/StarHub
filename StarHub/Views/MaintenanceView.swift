@@ -14,9 +14,10 @@ private enum MaintenanceConfirmation {
 /// Storage HIG: grouped `Form`, `LabeledContent` rows, progressive disclosure,
 /// and no destructive buttons inside section headers or window toolbars.
 struct MaintenanceView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var embedded: Bool = false
+    var onOpenBackups: ((BackupsSegment) -> Void)? = nil
 
     @State private var confirmation: MaintenanceConfirmation?
     @AppStorage(UDKey.keepNexusArchives) private var keepNexusArchives: Bool = false
@@ -45,7 +46,13 @@ struct MaintenanceView: View {
                                         keys: report.stalePreferenceKeys.count
                                     )
                                 },
-                                openBackups: { vm.navigationStore.openBackups(segment: $0) }
+                                openBackups: { segment in
+                                    if let onOpenBackups {
+                                        onOpenBackups(segment)
+                                    } else {
+                                        vm.navigationStore.openBackups(segment: segment)
+                                    }
+                                }
                             )
 
                             if report.protectedCount > 0 {

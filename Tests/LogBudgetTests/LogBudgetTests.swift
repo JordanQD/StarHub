@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La fenêtre mémoire du journal : qui reste quand le plafond est atteint.
 ///

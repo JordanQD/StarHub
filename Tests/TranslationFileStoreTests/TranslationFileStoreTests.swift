@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce fichier est le travail du traducteur. Une écriture qui échoue à mi-chemin,
 /// ou qui écrase sans filet, lui coûte des heures.

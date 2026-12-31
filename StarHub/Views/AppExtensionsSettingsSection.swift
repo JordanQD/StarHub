@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct AppExtensionsSettingsSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Environment(\.openWindow) private var openWindow
     @State private var probeFailure: String?

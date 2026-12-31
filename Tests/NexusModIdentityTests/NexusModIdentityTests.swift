@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La résolution d'identité Nexus (REFACTORING §6, Détail de mod, tranche 2)
 /// : override utilisateur > manifeste ; les en-têtes de pack héritent du

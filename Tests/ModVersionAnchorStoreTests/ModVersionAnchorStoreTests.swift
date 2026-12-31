@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le magasin est la mémoire des affirmations. Les tests injectent un domaine
 /// `UserDefaults` dédié : toucher au domaine standard ferait écrire ces tests

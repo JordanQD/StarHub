@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ces cas viennent de la spec et du parc réel, jamais du code de la référence
 /// (GPL). La distinction dur/souple est ce qui a causé le plus de bugs chez

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le téléchargement Nexus en vol : son cycle, la barre qui se tait pendant
 /// l'attente, l'annulation qui ne conclut pas, et le débit qui ne survit pas

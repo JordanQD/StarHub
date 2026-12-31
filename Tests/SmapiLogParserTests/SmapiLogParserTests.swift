@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le découpage du journal de SMAPI en lignes exploitables. Il vivait dans le
 /// ViewModel, donc hors de portée des tests, alors que c'est lui qui décide à

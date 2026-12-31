@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-1 — l'aperçu d'un profil annonce exactement ce que son activation
 /// ferait : les dossiers de tête du plan, triés, et les conflits que la garde

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// M7 — défaire le revert d'un réglage : même garde anti-écrasement que
 /// l'éditeur de config, droits ouverts, et un `config.json` qui n'existait

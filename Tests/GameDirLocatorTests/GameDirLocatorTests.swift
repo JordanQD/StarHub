@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `detectDefaultGameDir` et le bloc avatar de `fetchSteamUser` vivaient en
 /// ligne dans le ViewModel, sans aucun test. `home`/`gogRoot`/`fm` injectés :

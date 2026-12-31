@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **Le réparateur lit-il un manifeste comme tout le reste du dépôt ?**
 ///

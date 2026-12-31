@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct GuidedProtocolTests {
     private func measurement(_ role: ProbeMeasurement.Role, outcome: ProbeMeasurement.Outcome = .stable,

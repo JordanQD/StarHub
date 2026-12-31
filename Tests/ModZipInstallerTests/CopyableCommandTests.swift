@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// B2-T4 : le bouton « Copier la commande » de la feuille d'installation ne
 /// doit apparaître que pour l'erreur qui conseille une commande — l'outil RAR

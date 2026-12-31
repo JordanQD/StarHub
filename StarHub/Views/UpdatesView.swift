@@ -5,7 +5,7 @@ import SwiftUI
 /// ("Available" & "Updated Recently") in a 2-column grid, and a window-wide
 /// centered modal card for release notes ("more") hosted in `MainView`.
 struct UpdatesView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @State private var recentDetails: [Int: ModDetailRaw] = [:]
@@ -150,7 +150,7 @@ struct UpdatesView: View {
 /// Escape or clicking outside the sheet).
 struct ReleaseNotesSheet: View {
     let item: ReleaseNotesModalItem
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onDismiss: () -> Void
 

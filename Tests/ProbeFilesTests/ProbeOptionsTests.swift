@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D4-T6 bis — les options de configuration de la sonde, lues et réécrites
 /// par l'app : la fiche sonde les expose en Toggles, et l'écriture est

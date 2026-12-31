@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le registre décide de la date d'installation à partir de ce que le scan a
 /// vu sur disque. Une date erronée signale une mise à jour qui n'existe pas.

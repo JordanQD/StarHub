@@ -17,7 +17,7 @@ import SwiftUI
 /// intitulés de groupe en gris, lignes d'une seule ligne, identité du compte
 /// au pied de la colonne plutôt qu'en tête.
 struct SidebarNavGroups: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 

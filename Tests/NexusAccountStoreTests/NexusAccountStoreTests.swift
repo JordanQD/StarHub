@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce que l'app sait du compte Nexus : la clé, le compte, le quota — et ce
 /// qui part avec quoi.

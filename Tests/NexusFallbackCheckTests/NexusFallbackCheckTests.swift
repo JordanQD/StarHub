@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La détection de mises à jour est déléguée à smapi.io ; quand celle-ci
 /// refuse de juger un mod, il reste sans verdict de **toute** source et la
@@ -369,7 +369,7 @@ struct NexusFallbackCheckTests {
         // l'entrée (pas de `metadata`, pas d'`errors`), Pathoschild donne le
         // `nexusID` via son dump local. `applySmapiResults` construit un
         // `Blocked` avec un `errors` portant le préfixe `nexus:` (cf.
-        // `StarHubTHViewModel.applySmapiResults`).
+        // `StarHubViewModel.applySmapiResults`).
         let plan = NexusFallbackCheck.plan([
             blocked("palmhacker13.UltraSmooth", version: "1.0.0", keys: [],
                     meta: 50971,

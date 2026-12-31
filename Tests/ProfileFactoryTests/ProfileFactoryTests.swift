@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un mod actif minimal, pour les instantanés.
 private func makeMod(_ uniqueId: String, name: String = "Un mod", nexusModId: String = "") -> ModItem {

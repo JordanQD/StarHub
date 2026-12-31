@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **X157 — modifier l'inventaire ne doit rien effacer d'autre.**
 ///

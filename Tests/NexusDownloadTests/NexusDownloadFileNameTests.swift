@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **Le nom que Nexus a donné à l'archive.** Le téléchargement intégré
 /// déplaçait le fichier fini vers `<UUID>.zip`, ce qui jetait la seule chose

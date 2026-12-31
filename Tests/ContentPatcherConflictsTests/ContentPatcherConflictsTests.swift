@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les messages sont reconstitués depuis l'IL de `ContentPatcher.dll`
 /// (`ikdasm`, 2026-08-29) : la séquence `AppendLiteral` / `AppendFormatted` donne

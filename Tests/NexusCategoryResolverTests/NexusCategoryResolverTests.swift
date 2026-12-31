@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La précédence de la catégorie affichée pour un mod, extraite du
 /// ViewModel (2026-09-11) : l'override utilisateur gagne, sinon la catégorie

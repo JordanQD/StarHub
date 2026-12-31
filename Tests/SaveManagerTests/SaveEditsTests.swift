@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **Audit UX 2026-11-27, F1 — un seul enregistrement pour la fiche et le sac.**
 /// Deux boutons, deux écritures : cliquer l'un perdait ce qu'on avait saisi

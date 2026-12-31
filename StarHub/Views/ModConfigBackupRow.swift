@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: - Row
 
 struct ModConfigBackupRow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let backup: ModConfigBackup
     /// Les éléments que la recherche laisse voir.

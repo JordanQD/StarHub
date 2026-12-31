@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct DefaultsMigrationTests {
     /// Deux suites jetables, jamais `UserDefaults.standard` : il porte les

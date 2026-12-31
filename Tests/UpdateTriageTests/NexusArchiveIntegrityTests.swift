@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Une archive téléchargée de Nexus est comparée à l'empreinte que Nexus
 /// publie **pour ce fichier** (relevé des sources du 2026-11-11, idée de

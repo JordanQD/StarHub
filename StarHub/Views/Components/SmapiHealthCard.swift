@@ -15,7 +15,7 @@ enum PathoschildDateLabel {
 /// Each diagnostic category renders as a crisp row inside a single grouped card,
 /// showing a 1-line mod preview while collapsed and expanding inline on click.
 struct SmapiHealthCard: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @State private var expanded: [String: Bool] = [:]

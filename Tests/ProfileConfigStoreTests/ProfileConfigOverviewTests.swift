@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R4 — la liste des configs qu'un profil retient : noms lisibles, orphelins
 /// repérés et rangés à la fin.

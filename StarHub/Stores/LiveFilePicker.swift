@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 /// L'implémentation réelle de `FilePicking` — AppKit, donc hors de Core
-/// (`StarHubTHCore` ne peut pas l'importer, c'est le compilateur qui le
+/// (`StarHubCore` ne peut pas l'importer, c'est le compilateur qui le
 /// vérifie).
 ///
 /// ⚠️ **`canChooseFiles` doit rester vrai.** Un bundle `.app` est un *file

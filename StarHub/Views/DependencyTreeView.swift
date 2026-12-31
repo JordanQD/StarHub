@@ -5,7 +5,7 @@ import SwiftUI
 /// actions, click-through. Rebuilds from `vm.dependencyTree(for:)`, which reads
 /// `@Published mods` — so an "Enable" action re-resolves automatically.
 struct DependencyTreeView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
@@ -42,7 +42,7 @@ struct DependencyTreeView: View {
 
     /// Le libellé de l'onglet : « Dépendances (1 · 1 à régler) ». Les racines
     /// rendues (fusionnées pour un pack) et les liens non déclarés (A5-T6).
-    static func tabTitle(viewModel: StarHubTHViewModel, mod: ModItem, localization: LocalizationStore) -> String {
+    static func tabTitle(viewModel: StarHubViewModel, mod: ModItem, localization: LocalizationStore) -> String {
         let roots = viewModel.dependencyTree(for: mod)
         let total = roots.count + viewModel.hiddenCodeIndex.undeclaredLinks(for: mod, installed: viewModel.scanStore.mods).count
         let toFix = DependencyTreeBuilder.toFix(roots).count
@@ -56,7 +56,7 @@ struct DependencyTreeView: View {
 /// per-node `├─`/`└─` glyph bookkeeping.
 struct DependencyNodeTree: View {
     let node: DependencyNode
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     /// E7 — les sous-niveaux repliés par défaut : l'optionnelle d'une
@@ -99,7 +99,7 @@ struct DependencyNodeTree: View {
 /// pane (SP2 navigation).
 struct DependencyRowView: View {
     let node: DependencyNode
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// E7 — dans « À régler » : le geste en bouton plein.
     var prominent = false

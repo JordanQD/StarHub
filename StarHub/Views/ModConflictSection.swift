@@ -5,7 +5,7 @@ import SwiftUI
 /// performance overlaps, and restorable dismissed pairs into collapsible
 /// `UpdateSectionDisclosure` groups with toolbar search and native empty states.
 struct ModConflictsTabContent: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var searchQuery: String = ""
     var onClearSearch: () -> Void = {}
@@ -133,7 +133,7 @@ struct ModConflictsTabContent: View {
 
 /// Content Patcher, known, predicted, declared, and dismissed mod conflicts.
 struct ModConflictSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var searchQuery: String = ""
 

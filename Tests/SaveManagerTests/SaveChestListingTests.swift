@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **A2 — l'écran des coffres** : regroupement par lieu, recherche, noms montrés.
 @Suite struct SaveChestListingTests {

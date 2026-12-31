@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La règle qui décide qu'un fichier de sauvegarde est « écrit par
 /// l'utilisateur ». L'appariement des traductions se fait **sur les chemins

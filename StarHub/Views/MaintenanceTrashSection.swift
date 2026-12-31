@@ -3,7 +3,7 @@ import SwiftUI
 /// Native grouped `Form` section for the deleted-mods trash, using progressive
 /// disclosure (`DisclosureGroup`) and keeping destructive batch actions out of section headers.
 struct MaintenanceTrashSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onPurgeAll: (Int) -> Void
     let onPurgeEntry: (_ event: String, _ entry: String) -> Void

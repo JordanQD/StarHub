@@ -21,7 +21,7 @@ private enum SaveTimelineConfirmation: Identifiable {
 }
 
 struct SaveTimelineView: View {
-    @Bindable var vm: StarHubTHViewModel
+    @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     var refreshToken: Int = 0
@@ -139,7 +139,7 @@ struct SaveTimelineView: View {
 }
 
 struct BackupRow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let backup: SaveBackup
     let isLast: Bool
@@ -152,7 +152,7 @@ struct BackupRow: View {
     
     let availableTags = ["", "⭐", "🏆", "🧪", "❤️", "💎", "📅"]
     
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, backup: SaveBackup, isLast: Bool, onRestore: @escaping () -> Void, onDelete: @escaping () -> Void) {
+    init(vm: StarHubViewModel, localization: LocalizationStore, backup: SaveBackup, isLast: Bool, onRestore: @escaping () -> Void, onDelete: @escaping () -> Void) {
         self.localization = localization
         self.vm = vm
         self.backup = backup

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'oracle : notre lecteur XNB contre la sortie de StardewXnbHack, sur les
 /// fichiers **réels** du jeu installé. Une erreur de bit LZX ne survit pas

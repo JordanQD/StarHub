@@ -4,7 +4,7 @@ import SwiftUI
 /// l'Accueil. Les tuiles comptent ; ces lignes **nomment** et conduisent.
 /// Le choix et l'ordre des lignes vivent dans `HomeAgenda` (Core, testé).
 struct HomeAgendaSections: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 

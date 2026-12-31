@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X156 — macOS ne déclare pas le type RAR : sans déclaration dans l'app, un
 /// `.rar` reçoit un type dynamique sur un Mac sans app tierce qui le déclare,

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C2-T4 §4 — la préservation à l'update ne doit pas figer l'anglais du mod :
 /// `i18n/default.json` et `i18n/en.json` sont le texte de l'auteur, pas des

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un mod peut porter plusieurs dossiers `i18n` — un pack en a un par
 /// composant. Écrire dans le mauvais poserait la traduction d'un composant dans

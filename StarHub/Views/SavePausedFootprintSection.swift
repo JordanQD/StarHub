@@ -5,7 +5,7 @@ import SwiftUI
 /// (un écran de diagnostic doit conduire). Lecture seule, et le texte suit
 /// la sévérité mesurée : ce contenu dort, il n'est pas perdu (A1-T6).
 struct SavePausedFootprintSection: View {
-    @Bindable var vm: StarHubTHViewModel
+    @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     @Binding var currentTab: SidebarDestination

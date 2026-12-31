@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// De quelle page Nexus vient ce qu'on dépose — et ce qu'on remplace en le
 /// déposant.

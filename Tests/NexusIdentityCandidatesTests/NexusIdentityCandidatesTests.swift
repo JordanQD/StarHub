@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Retrouver la page Nexus d'un mod qui n'en déclare aucune, à partir de son
 /// seul nom. C'est la seconde moitié d'A3-T1 — la première, `NexusIdLearning`,

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R5 — ce qui tient le parc sous son propre instantané.
 @Suite struct ModSetOperationsTests {

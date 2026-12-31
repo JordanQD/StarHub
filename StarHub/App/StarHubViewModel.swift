@@ -6,7 +6,7 @@ import SwiftUI
 
 @MainActor
 @Observable
-final class StarHubTHViewModel {
+final class StarHubViewModel {
     // MARK: Sauvegardes — le store du domaine (cadrage §4, domaine 1). Les
     // étiquettes arrivent en closure (le store ignore `SaveNotesStore`) ;
     // exposé pour son verrou d'écriture (A1-T10).
@@ -722,12 +722,12 @@ final class StarHubTHViewModel {
     /// bis, cas 6). La valeur stockée est resynchronisée par
     /// `resyncMirroredDefaults()`, branchée sur `didChangeNotification`.
     private(set) var localAIEndpoint: URL? =
-        StarHubTHViewModel.readLocalAIEndpoint()
+        StarHubViewModel.readLocalAIEndpoint()
 
     /// Le nom de modèle choisi, chaîne vide si non configuré. **Miroir** (voir
     /// `localAIEndpoint`).
     private(set) var localAIModelName: String =
-        StarHubTHViewModel.readLocalAIModelName()
+        StarHubViewModel.readLocalAIModelName()
 
     /// `true` quand URL validée **et** modèle nommé.
     var isLocalAIConfigured: Bool {
@@ -778,7 +778,7 @@ final class StarHubTHViewModel {
     /// Case « secours DeepL ». **Miroir** (voir `localAIEndpoint`), écrit par
     /// `SettingsView`.
     private(set) var deepLFallbackEnabled: Bool =
-        StarHubTHViewModel.readDeepLFallbackEnabled()
+        StarHubViewModel.readDeepLFallbackEnabled()
 
     /// Lectures des miroirs en **un seul endroit**, partagées par les
     /// initialisateurs et `resyncMirroredDefaults()`, sinon elles divergent.
@@ -1605,7 +1605,7 @@ final class StarHubTHViewModel {
         // Restore the saved game path, or detect the default Steam one.
         environment.restoreGameDir()
         // Remède §3 bis : `$report` est isolé au main ; l'init du VM est
-        // construit sur main (`StarHubTHApp.init`), d'où `assumeIsolated`.
+        // construit sur main (`StarHubApp.init`), d'où `assumeIsolated`.
         // ⚠️ Le `Publisher` n'est pas `Sendable` : tout le câblage reste
         // **dans** l'assertion (erreur Swift 6 sinon).
         MainActor.assumeIsolated {
@@ -6202,7 +6202,7 @@ final class StarHubTHViewModel {
     /// d'où son absence de `resyncMirroredDefaults()`. Seed par la constante
     /// **statique**.
     private(set) var defaultProfileId: UUID? =
-        UserDefaults.standard.string(forKey: StarHubTHViewModel.defaultProfileKey).flatMap(UUID.init(uuidString:))
+        UserDefaults.standard.string(forKey: StarHubViewModel.defaultProfileKey).flatMap(UUID.init(uuidString:))
 
     /// Protected from deletion; otherwise a normal profile.
     func isDefaultProfile(_ id: UUID) -> Bool { defaultProfileId == id }

@@ -12,7 +12,7 @@ import SwiftUI
 ///   prévenir, laisser décider — et un lien de recherche, la version qui
 ///   convient vivant souvent sur une autre page (fork).
 struct DependencyArchiveWarnings: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let detectedMods: [DetectedMod]
     /// Les identifiants attendus d'un téléchargement de dépendance ; `nil`

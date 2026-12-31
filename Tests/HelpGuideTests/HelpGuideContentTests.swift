@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Guide utilisateur — vrais fichiers, recherche, pages")
 struct HelpGuideContentTests {

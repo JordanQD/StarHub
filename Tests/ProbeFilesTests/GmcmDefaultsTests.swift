@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C4-T18 — la sonde exporte la config qu'écrirait `new T()` : l'éditeur y
 /// lit la valeur par défaut de chaque réglage, au même chemin que le fichier.

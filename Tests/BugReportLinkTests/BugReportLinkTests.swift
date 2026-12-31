@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// « Signaler un bug » ouvre le formulaire `bug_app.yml` du dépôt, la
 /// version de l'app et celle de macOS déjà remplies.

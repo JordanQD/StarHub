@@ -35,7 +35,7 @@ struct NexusPageBadge: View {
 /// place, même vocabulaire visuel — rouge quand c'est terminé, orange quand
 /// ça peut revenir.
 struct NexusPageBanner: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
@@ -84,7 +84,7 @@ struct NexusPageBanner: View {
 /// ⚠️ **Aucun bouton de suppression.** L'`UniqueID` est déclaratif : un mod peut
 /// usurper celui d'un autre. On avertit, l'utilisateur agit.
 struct MaliciousModBanner: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
@@ -93,7 +93,7 @@ struct MaliciousModBanner: View {
     private var hit: (name: String, entry: SmapiBlacklist.Entry)? { Self.hit(for: mod, in: vm) }
 
     /// Aussi lu par le relevé de l'onglet Santé : une seule définition.
-    static func hit(for mod: ModItem, in vm: StarHubTHViewModel) -> (name: String, entry: SmapiBlacklist.Entry)? {
+    static func hit(for mod: ModItem, in vm: StarHubViewModel) -> (name: String, entry: SmapiBlacklist.Entry)? {
         if let entry = vm.maliciousMods[mod.uniqueId] { return (mod.name, entry) }
         for child in mod.children ?? [] {
             if let entry = vm.maliciousMods[child.uniqueId] { return (child.name, entry) }

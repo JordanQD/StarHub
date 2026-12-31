@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Guide utilisateur — parseur")
 struct HelpGuideTests {

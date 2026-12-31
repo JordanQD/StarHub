@@ -18,7 +18,7 @@ class ConfigTreeNode: Identifiable {
 }
 
 struct ModConfigEditorView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     
@@ -80,7 +80,7 @@ struct ModConfigEditorView: View {
 
     private let initialTab: Int
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, mod: ModItem,
+    init(vm: StarHubViewModel, localization: LocalizationStore, mod: ModItem,
          initialTab: Int = 0, focusKeyPath: [String]? = nil) {
         self.localization = localization
         self.vm = vm

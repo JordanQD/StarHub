@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // MARK: - Test helpers
 
@@ -76,7 +76,7 @@ struct TestEnvironment {
 
     init() {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubTests-\(UUID().uuidString)", isDirectory: true)
         savesDir = root.appendingPathComponent("Saves", isDirectory: true)
         try? FileManager.default.createDirectory(at: savesDir, withIntermediateDirectories: true)
     }

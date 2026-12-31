@@ -3,7 +3,7 @@ import SwiftUI
 /// C7-T1 translation pack → host link proposal row, styled natively for
 /// `Form().formStyle(.grouped)` as well as standalone detail cards.
 struct TranslationLinkProposalCard: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let proposal: TranslationLinkProposal
 

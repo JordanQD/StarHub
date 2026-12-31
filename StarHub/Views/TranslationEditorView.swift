@@ -6,7 +6,7 @@ import SwiftUI
 /// apparaît selon le contenu ferait sauter le champ de saisie d'une clé à
 /// l'autre — insupportable quand on en enchaîne des centaines.
 struct TranslationEditorView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     let locale: String
@@ -333,7 +333,7 @@ struct TranslationEditorView: View {
     /// **Hauteur minimale de la zone (90pt) : dimensionnée sur le pire cas,
     /// sans plafonner les textes agrandis.** Les messages de `.failed`
     /// embarquent des chemins absolus —
-    /// `StarHubTHViewModel.saveTranslation` en construit un jusqu'à ~315
+    /// `StarHubViewModel.saveTranslation` en construit un jusqu'à ~315
     /// caractères sur un vrai chemin d'installation Steam et un nom de mod
     /// verbeux (« …est en layout B — créer un fichier à la racine
     /// casserait… »). À ~80 caractères par ligne sur les 520pt de large

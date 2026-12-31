@@ -8,7 +8,7 @@ import SwiftUI
 /// d'avant », un groupe — déplaçait des dizaines de dossiers sans rien
 /// montrer (constat de l'auteur, 2026-10-17).
 struct BulkToggleProgressOverlay: ViewModifier {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     func body(content: Content) -> some View {
@@ -29,7 +29,7 @@ struct BulkToggleProgressOverlay: ViewModifier {
 }
 
 extension View {
-    func bulkToggleProgress(viewModel: StarHubTHViewModel, localization: LocalizationStore) -> some View {
+    func bulkToggleProgress(viewModel: StarHubViewModel, localization: LocalizationStore) -> some View {
         modifier(BulkToggleProgressOverlay(viewModel: viewModel, localization: localization))
     }
 }

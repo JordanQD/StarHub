@@ -9,7 +9,7 @@ import SwiftUI
 /// n'a qu'un lien smapi.io, comme sur cette page.
 struct ModUpdateBanner: View {
     let pending: PendingModUpdates.Pending
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {

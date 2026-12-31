@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 T6 — l'orchestration de la paire pilotée, runtime entièrement factice :
 /// horloge pilotée, aucune I/O réelle, `pollOnce` appelé par le test (la

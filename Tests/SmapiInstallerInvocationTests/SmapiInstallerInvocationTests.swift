@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **X32 — l'installateur SMAPI se pilote par drapeaux, pas à l'aveugle.**
 ///

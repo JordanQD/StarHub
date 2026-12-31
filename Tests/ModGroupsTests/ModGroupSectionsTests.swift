@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModGroupSectionsTests {
     private func mod(_ f: String, enabled: Bool = true) -> ModItem {

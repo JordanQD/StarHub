@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Stardew ne consigne aucun lien de parenté entre sauvegardes : la filiation
 /// se déduit du seul nom de dossier. Cette règle décide de la forme de l'arbre

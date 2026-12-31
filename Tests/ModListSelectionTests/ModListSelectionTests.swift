@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// I-T20 — la sélection multiple de la liste des mods : clic, ⌘clic,
 /// ⇧clic, ⇧↑↓, ⌘A, et la règle d'Espace.

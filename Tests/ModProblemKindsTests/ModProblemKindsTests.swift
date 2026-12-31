@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les natures de problème derrière le cadrage « Problèmes » : une puce
 /// filtre, elle ne recatégorise pas — un mod qui cumule deux natures reste

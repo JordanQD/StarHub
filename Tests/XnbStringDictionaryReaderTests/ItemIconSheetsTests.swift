@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les planches d'icônes et la découpe par case (B6-C2) : planches fabriquées
 /// dont chaque pixel vaut sa position — aucune donnée du jeu dans le dépôt ;

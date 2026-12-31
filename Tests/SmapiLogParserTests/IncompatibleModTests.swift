@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Incompatibilités déclarées par un mod dans le journal SMAPI
 /// (« Incompatible Mod Detected: <UniqueId>. <Mod> will not load. ») : un

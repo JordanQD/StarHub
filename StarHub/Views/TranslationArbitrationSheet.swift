@@ -11,7 +11,7 @@ import SwiftUI
 /// ouverte est abandonnée et nommée, jamais écrite sur l'ancien anglais.
 struct TranslationArbitrationSheet: View {
     let store: TranslationLotMergeStore
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Re-lecture des rangées d'un mod au moment d'écrire.
     let freshRows: (ModItem) async -> [TranslationCoverage.DiffRow]

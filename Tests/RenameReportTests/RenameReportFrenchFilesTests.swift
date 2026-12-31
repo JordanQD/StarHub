@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Répartir un report de renommages sur **tous** les fichiers d'une locale.
 ///

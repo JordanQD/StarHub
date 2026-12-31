@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Ordre de la barre latérale")
 struct SidebarOrderTests {

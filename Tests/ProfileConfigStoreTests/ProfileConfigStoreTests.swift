@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le magasin ne décode jamais un `config.json` : il en mémorise le **texte**.
 /// C'est ce qui préserve l'ordre des clés — SMAPI écrit dans l'ordre des champs

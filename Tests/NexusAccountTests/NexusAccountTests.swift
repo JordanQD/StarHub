@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct NexusAccountTests {
     private let t0 = Date(timeIntervalSince1970: 1_787_595_034)

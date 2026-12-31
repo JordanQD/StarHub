@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Classement de la palette de commandes")
 struct CommandPaletteSearchTests {

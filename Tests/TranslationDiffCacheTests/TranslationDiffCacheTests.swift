@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le cache des rangées de diff (F7) : ce qu'il garde, ce qu'il refuse de
 /// garder, et ce qui l'invalide.

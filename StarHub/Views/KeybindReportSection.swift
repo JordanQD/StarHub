@@ -4,7 +4,7 @@ import SwiftUI
 /// Uses collapsible `UpdateSectionDisclosure` groups, native `ContentUnavailableView`
 /// states, toolbar-driven actions (Plan / Export / Rescan), and live search filtering.
 struct KeybindReportSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var service: KeybindScanService
     @Binding var currentTab: SidebarDestination
@@ -12,7 +12,7 @@ struct KeybindReportSection: View {
     var searchText: String = ""
     var onClearSearch: () -> Void = {}
 
-    init(vm: StarHubTHViewModel,
+    init(vm: StarHubViewModel,
          localization: LocalizationStore,
          currentTab: Binding<SidebarDestination>,
          showsPlan: Binding<Bool>,

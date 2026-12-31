@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `$y 'question_réponse_réplique…'` tel que le jeu le lit
 /// (`Dialogue.parseDialogueString`, relu dans Stardew Valley.dll le

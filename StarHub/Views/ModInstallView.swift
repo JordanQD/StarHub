@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 /// Main view for mod installation via drag-and-drop of zip files.
 struct ModInstallView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// C2-T4 — « Voir la fiche » mène au bon onglet (canal pending, patron
     /// B3-T4).
@@ -78,7 +78,7 @@ struct ModInstallView: View {
 
     private let installer = ModZipInstaller()
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>,
+    init(vm: StarHubViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>,
          isPresented: Binding<Bool>, preloadedZip: URL? = nil) {
         self.localization = localization
         self.vm = vm

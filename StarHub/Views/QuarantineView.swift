@@ -13,7 +13,7 @@ private struct QuarantineTableRow: Identifiable {
 /// Native Finder-style Quarantine table matching `ModListView`, `ModProfilesView`,
 /// and `ModBackupsView`.
 struct QuarantineView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var embedded: Bool = false
     @Binding var externalSearchText: String
@@ -29,7 +29,7 @@ struct QuarantineView: View {
     ]
     @State private var localShowEmptyConfirmation = false
 
-    init(vm: StarHubTHViewModel,
+    init(vm: StarHubViewModel,
          localization: LocalizationStore,
          embedded: Bool = false,
          searchText: Binding<String> = .constant(""),

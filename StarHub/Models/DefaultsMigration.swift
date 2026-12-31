@@ -64,7 +64,7 @@ public enum DefaultsMigration {
     ///
     /// Sans ce garde, la recopie rejouait à chaque lancement — et toute clé que
     /// l'app efface volontairement revenait d'entre les morts : `activeProfileId`
-    /// à la désélection d'un profil (`StarHubTHViewModel`, branche `else` du
+    /// à la désélection d'un profil (`StarHubViewModel`, branche `else` du
     /// chemin normal), les quatre caches Nexus qu'on purge
     /// (`NexusUpdateChecker`), et le registre d'installation purgé pour
     /// corruption — remplacé par la copie périmée de l'ancien domaine.
@@ -88,15 +88,15 @@ public enum DefaultsMigration {
     /// le nombre d'appelants.
     ///
     /// Elle est déclenchée de deux endroits — `AppSupport.resolve()` et
-    /// `StarHubTHApp` — et c'est délibéré. L'ordre des initialisateurs de
-    /// propriétés de `StarHubTHApp` **ne doit pas être porteur** : ce serait
+    /// `StarHubApp` — et c'est délibéré. L'ordre des initialisateurs de
+    /// propriétés de `StarHubApp` **ne doit pas être porteur** : ce serait
     /// une affirmation statique, du genre que ce dépôt a déjà payé. Depuis le
     /// passage des préférences IA/DeepL en propriétés **stockées** (miroirs du
     /// chantier `@Observable`, 2026-09-11), ce ne sont plus des lectures
     /// calculées : ce sont des initialisateurs de propriété qui lisent
     /// `UserDefaults` directement. Deux garanties tiennent l'antériorité :
     /// l'App déclenche `runOnce` avant de construire le ViewModel
-    /// (`bootstrapDefaults`, initialisateur de propriété de `StarHubTHApp`,
+    /// (`bootstrapDefaults`, initialisateur de propriété de `StarHubApp`,
     /// donc avant son `init` qui construit le VM), et au sein du VM le premier
     /// lecteur defaults reste `modCompatibility` (L114) — toute nouvelle
     /// propriété liseuse defaults déclarée AVANT lui serait semée de valeurs

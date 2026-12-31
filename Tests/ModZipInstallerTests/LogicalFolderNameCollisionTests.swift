@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le nom **logique** de dossier d'un mod à installer est déjà pris par un mod
 /// d'**autre** UniqueID — le cas réel qui a déclenché le chantier : deux

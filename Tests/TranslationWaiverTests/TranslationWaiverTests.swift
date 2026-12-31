@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un accord qui survivrait à une modification serait pire que pas d'accord :
 /// il laisserait passer une vraie erreur au nom d'une décision prise pour une

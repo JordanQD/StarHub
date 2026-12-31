@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La détection de l'application de bureau DeepL. Le test ne prouve rien de
 /// LaunchServices — il fixe l'identifiant relevé sur une installation réelle

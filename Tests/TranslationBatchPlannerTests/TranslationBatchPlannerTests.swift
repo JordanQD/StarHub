@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 14 du plan P2b — ce que le lot a le droit de traiter : les clés
 /// absentes du fr.json et les clés à valeur vide, jamais une valeur

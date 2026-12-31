@@ -7,7 +7,7 @@ import SwiftUI
 /// l'autre, et Dupliquer / Ouvrir le dossier dans les deux ordres.
 struct SaveActionItems: View {
     let save: SaveGameInfo
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// La confirmation de suppression vit chez l'hôte (un seul présentateur).
     let onDelete: () -> Void

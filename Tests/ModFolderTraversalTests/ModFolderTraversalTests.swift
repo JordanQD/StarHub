@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La règle SMAPI (A1-T4, lue dans `ModScanner.cs`) : on ne descend que dans
 /// un dossier **sans fichier pertinent** ; sinon le manifeste local fait le

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le framing XMem autour du flux LZX — mesuré sur les fichiers réels du jeu
 /// (`Objects.xnb` @0xD562 : `ff 48 63 …`) : le marqueur de bloc non standard

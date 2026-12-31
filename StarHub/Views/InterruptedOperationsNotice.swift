@@ -9,7 +9,7 @@ import SwiftUI
 /// L'Accueil est l'écran d'arrivée : c'est là que ça doit se voir. Les cartes
 /// du Diagnostic et de Performances restent.
 struct InterruptedOperationsNotice: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Observée ici : la bissection publie en `ObservableObject`.
     @ObservedObject var bisection: BisectionRunner

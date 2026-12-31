@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct SloDiagnosticContractTests {
     private func mod(_ uniqueId: String,

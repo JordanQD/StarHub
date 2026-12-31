@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le store des métadonnées Nexus écrites par l'utilisateur (REFACTORING
 /// §6) : persistance JSON dans une suite jetable, trim de l'identifiant,

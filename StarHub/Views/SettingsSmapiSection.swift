@@ -1,13 +1,13 @@
 import SwiftUI
 
 struct SettingsSmapiSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var smapiInstaller: SmapiInstaller
     let alerts: AlertStore
     @State private var confirmUninstall = false
 
-    init(vm model: StarHubTHViewModel, localization: LocalizationStore, alerts: AlertStore) {
+    init(vm model: StarHubViewModel, localization: LocalizationStore, alerts: AlertStore) {
         self.viewModel = model
         self.localization = localization
         self.smapiInstaller = model.smapiInstaller

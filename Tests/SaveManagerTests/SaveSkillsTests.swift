@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **B6-T3 — santé, endurance et compétences du fermier.**
 @Suite struct SaveSkillsTests {

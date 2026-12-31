@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T7 — « absent de l'archive neuve ⇒ donnée locale ».
 ///

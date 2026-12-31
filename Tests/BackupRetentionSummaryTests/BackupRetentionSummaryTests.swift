@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R1 — la phrase de rétention se lit dans les constantes du ménage
 /// automatique : changer la règle change la phrase, sur les deux écrans.

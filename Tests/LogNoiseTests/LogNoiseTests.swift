@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Signatures drawn from a real 4038-line SMAPI log where 3626 lines were TRACE,
 /// dominated by a few message shapes with a varying asset name.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T11 plan 2 — ce que « Nettoyer les anciens fichiers » propose.
 struct LegacyFileCleanupTests {

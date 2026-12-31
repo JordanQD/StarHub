@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeSegmentsTests {
     private func sessions() throws -> ProbeSessions {

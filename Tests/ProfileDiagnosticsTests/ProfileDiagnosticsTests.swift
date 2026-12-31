@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un mod installé avec ses dépendances déclarées.
 private func makeModWithDeps(_ uniqueId: String,

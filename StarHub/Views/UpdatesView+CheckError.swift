@@ -4,7 +4,7 @@ import SwiftUI
 /// la cause, l'âge de la liste affichée s'il y en a une, et l'alternative —
 /// vérifier directement sur Nexus, au choix de l'utilisateur.
 struct UpdateCheckFailureBanner: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let error: String
     /// Une liste en cache est affichée dessous : dire qu'elle date d'avant.
@@ -47,7 +47,7 @@ struct UpdateCheckFailureBanner: View {
 
 /// Les mods sans verdict de mise à jour et la raison par mod.
 struct UnverifiableModsSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Dépliée ou non, **hors de la vue** : la page est recréée à chaque
     /// retour (ouvrir la fiche d'un mod de la liste, puis revenir), et un
@@ -74,7 +74,7 @@ struct UnverifiableModsSection: View {
 /// la page Santé le dit. Onglet **Gestion**, où se saisit
 /// l'identifiant Nexus (2026-10-08).
 private struct UnverifiableRow: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let row: SmapiVerdicts.Unverifiable
 

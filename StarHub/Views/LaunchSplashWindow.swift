@@ -79,7 +79,7 @@ final class LaunchSplashController {
     /// The main window is found by identifier rather than assumed to be
     /// `NSApp.windows.first`: the panel itself is a window too, and at launch
     /// AppKit may report them in either order.
-    func show(vm: StarHubTHViewModel) {
+    func show(vm: StarHubViewModel) {
         // Loading may already have finished before this ran — don't put a
         // splash up that nothing will ever take down.
         guard panel == nil, !finished else { return }
@@ -193,7 +193,7 @@ final class LaunchSplashController {
 /// Splash contents: cover artwork, app identity, and the creeping progress bar.
 /// Draws its own rounded background since the hosting panel is borderless.
 struct LaunchSplashView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -341,7 +341,7 @@ private extension NSColor {
 /// teleports, then freezes during each gap. `displayed` chases `target` on a
 /// timer — always moving, even mid-gap — so the splash never looks stuck.
 struct LaunchProgressBar: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var displayed: Double = 0
 
@@ -354,9 +354,9 @@ struct LaunchProgressBar: View {
         // immobile pendant les phases qui suivent — c'est `launchProgress`
         // qui prend le relais.
         if let scan = vm.scanStore.scanProgress, scan.total > 0, scan.phase == nil {
-            let span = StarHubTHViewModel.launchScanProgressEnd - StarHubTHViewModel.launchScanProgressStart
+            let span = StarHubViewModel.launchScanProgressEnd - StarHubViewModel.launchScanProgressStart
             let ratio = Double(scan.done) / Double(scan.total)
-            return StarHubTHViewModel.launchScanProgressStart + span * ratio
+            return StarHubViewModel.launchScanProgressStart + span * ratio
         }
         return vm.launchProgress
     }

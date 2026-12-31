@@ -4,7 +4,7 @@ import SwiftUI
 /// bandeau d'une section et la feuille du nom d'un groupe.
 struct ModGroupMoveMenu: View {
     let folders: [String]
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var listState: ModListState
 
@@ -29,7 +29,7 @@ struct ModGroupMoveMenu: View {
 /// groupe à soi, renommer, déplacer, supprimer.
 struct ModGroupHeaderMenu: View {
     let section: ModListSectionModel
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var listState: ModListState
     @State private var confirmDelete = false
@@ -79,7 +79,7 @@ struct ModGroupHeaderMenu: View {
 /// reste ouverte.
 struct ModGroupNameSheet: View {
     let request: ModGroupNameRequest
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""

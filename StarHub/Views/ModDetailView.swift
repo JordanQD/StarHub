@@ -9,7 +9,7 @@ struct ModDetailView: View {
     /// La visibilité des colonnes de la fenêtre : le mode focus replie la
     /// barre latérale. Passé par `MainView`, propriétaire du `NavigationSplitView`.
     @Binding var sidebarVisibility: NavigationSplitViewVisibility
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     /// Rapport de raccourcis publié en asynchrone par un `let` du VM : sans
@@ -17,7 +17,7 @@ struct ModDetailView: View {
     /// muette. Patron de `HomeView`/`MainView`.
     @ObservedObject private var keybindScanService: KeybindScanService
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, mod: ModItem,
+    init(vm: StarHubViewModel, localization: LocalizationStore, mod: ModItem,
          sidebarVisibility: Binding<NavigationSplitViewVisibility>? = nil) {
         self.localization = localization
         self.vm = vm

@@ -3,7 +3,7 @@ import SwiftUI
 /// Finder-style table for files lost during mod updates that can still be
 /// recovered from installation backups.
 struct RecoverableFilesView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var search: String
 
@@ -87,18 +87,6 @@ struct RecoverableFilesView: View {
             statusBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button {
-                    viewModel.scanRecoverableFiles()
-                    viewModel.buildMaintenanceReport()
-                } label: {
-                    Label(localization.L(L10n.ModInstall.refreshBackups), systemImage: "arrow.clockwise")
-                }
-                .disabled(viewModel.isScanningRecoverableFiles)
-                .help(localization.L(L10n.ModInstall.refreshBackups))
-            }
-        }
         .onAppear {
             if viewModel.recoverableFiles.isEmpty { viewModel.scanRecoverableFiles() }
             viewModel.buildMaintenanceReport()

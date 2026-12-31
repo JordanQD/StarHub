@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le fournisseur réel du tri, de bout en bout sur des dossiers temporaires
 /// et un faux Nexus : journal local, manifeste récent, dépôts de l'app,

@@ -3,7 +3,7 @@ import SwiftUI
 /// Read-only save detail pane: Mods footprint & missing-mods check, plus
 /// Backup Timeline & restore.
 struct SaveDetailView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     @Binding var currentTab: SidebarDestination

@@ -5,7 +5,7 @@ import SwiftUI
 /// ouverture (patron des brouillons) — `MainView` remet aussi les deux
 /// brouillons à l'ouverture du geste.
 struct ReportConflictSheet: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let modFolderName: String
     @Binding var target: String?

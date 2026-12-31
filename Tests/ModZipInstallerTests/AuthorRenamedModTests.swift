@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le même mod sous un nouvel `UniqueID` (2026-10-03, Wallet Tools :
 /// `ThaleTheGreat.WalletTools` 3.3.1 → `ThaleMagnus.WalletTools` 3.3.2).

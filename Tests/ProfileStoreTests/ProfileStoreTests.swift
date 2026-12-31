@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état des profils de mods : la liste, l'actif, le couple drapeau/identité
 /// d'une activation en cours.

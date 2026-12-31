@@ -4,7 +4,7 @@ import Foundation
 /// par mod : la section « Configs mémorisées » de sa feuille, la colonne
 /// « Configs » de sa rangée, la confirmation de sa suppression.
 ///
-/// Remplace `StarHubTHViewModel.profileConfigSummary`, qui ne rendait qu'un
+/// Remplace `StarHubViewModel.profileConfigSummary`, qui ne rendait qu'un
 /// compte et les noms d'orphelins : la feuille veut la liste entière.
 struct ProfileConfigOverview: Equatable {
     struct Row: Identifiable, Equatable {

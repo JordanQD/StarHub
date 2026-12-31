@@ -2,7 +2,7 @@ import SwiftUI
 
 /// L'avertissement avant d'**activer** un mod en conflit avec un mod déjà
 /// actif — déclaré par l'utilisateur ou observé dans le journal SMAPI d'une
-/// partie précédente. Voir `StarHubTHViewModel.conflictWarning(for:)`.
+/// partie précédente. Voir `StarHubViewModel.conflictWarning(for:)`.
 ///
 /// **Distinct de `CompatibilityWarning`/`compatibilityGate`** (décision du
 /// contrôleur, tâche 9) : celui-là interroge `vm.activationWarning`, un
@@ -26,7 +26,7 @@ extension View {
     /// Même patron que `compatibilityGate` : `pending` porte l'état de la
     /// confirmation en attente, `nil` la ferme. L'alerte n'active rien
     /// d'elle-même — annuler laisse le mod dans l'état où il était.
-    func conflictActivationGate(vm: StarHubTHViewModel,
+    func conflictActivationGate(vm: StarHubViewModel,
                                 pending: Binding<ConflictActivation?>,
                                 onConfirm: @escaping (ModItem) -> Void) -> some View {
         alert(vm.localization.L(L10n.Conflicts.title),

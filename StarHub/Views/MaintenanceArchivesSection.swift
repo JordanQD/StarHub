@@ -3,7 +3,7 @@ import SwiftUI
 /// Native grouped `Form` section for kept Nexus archives, grouped by mod,
 /// following macOS HIG (clean section header, `LabeledContent` rows, standard buttons).
 struct MaintenanceArchivesSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let keepNexusArchives: Bool
     let onPurgeAll: () -> Void

@@ -8,7 +8,7 @@ import SwiftUI
 /// La feuille **est** la confirmation : chaque ligne se lance seule, ou tout
 /// d'un geste — aucun effet avant l'ouverture.
 struct MissingDependenciesSheet: View {
-    let vm: StarHubTHViewModel
+    let vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var isPresented: Bool
 

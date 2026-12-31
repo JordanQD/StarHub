@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// UltraSmooth 2.8.x écrit ses exceptions rattrapées en TRACE
 /// (`UltraSmoothLogger.ErrorOnce`, `docs/audit-ultrasmooth-2.8.4.md`) :

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les décisions de `applySmapiResults`, extraites du ViewModel (2026-09-11).
 ///

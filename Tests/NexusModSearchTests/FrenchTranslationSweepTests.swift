@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C5-T1 — le lien « requis par » et la vue d'ensemble des traductions FR.
 struct FrenchTranslationSweepTests {

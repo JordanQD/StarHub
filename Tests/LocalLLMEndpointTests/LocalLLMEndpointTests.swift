@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 11 du plan P2b — l'endpoint IA locale : loopback uniquement,
 /// aucune dépendance réseau imprévue (spec §6). Rien d'autre ne doit

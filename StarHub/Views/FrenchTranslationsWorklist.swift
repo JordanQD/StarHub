@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Native grouped `Form` sections for the Worklist tab inside `FrenchTranslationsView`.
+/// Native grouped `Form` sections for the Worklist tab inside `TranslationsView`.
 struct FrenchTranslationsWorklist: View {
     @ObservedObject var localization: LocalizationStore
     let items: [TranslationWorkItem]

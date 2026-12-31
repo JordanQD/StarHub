@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// smapi.io répond déjà `metadata.nexusID` pour chaque mod qu'elle connaît, et
 /// l'app le jetait partout sauf sur les lignes de mise à jour — où il ne sert

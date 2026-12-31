@@ -158,7 +158,7 @@ private struct LinkHandCursor: ViewModifier {
 /// items inside a `ScrollView` thrashes layout instead of helping.
 struct DescriptionBlocksView: View {
     let blocks: [DescriptionBlock]
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -239,11 +239,11 @@ struct DescriptionBlocksView: View {
 struct SpoilerView: View {
     let title: String
     private let blocks: [DescriptionBlock]
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var isExpanded = false
 
-    init(title: String, content: String, vm: StarHubTHViewModel, localization: LocalizationStore) {
+    init(title: String, content: String, vm: StarHubViewModel, localization: LocalizationStore) {
         self.localization = localization
         self.title = title
         self.blocks = DescriptionBlockParser.parse(content)

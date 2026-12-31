@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'ordre d'un fichier neuf suit celui de sa source ; celui d'un fichier
 /// existant lui appartient. Réordonner le travail d'un traducteur sur la source

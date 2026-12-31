@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // MARK: - Test helpers
 
@@ -60,7 +60,7 @@ struct InstallerTestEnv {
 
     init() {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHInstallerTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubInstallerTests-\(UUID().uuidString)", isDirectory: true)
         let gameDirURL = root.appendingPathComponent("Game", isDirectory: true)
         modsDir = gameDirURL.appendingPathComponent("Mods", isDirectory: true)
         modsDisabledDir = gameDirURL.appendingPathComponent("Mods_disabled", isDirectory: true)
@@ -445,7 +445,7 @@ struct InstallerTestEnv {
     /// Fresh temp dir laid out by hand — no real archive needed.
     private func makeTempDir() throws -> URL {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHStructTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubStructTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
@@ -877,7 +877,7 @@ struct ZipRecoveryHintTests {
 
     private func makeTempDir() throws -> URL {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHEmbeddedAppTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubEmbeddedAppTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }

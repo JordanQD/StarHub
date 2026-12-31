@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Étapes du guide de premier lancement")
 struct OnboardingStepTests {

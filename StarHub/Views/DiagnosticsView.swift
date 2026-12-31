@@ -4,7 +4,7 @@ import SwiftUI
 /// Overview & Alerts · Mod Conflicts · Keybinds.
 /// Raw SMAPI logs open directly in macOS Console.app; Bisection and Quarantine open on-demand as sheets.
 struct DiagnosticsView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 
@@ -83,22 +83,44 @@ struct DiagnosticsView: View {
                 .fixedSize()
             }
 
-            ToolbarItemGroup {
+            if #available(macOS 26.1, *) {
                 if activeSegment == .keybinds {
-                    KeybindToolbarActions(vm: viewModel,
-                                          service: viewModel.keybindScanService,
-                                          localization: localization,
-                                          showsPlan: $showsKeybindPlan)
+                    ToolbarItemGroup {
+                        KeybindToolbarActions(vm: viewModel,
+                                              service: viewModel.keybindScanService,
+                                              localization: localization,
+                                              showsPlan: $showsKeybindPlan)
+                    }
                 } else {
-                    refreshLogButton
+                    ToolbarItem { refreshLogButton }
+                        .visibilityPriority(.high)
                 }
 
-                openConsoleButton
-                toolsMenu
-            }
+                ToolbarItem { openConsoleButton }
+                    .visibilityPriority(.low)
 
-            if #available(macOS 26.0, *) {
+                ToolbarItem { toolsMenu }
+                    .visibilityPriority(.high)
+
                 DefaultToolbarItem(kind: .search, placement: .automatic)
+            } else {
+                ToolbarItemGroup {
+                    if activeSegment == .keybinds {
+                        KeybindToolbarActions(vm: viewModel,
+                                              service: viewModel.keybindScanService,
+                                              localization: localization,
+                                              showsPlan: $showsKeybindPlan)
+                    } else {
+                        refreshLogButton
+                    }
+
+                    openConsoleButton
+                    toolsMenu
+                }
+
+                if #available(macOS 26.0, *) {
+                    DefaultToolbarItem(kind: .search, placement: .automatic)
+                }
             }
         }
         .onChange(of: navigation.diagnosticsSegment) { _, _ in
@@ -232,9 +254,9 @@ struct DiagnosticsView: View {
 
     private func label(_ value: DiagnosticsSegment) -> String {
         switch value {
-        case .health:    return localization.L(L10n.Logs.segmentHealth)
-        case .conflicts: return localization.L(L10n.Conflicts.title)
-        case .keybinds:  return localization.L(L10n.Keybinds.title)
+        case .health:    return localization.L(L10n.Logs.segmentOverview)
+        case .conflicts: return localization.L(L10n.Logs.segmentConflicts)
+        case .keybinds:  return localization.L(L10n.Logs.segmentKeybinds)
         }
     }
 }

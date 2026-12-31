@@ -39,7 +39,7 @@ struct TranslationProgressBar: View {
 /// (« Content Patcher » : 428). Pas d'installation ici (A1-T3) : le bouton
 /// mène à Nexus.
 struct SupplementSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
@@ -233,7 +233,7 @@ struct SupplementSection: View {
 /// fichiers déposés **dans** le mod, d'où sa place sur la fiche. Absente
 /// des composants de pack : on traduit le dossier de premier niveau.
 struct TranslationSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     @State private var showDeclareSheet = false
@@ -561,7 +561,7 @@ struct TranslationSection: View {
 /// toutes lettres. **Rien relié d'autorité** (2 candidats uniques sur 18
 /// d'un auteur sans rapport) : ouvrir la fiche d'abord, adopter ensuite.
 struct NexusIdentitySection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 

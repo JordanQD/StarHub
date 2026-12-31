@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Valeurs affichées sur la carte d'un mod installé.
 struct ModGridCardValuesTests {

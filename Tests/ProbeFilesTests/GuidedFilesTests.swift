@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct GuidedFilesTests {
     private let directory = FileManager.default.temporaryDirectory

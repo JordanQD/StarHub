@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X140 — UltraSmooth (`EnableSmapiOptimizer`, actif par défaut) écrit le
 /// journal de SMAPI à sa place : au-delà de cinq lignes identiques

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct SloOptimizerConfigTests {
     /// La vraie ligne du format 1.0.0 (relevée dans la DLL décompilée,

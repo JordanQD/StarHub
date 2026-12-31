@@ -3,13 +3,13 @@ import SwiftUI
 /// Guide pas à pas jusqu'au mod responsable. Un seul message et un seul choix
 /// par écran : la personne en face a un jeu qui plante, pas envie de lire.
 struct BisectionCard: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var runner: BisectionRunner
     @State private var showMods = false
     @State private var showCleared = false
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore) {
+    init(vm: StarHubViewModel, localization: LocalizationStore) {
         self.localization = localization
         self.vm = vm
         self.runner = vm.bisection

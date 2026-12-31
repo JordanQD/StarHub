@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état de la vitrine : ce que les sections ont rendu, ce qui est encore en
 /// vol, et la dernière panne.

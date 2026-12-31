@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `apply` : gardes, sauvegarde d'abord, un fichier à la fois. Montage :
 /// `KeybindPlanFixture`. Annulation : `KeybindPlanServiceUndoTests`.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le bouchon de `FilePicking` — première frontière d'I/O en protocole du
 /// dépôt (REFACTORING §3 : protocole, implémentation `Live` et bouchon

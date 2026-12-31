@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le `config.json` est le seul JSON du dépôt qu'on doive réécrire **dans
 /// l'ordre de son auteur** : SMAPI écrit les clés dans l'ordre des champs de

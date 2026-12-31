@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le seul levier qui mord sur le parc réel : **le nombre gardé par mod**.
 /// Mesuré le 2026-09-04 sur 923 sauvegardes — garder 1 libère 723 Mo (40 %),

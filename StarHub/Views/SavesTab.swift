@@ -10,7 +10,7 @@ import SwiftUI
 /// aucun changement d'onglet n'a lieu : la demande se consomme à sa pose.
 /// Pas d'`onAppear` : à l'arrivée, il passerait avant la remise à zéro.
 struct SavesTab: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct PerformanceOverlapTests {
     private func mod(_ id: String, folder: String, version: String = "1.0.0", enabled: Bool = true) -> ModItem {

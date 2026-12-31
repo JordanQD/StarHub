@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeComparisonQualityTests {
     private func scope(_ pair: Int, frame: Double = 10, scene: [String: Int]? = ["animals": 10]) throws -> ProbeComparisonScope {

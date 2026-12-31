@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état de santé que le journal SMAPI rend : diagnostics, fraîcheur,
 /// alertes, conflits Content Patcher — et le verrou du bouton de relecture.

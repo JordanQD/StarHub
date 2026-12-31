@@ -8,7 +8,7 @@ private struct NexusUpdateRow: View {
     let row: PendingUpdateRow
     let detail: ModDetailRaw?
     let state: UpdateCardState
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onShowNotes: (ReleaseNotesModalItem) -> Void
 
@@ -19,22 +19,7 @@ private struct NexusUpdateRow: View {
         let date = detail?.releaseDate(for: update.latestVersion) ?? update.uploadedTime ?? extraDate(extra)
         VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
             HStack(alignment: .center, spacing: 14) {
-                thumbnail(detail?.pictureURL ?? extra?.pictureUrl)
-                VStack(alignment: .leading, spacing: 2) {
-                    title
-                    if let date {
-                        Text(date.formatted(date: .abbreviated, time: .omitted))
-                            .font(AppDesign.Font.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    versions
-                    if state == .snoozed {
-                        Text(vm.snoozeExpiryLabel(for: update))
-                            .font(AppDesign.Font.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                headerInfo(pictureUrl: detail?.pictureURL ?? extra?.pictureUrl, date: date)
                 actions
             }
 
@@ -102,24 +87,44 @@ private struct NexusUpdateRow: View {
         }
     }
 
-    private var title: some View {
-        Group {
-            if let mod = row.mod {
-                Button(update.name) {
-                    vm.navigationStore.openModDetail(folderName: mod.folderName,
-                                                     door: state == .affirmed ? .affirmedUpdate : .nexusUpdate)
-                }
-                .buttonStyle(.plain)
-                .clickableCursor()
-                .focusRing(cornerRadius: 4)
-            } else {
+    @ViewBuilder
+    private func headerInfo(pictureUrl: String?, date: Date?) -> some View {
+        let content = HStack(alignment: .center, spacing: 14) {
+            thumbnail(pictureUrl)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(update.name)
+                    .font(AppDesign.Font.rowTitle(.semibold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .help(update.name)
+                if let date {
+                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                        .font(AppDesign.Font.caption)
+                        .foregroundStyle(.secondary)
+                }
+                versions
+                if state == .snoozed {
+                    Text(vm.snoozeExpiryLabel(for: update))
+                        .font(AppDesign.Font.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(AppDesign.Font.rowTitle(.semibold))
-        .lineLimit(2)
-        .multilineTextAlignment(.leading)
-        .help(update.name)
+        .contentShape(Rectangle())
+
+        if let mod = row.mod {
+            Button {
+                vm.navigationStore.openModDetail(folderName: mod.folderName,
+                                                 door: state == .affirmed ? .affirmedUpdate : .nexusUpdate)
+            } label: {
+                content
+            }
+            .buttonStyle(.plain)
+            .focusRing(cornerRadius: 8)
+        } else {
+            content
+        }
     }
 
     @ViewBuilder
@@ -215,7 +220,7 @@ struct RecentlyUpdatedModCard: View {
     let mod: ModItem
     let date: Date
     let detail: ModDetailRaw?
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onShowNotes: (ReleaseNotesModalItem) -> Void
 
@@ -227,24 +232,28 @@ struct RecentlyUpdatedModCard: View {
 
         VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
             HStack(alignment: .center, spacing: 14) {
-                UpdateCardThumbnail(name: mod.name, link: pictureUrl)
-                VStack(alignment: .leading, spacing: 2) {
-                    Button(mod.name) {
-                        vm.navigationStore.openModDetail(folderName: mod.folderName, door: .listRow)
-                    }
-                    .buttonStyle(.plain)
-                    .clickableCursor()
-                    .focusRing(cornerRadius: 4)
-                    .font(AppDesign.Font.rowTitle(.semibold))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                    .help(mod.name)
+                Button {
+                    vm.navigationStore.openModDetail(folderName: mod.folderName, door: .listRow)
+                } label: {
+                    HStack(alignment: .center, spacing: 14) {
+                        UpdateCardThumbnail(name: mod.name, link: pictureUrl)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(mod.name)
+                                .font(AppDesign.Font.rowTitle(.semibold))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .help(mod.name)
 
-                    Text(date.formatted(date: .abbreviated, time: .omitted))
-                        .font(AppDesign.Font.caption)
-                        .foregroundStyle(.secondary)
+                            Text(date.formatted(date: .abbreviated, time: .omitted))
+                                .font(AppDesign.Font.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .buttonStyle(.plain)
+                .focusRing(cornerRadius: 8)
 
                 Button {
                     vm.navigationStore.openModDetail(folderName: mod.folderName, door: .listRow)
@@ -258,7 +267,6 @@ struct RecentlyUpdatedModCard: View {
                 }
                 .buttonStyle(.plain)
                 .focusRing(cornerRadius: FocusRing.capsule)
-                .clickableCursor()
                 .fixedSize()
             }
 
@@ -292,7 +300,7 @@ struct RecentlyUpdatedModCard: View {
 
 struct NexusUpdateList: View {
     let list: PendingUpdateList
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onShowNotes: (ReleaseNotesModalItem) -> Void
     @AppStorage(UDKey.pausedUpdatesExpanded) private var pausedExpanded = false

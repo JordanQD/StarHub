@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ancrage à l'installation. Dossiers temporaires, `UserDefaults` dédié.
 struct AnchorInstalledTests {

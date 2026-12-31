@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Quand **ne pas** mémoriser les `config.json` d'un profil, et comment
 /// compter ce qu'une passe a changé.

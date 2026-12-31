@@ -7,7 +7,7 @@ import SwiftUI
 /// Inconnu de smapi.io — deux tiers du parc — se dit en clair, sans coche.
 /// Un verdict qui demande une décision renvoie à Santé, où vivent ses liens.
 struct ModCompatibilityCard: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let live: ModItem
     /// La note de l'auteur, déjà extraite des blocs de la description.

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct SmapiUserConfigTests {
     private let probe = "mrbabilo.StarHubFR.Probe"

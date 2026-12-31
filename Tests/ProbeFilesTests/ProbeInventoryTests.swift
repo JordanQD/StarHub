@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeInventoryTests {
     private func decoded() throws -> (launches: [ProbeInventoryLaunch],

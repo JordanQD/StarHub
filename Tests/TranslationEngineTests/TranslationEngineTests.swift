@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'ordre des tentatives. Le stub route selon l'hôte : loopback = l'IA
 /// locale, `deepl.com` = le secours. Sérialisée : le stub vit dans des

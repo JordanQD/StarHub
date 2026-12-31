@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModTrashSelectionTests {
     private func mod(_ folder: String, id: String, enabled: Bool = true, requires: [String] = [],

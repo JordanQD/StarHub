@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `undo` : ne rend que le `config.json` écrit par le plan, et seulement s'il
 /// porte encore ce que le plan a écrit. Montage : `KeybindPlanFixture`.

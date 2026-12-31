@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 /// format déjà déposé dans un chat — le traducteur peut le traiter mod par
 /// mod, à sa main, et rendre des JSON isolés ou le ZIP entier.
 struct TranslationLotShuttleView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     /// La session de fusion partagée avec la feuille d'arbitrage.
@@ -153,7 +153,7 @@ struct TranslationLotShuttleView: View {
     /// défaut ; un mod sans rien à traduire est exclu au moment de
     /// construire, et le compte rendu le nomme.
     private struct LotPickerSheet: View {
-        var viewModel: StarHubTHViewModel
+        var viewModel: StarHubViewModel
         @ObservedObject var localization: LocalizationStore
         let onDone: (String?) -> Void
 

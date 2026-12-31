@@ -16,7 +16,7 @@ private func effectivePerformanceCatalog() -> [PerformanceOverlap] {
 /// Les paires écartées vivent dans leur propre clé `UserDefaults`, pour ne pas
 /// gonfler le compteur « N écarté(s) » des conflits juste au-dessus.
 struct PerformanceOverlapSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var searchQuery: String = ""
     @AppStorage(UDKey.dismissedPerformanceOverlaps) private var dismissedRaw = ""
@@ -191,7 +191,7 @@ struct PerformanceOverlapDetails: View {
 /// du catalogue. Montrée aussi quand le mod lui-même est en pause — c'est
 /// avant de l'activer qu'on veut savoir qu'il refera le travail d'un autre.
 struct PerformanceOverlapDetailRows: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     @AppStorage(UDKey.dismissedPerformanceOverlaps) private var dismissedRaw = ""

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **B6-T1 — la partie lue une fois, écrite d'un coup sous garde.**
 ///

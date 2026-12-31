@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les noms viennent tous d'archives réellement téléchargées, relevées le
 /// 2026-08-29 dans le registre des traductions et dans `mods tests/`.

@@ -9,7 +9,7 @@ private enum ModConfigBackupsConfirmation {
 
 /// Finder-style expandable table view for managing mod configuration backups.
 struct ModConfigBackupsView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var modFilter: String?
     @Binding var search: String

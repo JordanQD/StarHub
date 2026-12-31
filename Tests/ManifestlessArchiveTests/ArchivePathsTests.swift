@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les chemins d'une archive dépliée — ce que `ManifestlessArchive.classify`
 /// reçoit, et que rien ne vérifiait.

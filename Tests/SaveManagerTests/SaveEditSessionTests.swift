@@ -1,7 +1,7 @@
 import Dispatch
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **A0 — une session d'édition, une lecture.** L'état d'édition d'une partie
 /// (formulaire, sac, note) vit dans `SaveEditSession`, gardée par

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D2-T3 §6 — fixtures content.json. Content Patcher n'a ni clé racine
 /// `Include` ni `DynamicChanges` : une inclusion est un patch de `Changes`

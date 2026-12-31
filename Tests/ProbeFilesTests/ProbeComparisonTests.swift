@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeComparisonTests {
     /// Une minute gardée où tout est constant sauf `FrameInterval.P50` (et

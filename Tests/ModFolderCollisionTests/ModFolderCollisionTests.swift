@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Deux mods peuvent réclamer le **même nom logique de dossier** : `X` actif et
 /// `.X` en pause sont deux dossiers distincts sur le disque, mais

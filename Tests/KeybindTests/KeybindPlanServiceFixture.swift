@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le service écrit de vrais `config.json` : tout vit dans un dossier
 /// temporaire (faux `Mods/`, sauvegardes, magasin des familles) — jamais le

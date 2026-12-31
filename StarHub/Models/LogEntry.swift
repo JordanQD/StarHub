@@ -4,7 +4,7 @@ import Foundation
 ///
 /// **Aucune présentation ici** : la couleur et l'icône vivent dans
 /// `LogLevel+Presentation.swift`, côté vue. C'est ce qui permet à ce type — et
-/// donc à `LogEntry` — de vivre dans `StarHubTHCore`, où il devient testable ;
+/// donc à `LogEntry` — de vivre dans `StarHubCore`, où il devient testable ;
 /// un `Color` SwiftUI dans le modèle l'en excluait.
 public enum LogLevel: String, CaseIterable, Sendable {
     case info    = "INFO"

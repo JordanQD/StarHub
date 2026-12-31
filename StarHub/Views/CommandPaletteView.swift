@@ -13,7 +13,7 @@ import SwiftUI
 /// le reste (`CommandPaletteSearch.displayed`) : une frappe courte ouvre un
 /// mod, pas un geste.
 struct CommandPaletteView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var isPresented: Bool
 

@@ -12,7 +12,7 @@ import CoreGraphics
 //   .cornerRadius(AppDesign.Radius.section)
 //   AppDesign.Color.primary.opacity(AppDesign.Opacity.light)
 //
-// Ce fichier n'est PAS dans le target SPM StarHubTHCore (il importe SwiftUI
+// Ce fichier n'est PAS dans le target SPM StarHubCore (il importe SwiftUI
 // qui n'est pas pertinent pour les tests unitaires logiques).
 
 enum AppDesign {

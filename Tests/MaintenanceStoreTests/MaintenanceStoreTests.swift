@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état de l'écran « Entretien » : l'inventaire, la réparation, la
 /// quarantaine, la corbeille — et le témoin de construction.

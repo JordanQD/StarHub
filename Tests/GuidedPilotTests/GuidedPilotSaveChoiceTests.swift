@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// M9 — « Isoler » en piloté charge la ferme du rapport : celle que la
 /// sonde a chargée dans la session du côté « après », pas la première venue.

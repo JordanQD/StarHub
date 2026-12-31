@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `restoreBackup` sait sauter — un dossier de sauvegarde disparu, un mod
 /// désinstallé, un fichier absent de la sauvegarde, un fichier impossible à

@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Assemble un flux de bits XMem/LZX : bits MSB-first dans des mots de
 /// 16 bits little-endian, mots complets seulement (copie locale du helper

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D4-T6 — la mémoire retenue en textures dans l'historique d'impact, sur une
 /// session réelle (`make_texture_fixture.py`).

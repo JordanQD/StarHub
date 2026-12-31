@@ -7,7 +7,7 @@ extension PendingModUpdates {
     /// et confrontés aux versions installées.
     ///
     /// Le tableau et les compteurs construisent chacun leur index une fois par passe.
-    @MainActor static func current(_ vm: StarHubTHViewModel) -> PendingModUpdates {
+    @MainActor static func current(_ vm: StarHubViewModel) -> PendingModUpdates {
         let groups = PendingUpdateList(vm).groups
         let smapi = (groups.active + groups.paused).compactMap { row -> (folderName: String, version: String, url: String)? in
             guard row.isLogOnly, let mod = row.mod else { return nil }

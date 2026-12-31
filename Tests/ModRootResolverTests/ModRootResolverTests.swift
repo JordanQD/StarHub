@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le dossier **réel** d'un mod dont on ne connaît que le nom logique.
 ///

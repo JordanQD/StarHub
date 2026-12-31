@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModCatalogTests {
     private func page(_ ids: Int...) -> NexusModSearch.Page {

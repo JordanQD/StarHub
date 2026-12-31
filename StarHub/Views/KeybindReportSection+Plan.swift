@@ -3,7 +3,7 @@ import SwiftUI
 /// Toolbar actions for the Keybinds segment inside `SystemAlertsView`.
 /// Observes `KeybindScanService` directly so disabled/loading states update live.
 struct KeybindToolbarActions: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var service: KeybindScanService
     @ObservedObject var localization: LocalizationStore
     @Binding var showsPlan: Bool

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A3-T8 — approuver un mod sur Nexus. Chemins : spécification officielle de
 /// l'API v1 ; corps et réponses : `IEndorsement`/`IEndorseResponse` du client

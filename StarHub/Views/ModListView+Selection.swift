@@ -4,7 +4,7 @@ import SwiftUI
 /// I-T20 — les gestes de sélection multiple de la liste des mods.
 extension ModListState {
     @MainActor
-    func clickRow(_ folderName: String, kind: ModListSelection.ClickKind, viewModel: StarHubTHViewModel) {
+    func clickRow(_ folderName: String, kind: ModListSelection.ClickKind, viewModel: StarHubViewModel) {
         selection.click(folderName, kind: kind, in: displayOrder)
         viewModel.selectedModID = selection.selected.contains(folderName)
             ? folderName : selection.members(in: displayOrder).last
@@ -13,7 +13,7 @@ extension ModListState {
     /// Les mods sélectionnés encore affichés ; à défaut, la ligne courante si
     /// elle l'est — Espace bascule alors ce seul mod (`effectiveMembers`).
     @MainActor
-    func selectedMods(_ viewModel: StarHubTHViewModel, order: [String]? = nil) -> [ModItem] {
+    func selectedMods(_ viewModel: StarHubViewModel, order: [String]? = nil) -> [ModItem] {
         let ids = Set(selection.effectiveMembers(in: order ?? displayOrder, current: viewModel.selectedModID))
         guard !ids.isEmpty else { return [] }
         return viewModel.mods.filter { ids.contains($0.folderName) }
@@ -21,7 +21,7 @@ extension ModListState {
 
     /// Bascule la sélection ; `enable` absent, c'est la règle d'Espace.
     @MainActor
-    func toggleSelection(_ viewModel: StarHubTHViewModel, enable: Bool? = nil) -> Bool {
+    func toggleSelection(_ viewModel: StarHubViewModel, enable: Bool? = nil) -> Bool {
         let mods = selectedMods(viewModel)
         guard !mods.isEmpty else { return false }
         viewModel.toggleMods(mods, enable: enable ?? ModListSelection.spaceEnables(mods))

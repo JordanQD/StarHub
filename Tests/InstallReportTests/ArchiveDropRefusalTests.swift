@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-5a — un dépôt sur la fenêtre ne s'ouvre que là où il ne recouvre rien.
 struct ArchiveDropRefusalTests {

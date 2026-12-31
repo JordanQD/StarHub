@@ -43,7 +43,7 @@ private struct SaveTableSort: SortComparator {
 // MARK: - SavesView
 
 struct SavesView: View {
-    @Bindable var vm: StarHubTHViewModel
+    @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var searchText = ""
     @State private var searchPresented = false
@@ -69,13 +69,6 @@ struct SavesView: View {
                     systemImage: "folder.badge.questionmark"
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if vm.saveViewMode == .grid {
-                SavesGridView(
-                    vm: vm,
-                    localization: localization,
-                    saves: searchText.isEmpty ? vm.savesHierarchy.map(\.info) : filteredSaves,
-                    onDelete: { saveToDelete = $0 }
-                )
             } else {
                 savesTable
             }
@@ -278,38 +271,6 @@ struct SavesView: View {
     @ToolbarContentBuilder
     private var savesToolbar: some ToolbarContent {
         ToolbarItemGroup {
-            Picker(localization.L(L10n.Saves.listViewHint), selection: $vm.saveViewMode) {
-                Image(systemName: "square.grid.2x2")
-                    .accessibilityLabel(localization.L(L10n.Saves.gridViewHint))
-                    .tag(SaveViewMode.grid)
-                Image(systemName: "list.bullet")
-                    .accessibilityLabel(localization.L(L10n.Saves.listViewHint))
-                    .tag(SaveViewMode.list)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .help(vm.saveViewMode == .list
-                  ? localization.L(L10n.Saves.listViewHint)
-                  : localization.L(L10n.Saves.gridViewHint))
-
-            if vm.saveViewMode == .grid {
-                Menu {
-                    Picker(localization.L(L10n.Saves.sortLastPlayed), selection: $vm.saveSortOption) {
-                        Label(localization.L(L10n.Saves.sortLastPlayed), systemImage: "clock")
-                            .tag(SaveSortOption.lastPlayed)
-                        Label(localization.L(L10n.Saves.sortName), systemImage: "a.square")
-                            .tag(SaveSortOption.name)
-                        Label(localization.L(L10n.Saves.sortMoney), systemImage: "dollarsign")
-                            .tag(SaveSortOption.money)
-                    }
-                    .pickerStyle(.inline)
-                } label: {
-                    Label(sortLabel, systemImage: "arrow.up.arrow.down")
-                }
-                .help(sortLabel)
-            }
-
             Menu {
                 Picker(localization.L(L10n.Saves.filterTag), selection: $vm.saveFilterTag) {
                     Label(localization.L(L10n.Saves.filterAll), systemImage: "tray.2").tag("")
@@ -414,13 +375,5 @@ struct SavesView: View {
 
     private var displayedCount: Int {
         searchText.isEmpty ? vm.savesHierarchy.count : filteredSaves.count
-    }
-
-    private var sortLabel: String {
-        switch vm.saveSortOption {
-        case .lastPlayed: return localization.L(L10n.Saves.sortLastPlayed)
-        case .name: return localization.L(L10n.Saves.sortName)
-        case .money: return localization.L(L10n.Saves.sortMoney)
-        }
     }
 }

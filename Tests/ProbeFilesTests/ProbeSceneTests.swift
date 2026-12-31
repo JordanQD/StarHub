@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeSceneTests {
     /// Une ligne de minute avec ou sans `Scene` (clés PascalCase du

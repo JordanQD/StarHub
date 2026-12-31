@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct FingerprintTests {
     private func tempDirectory() throws -> URL {

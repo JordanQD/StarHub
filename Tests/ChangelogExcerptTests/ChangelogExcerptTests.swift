@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct ChangelogExcerptTests {
     private let preamble = "# Changelog\n\nAll notable changes…\n\n"

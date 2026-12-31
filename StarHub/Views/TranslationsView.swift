@@ -3,8 +3,8 @@ import SwiftUI
 /// Mod Translations hub: Worklist + Nexus sweep, following Apple HIG with
 /// native `Form().formStyle(.grouped)`, `.toolbar(placement: .principal)`
 /// segmented control, toolbar search, and unified `.bar` bottom status bar.
-struct FrenchTranslationsView: View {
-    var viewModel: StarHubTHViewModel
+struct TranslationsView: View {
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
     @Environment(\.openSettings) private var openSettings
@@ -105,9 +105,9 @@ struct FrenchTranslationsView: View {
                     get: { shown },
                     set: { segment = $0 }
                 )) {
-                    Text(String(format: localization.L(L10n.FrTranslations.segmentWorklist), work.count))
+                    Text(localization.L(L10n.FrTranslations.segmentWorklistShort))
                         .tag(Segment.worklist)
-                    Text(String(format: localization.L(L10n.FrTranslations.segmentNexus), all.count))
+                    Text(localization.L(L10n.FrTranslations.segmentNexusShort))
                         .tag(Segment.nexus)
                 }
                 .pickerStyle(.segmented)

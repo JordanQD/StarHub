@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **A1 — lire les coffres.** Coffres posés, réfrigérateurs, coffres de
 /// bâtiment et inventaires globaux d'une partie, avec un `id` stable et unique.

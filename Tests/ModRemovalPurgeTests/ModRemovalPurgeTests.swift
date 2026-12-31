@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X55 — ce qu'il reste d'un mod après sa suppression.
 ///

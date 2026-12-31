@@ -7,7 +7,7 @@ import SwiftUI
 /// Chaque signal est lu par l'accesseur de la section qu'il résume, avec le
 /// même argument (`live` ou `mod`) — voir `ModHealthChecklist`.
 struct ModHealthSummary: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var keybindScanService: KeybindScanService
     /// Le mod de la fiche (dossier logique) et sa version vivante du scan.
@@ -16,7 +16,7 @@ struct ModHealthSummary: View {
     let onSelect: (ModHealthChecklist.Check) -> Void
     @AppStorage(UDKey.dismissedPerformanceOverlaps) private var dismissedOverlapsRaw = ""
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, mod: ModItem, live: ModItem,
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, mod: ModItem, live: ModItem,
          onSelect: @escaping (ModHealthChecklist.Check) -> Void) {
         self.viewModel = viewModel
         self.localization = localization

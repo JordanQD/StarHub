@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Approbations et date de mise à jour par lots (GraphQL v2, sans clé).
 @Suite struct NexusModStatsTests {

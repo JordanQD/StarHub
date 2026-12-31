@@ -1,7 +1,7 @@
 import Foundation
 import CryptoKit
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A2-T7 — la liste des mods malveillants de SMAPI.
 ///

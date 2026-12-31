@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct LzxdWindowTests {
     @Test func pastViewReturnsWhatWasPushedInOrder() {

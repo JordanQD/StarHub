@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `ManifestVersionReader` a été écrit pour qu'il n'y ait **qu'une** lecture du
 /// champ `Version` d'un manifest — son propre en-tête le dit. Il en restait

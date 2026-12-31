@@ -7,7 +7,7 @@ import SwiftUI
 /// A1-T11 plan 2 — porte aussi « Nettoyer les anciens fichiers… ».
 struct ModHistorySection: View {
     @ObservedObject var localization: LocalizationStore
-    let viewModel: StarHubTHViewModel
+    let viewModel: StarHubViewModel
     let mod: ModItem
     @State private var history: ModHistory?
     @State private var cleaning = false

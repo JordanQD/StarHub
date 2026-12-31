@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le catalogue des « Extensions principales » des réglages : ce que l'app
 /// exige, ce qu'elle recommande, et d'où on l'installe.

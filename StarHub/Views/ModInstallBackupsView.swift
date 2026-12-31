@@ -43,7 +43,7 @@ private struct InstallBackupTableRow: Identifiable {
 
 /// Finder-style expandable table view for managing mod installation backups.
 struct ModInstallBackupsView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var search: String
 

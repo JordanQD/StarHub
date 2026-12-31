@@ -15,7 +15,7 @@ import SwiftUI
 /// Un `Button` à fond transparent : la règle « la ligne choisie se voit par
 /// la `List` » vaut aussi ici, et l'identité n'est jamais « la page courante ».
 struct SidebarAccountBar: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Ramène à l'Accueil — la page que cette identité représente.
     let onTap: () -> Void

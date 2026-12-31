@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La composition des deux appels réseau de la fiche (description, puis
 /// changelogs complets). Le réseau est stubbé : ce qui se teste, c'est la

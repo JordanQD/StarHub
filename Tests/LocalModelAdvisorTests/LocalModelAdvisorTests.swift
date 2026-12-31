@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le conseil de modèle local : quel modèle proposer à cette machine, et
 /// quand ne rien faire télécharger parce que ce qu'il faut est déjà là.

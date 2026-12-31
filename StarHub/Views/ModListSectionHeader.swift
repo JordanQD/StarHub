@@ -5,7 +5,7 @@ import SwiftUI
 /// courant** (X57) — `section.mods` en est déjà le reflet.
 struct ModListSectionHeader: View {
     let section: ModListSectionModel
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var listState: ModListState
     var onToggleCollapse: (() -> Void)? = nil

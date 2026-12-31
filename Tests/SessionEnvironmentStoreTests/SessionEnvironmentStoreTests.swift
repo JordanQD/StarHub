@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D2-T3 §4/§6 — le store sur fichiers temporaires : vrai journal, vrai
 /// arbre Mods/. La date du journal est comparée à la seconde près (piège

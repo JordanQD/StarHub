@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R5 (audit UX 2026-10-16, I-T26) : un historique écrit par une version plus
 /// récente — un geste inconnu d'ici — ne doit pas emporter les autres

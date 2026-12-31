@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ProfileConfigsSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let profile: ModProfile
     let overview: ProfileConfigOverview

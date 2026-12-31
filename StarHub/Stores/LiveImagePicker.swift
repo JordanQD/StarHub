@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 /// L'implémentation réelle d'`ImagePicking` — AppKit, donc hors de Core
-/// (`StarHubTHCore` ne peut pas l'importer, c'est le compilateur qui le
+/// (`StarHubCore` ne peut pas l'importer, c'est le compilateur qui le
 /// vérifie). La configuration du panneau est celle que `selectCustomAvatar`
 /// posait en ligne : trois formats d'image, un seul fichier, pas de dossier.
 struct LiveImagePicker: ImagePicking {

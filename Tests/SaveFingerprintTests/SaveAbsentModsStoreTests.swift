@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T10 — après un nettoyage, la section ne doit pas remontrer l'ancienne
 /// liste (et son bouton) pendant les ~10 s du rescan : une save réécrite

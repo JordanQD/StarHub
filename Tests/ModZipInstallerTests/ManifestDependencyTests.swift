@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `ModManifest.init(dict:)` lisait les dépendances par une boucle à lui, alors
 /// que `ModDependencyParser` — écrit pour le scan des mods installés — sait déjà

@@ -9,7 +9,7 @@ import SwiftUI
 /// le 2026-09-24 : l'accueil garde sous lui la bande d'attention et la carte de
 /// lancement.
 struct HomeHeroBanner: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     /// Diamètre du disque ; l'avatar le déborde de moitié sous le bandeau.

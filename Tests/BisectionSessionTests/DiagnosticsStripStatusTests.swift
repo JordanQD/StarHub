@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D4-T4 §3a — ce que dit le bandeau en tête du Journal. Il remplace la carte
 /// Santé et la bissection que la page affichait au-dessus des lignes : il ne

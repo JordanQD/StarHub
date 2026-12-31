@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 private func item(_ folder: String, name: String? = nil, parent: String? = nil) -> ModConfigBackupItem {
     ModConfigBackupItem(modFolderName: folder, parentFolderName: parent, modDisplayName: name ?? folder,

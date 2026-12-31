@@ -9,7 +9,7 @@ import SwiftUI
 /// jamais un `Task` — le pool coopératif gèle (CI du 2026-09-28).
 struct ModCleanupSheet: View {
     @ObservedObject var localization: LocalizationStore
-    let viewModel: StarHubTHViewModel
+    let viewModel: StarHubViewModel
     let mod: ModItem
     @Environment(\.dismiss) private var dismiss
 

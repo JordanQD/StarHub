@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'historique d'erreurs par mod et par version : ce qu'un journal y ajoute,
 /// et ce qui a le droit d'y toucher.

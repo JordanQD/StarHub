@@ -54,7 +54,7 @@ enum CompatibilityWarning {
 
 /// Le bandeau permanent de la fiche d'un mod.
 struct CompatibilityBanner: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
@@ -114,7 +114,7 @@ extension View {
     /// L'alerte n'active rien d'elle-même : ouvrir un lien la ferme, et le mod
     /// reste dans l'état où il était. C'est voulu — aller voir le remplaçant
     /// est une réponse aussi valable que passer outre.
-    func compatibilityGate(vm: StarHubTHViewModel,
+    func compatibilityGate(vm: StarHubViewModel,
                            pending: Binding<ModItem?>,
                            onConfirm: @escaping (ModItem) -> Void) -> some View {
         alert(vm.localization.L(L10n.Mods.compatEnableTitle),

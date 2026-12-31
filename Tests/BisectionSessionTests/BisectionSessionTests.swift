@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct BisectionSessionTests {
     /// Trois mods sans dépendance entre eux.

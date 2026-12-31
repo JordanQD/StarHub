@@ -1,5 +1,5 @@
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 extension Fixture {
     /// Un cas de tri : le dossier installé, l'archive neuve et les versions

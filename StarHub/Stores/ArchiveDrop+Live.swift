@@ -4,7 +4,7 @@ import Foundation
 /// ou sur l'icône du Dock, prend le même chemin : même garde, même file
 /// (`pendingDropQueue`), même feuille d'installation. Rien ne s'installe sans
 /// la feuille.
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     /// La raison de refuser un dépôt maintenant, ou `nil`.
     var archiveDropRefusal: ArchiveDropRefusal? {
         ArchiveDropRefusal.first(
@@ -28,7 +28,7 @@ extension StarHubTHViewModel {
     }
 }
 
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     /// P5-5b — le Dock n'a pas de bandeau de survol : un refus se dit en
     /// message (« une installation est en cours… »), jamais en silence.
     func openDockArchives(_ urls: [URL], localization: LocalizationStore) {

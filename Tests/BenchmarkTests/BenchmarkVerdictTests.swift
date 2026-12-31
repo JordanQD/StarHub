@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct BenchmarkVerdictTests {
     static func record(_ run: String?, _ kind: ProbeLoadRecord.Kind, total: Double,

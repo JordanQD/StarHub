@@ -17,7 +17,7 @@ private struct ProfileTableEntry: Identifiable {
 }
 
 struct ModProfilesView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 

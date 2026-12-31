@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état du hub de traduction FR : ce qui est posé, ce qu'une recherche a
 /// rendu, et qui est en vol.

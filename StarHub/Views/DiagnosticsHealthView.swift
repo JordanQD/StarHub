@@ -9,7 +9,7 @@ private struct RenameFolderSheet: Identifiable {
 /// Uses native macOS `Form().formStyle(.grouped)` + `LabeledContent` so status,
 /// alerts, and SMAPI health diagnostics share one consistent System Settings design.
 struct DiagnosticsHealthView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
     var searchText: String = ""
@@ -19,7 +19,7 @@ struct DiagnosticsHealthView: View {
     @State private var renameSheet: RenameFolderSheet?
     @State private var scrollRequest: ScrollRequest?
 
-    init(viewModel: StarHubTHViewModel,
+    init(viewModel: StarHubViewModel,
          localization: LocalizationStore,
          currentTab: Binding<SidebarDestination>,
          searchText: String = "",

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-10 — le badge compte les mods actifs qui appellent un geste : une mise à
 /// jour de la traduction posée, ou une traduction confirmée. Jamais un

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 §7 — `guided-pilot-state.json` : reprise après plantage, dossier
 /// injecté sans valeur par défaut (patron `BenchmarkSnapshotStore`).

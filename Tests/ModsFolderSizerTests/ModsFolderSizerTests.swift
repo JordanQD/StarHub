@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModsFolderSizerTests {
     /// Construit un `Mods/` jetable : `[nom de dossier: [nom de fichier: octets]]`.

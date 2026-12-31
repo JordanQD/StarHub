@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R5 — la persistance de l'historique : jamais dans le vrai Application
 /// Support (dossier injecté), et un fichier illisible n'est jamais écrasé —

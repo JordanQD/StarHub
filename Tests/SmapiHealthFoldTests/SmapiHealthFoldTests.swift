@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les deux décisions que prend un rechargement du journal SMAPI, hors de
 /// l'orchestration qui les portait : **quelles alertes journaliser** (sans
