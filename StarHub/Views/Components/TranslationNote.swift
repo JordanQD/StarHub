@@ -22,15 +22,15 @@ struct TranslationNote: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: icon)
                 .font(AppDesign.Font.iconXS)
-                .foregroundColor(color)
+                .foregroundStyle(color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(text)
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(color == .secondary ? .secondary : color)
+                    .foregroundStyle(color == .secondary ? .secondary : color)
                     .fixedSize(horizontal: false, vertical: true)
                 if let link {
                     Button(link, action: action)
-                        .buttonStyle(.link).clickableCursor().focusRing(cornerRadius: 4)
+                        .buttonStyle(.link).clickableCursor()
                         .font(AppDesign.Font.footnote)
                 }
             }

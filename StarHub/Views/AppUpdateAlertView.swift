@@ -16,7 +16,7 @@ struct AppUpdateAlertView: View {
             if let excerpt = AppReleasePolicy.firstParagraph(of: release.body) {
                 Text(excerpt)
                     .font(AppDesign.Font.body)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(4)
                     .textSelection(.enabled)
             }
@@ -32,7 +32,7 @@ struct AppUpdateAlertView: View {
                     }
                     vm.acknowledgeRelease(release)
                 }
-                .buttonStyle(.borderedProminent).focusRing()
+                .buttonStyle(.borderedProminent)
             }
         }
         .padding(24)

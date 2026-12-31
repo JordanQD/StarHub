@@ -60,7 +60,6 @@ struct SidebarAccountBar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .focusRing(cornerRadius: AppDesign.Radius.md)
         .help(localization.L(L10n.Main.home))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

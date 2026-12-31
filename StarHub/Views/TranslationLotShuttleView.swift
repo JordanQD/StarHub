@@ -67,7 +67,7 @@ struct TranslationLotShuttleView: View {
         if let message {
             Text(message)
                 .font(AppDesign.Font.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

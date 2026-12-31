@@ -40,7 +40,7 @@ struct HiddenCodeUpdateWarning: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(localization.L(L10n.HiddenCode.updateTitle), systemImage: "doc.text.magnifyingglass")
                     .font(AppDesign.Font.rowTitle(.semibold))
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                 ForEach(readers) { entry in
                     Text(String(format: localization.L(L10n.HiddenCode.updateLine),
                                 entry.targetName, entry.readerNames.joined(separator: ", ")))
@@ -49,7 +49,7 @@ struct HiddenCodeUpdateWarning: View {
                 }
                 Text(localization.L(L10n.HiddenCode.updateExplain))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)

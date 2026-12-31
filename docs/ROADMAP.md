@@ -58,9 +58,9 @@
   - 已完成全应用 9 大核心页面及其所有次级弹窗（Sheet / Alert / Popover）、空状态与边缘流程的 HIG 全面审查与重构：
     - **模组翻译 & 单模组编辑器**、**模组备份 & 存储**、**模组方案**、**诊断页**（概览 / 冲突 / 快捷键 / 排查 / 隔离区 / 重命名 / 报告冲突）；
     - **主页**（全部成就弹窗）、**游戏存档**（复制 / 分支 / 备注 / 清理残留数据弹窗）、**设置与全局**（快捷键帮助、文件夹归档打包、应用更新日志、帮助窗口）、**模组管理**（分组命名、缺失依赖、清理旧文件、历史记录）、**发现页**（空态与筛选态全面迁至 `ContentUnavailableView`）、**模组更新**（移除 `BackToTopScrollView`）。
-- [ ] **CL-2：清除全项目遗留自定义控件与非原生模式**
-  - 移除 `BackToTopScrollView`（10 处，改用原生滚动容器）、`PageHeader`（死代码）、`StandardSection`（2 处）、`IconTile`（8 处）、`StateCard`（9 处 → `ContentUnavailableView`）、`.cardSurface()`（17 处 → `Form(.grouped)` / `Table`）；
-  - 清理非 macOS 习惯的 `.pointingHandCursor()`（89 处，仅保留超链接）、多余 `.focusRing()`（166 处）及已软弃用的 `.foregroundColor()`（354 处 → `.foregroundStyle()`）。
+- [x] **CL-2：清除全项目遗留自定义控件与非原生模式**
+  - 已全面清零全项目业务视图中的 `BackToTopScrollView`、`PageHeader`、`StandardSection`、`IconTile`、`StateCard` 与 `.cardSurface()` 调用（统一迁至 `Form(.grouped)`、`Table`、`ScrollView`、`GroupBox`、`ContentUnavailableView` 与系统背景）；
+  - 已清理非超链接的 `.pointingHandCursor()`（移除 47 处）、多余 `.focusRing()`（移除 104 处）及全量软弃用 `.foregroundColor()`（替换 211 处为 `.foregroundStyle()`）。
 
 ---
 

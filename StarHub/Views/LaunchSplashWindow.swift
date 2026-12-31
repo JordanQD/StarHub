@@ -223,14 +223,14 @@ struct LaunchSplashView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
                     Text("StarHub")
                         .font(.system(size: 19, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                     Text("v\(Self.appVersion)")
                         .font(.system(size: 11, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundStyle(.white.opacity(0.55))
                 }
                 Text(localization.L(L10n.Main.launching))
                     .font(AppDesign.Font.footnote(.medium))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundStyle(.white.opacity(0.7))
             }
 
             LaunchProgressBar(vm: vm, localization: localization)
@@ -369,7 +369,7 @@ struct LaunchProgressBar: View {
 
             Text(caption)
                 .font(AppDesign.Font.iconXS)
-                .foregroundColor(.white.opacity(0.75))
+                .foregroundStyle(.white.opacity(0.75))
                 .lineLimit(1)
         }
         .frame(width: 320) // bornées ensemble : la légende tronque, la carte reste

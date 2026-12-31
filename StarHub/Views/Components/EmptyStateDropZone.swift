@@ -18,15 +18,15 @@ struct EmptyStateDropZone: View {
             VStack(spacing: AppDesign.Spacing.xl) {
                 Image(systemName: "arrow.down.doc")
                     .font(.system(size: 48))
-                    .foregroundColor(AppDesign.Color.accent)
+                    .foregroundStyle(AppDesign.Color.accent)
 
                 VStack(spacing: AppDesign.Spacing.xs) {
                     Text(localization.L(L10n.ModInstall.emptyTitle))
                         .font(AppDesign.Font.headline)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                     Text(localization.L(L10n.ModInstall.emptyHint))
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -37,17 +37,16 @@ struct EmptyStateDropZone: View {
                     .strokeBorder(
                         style: StrokeStyle(lineWidth: 2, dash: [8, 4])
                     )
-                    .foregroundColor(AppDesign.Color.accent.opacity(isHovered ? AppDesign.Opacity.medium : AppDesign.Opacity.light))
+                    .foregroundStyle(AppDesign.Color.accent.opacity(isHovered ? AppDesign.Opacity.medium : AppDesign.Opacity.light))
             )
             .background(
                 RoundedRectangle(cornerRadius: AppDesign.Radius.lg)
-                    .foregroundColor(AppDesign.Color.accent.opacity(isHovered ? AppDesign.Opacity.subtle : 0))
+                    .foregroundStyle(AppDesign.Color.accent.opacity(isHovered ? AppDesign.Opacity.subtle : 0))
             )
         }
-        .buttonStyle(PlainButtonStyle()).focusRing(cornerRadius: AppDesign.Radius.lg)
+        .buttonStyle(PlainButtonStyle())
         .accessibilityLabel(localization.L(L10n.ModInstall.emptyTitle))
         .accessibilityHint(localization.L(L10n.ModInstall.emptyHint))
         .onHover { isHovered = $0 }
-        .pointingHandCursor()
     }
 }

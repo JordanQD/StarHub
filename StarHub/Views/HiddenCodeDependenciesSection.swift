@@ -15,7 +15,7 @@ struct HiddenCodeDependenciesSection: View {
                 .font(AppDesign.Font.rowTitle(.semibold))
             Text(localization.L(L10n.HiddenCode.explain))
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(links, id: \.self) { link in
                 HiddenCodeLinkRow(viewModel: viewModel, localization: localization, link: link)
@@ -38,7 +38,7 @@ private struct HiddenCodeLinkRow: View {
                 ForEach(link.typeNames, id: \.self) { name in
                     Text(name)
                         .font(AppDesign.Font.monoCaption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
             }
@@ -48,7 +48,7 @@ private struct HiddenCodeLinkRow: View {
             HStack(spacing: 6) {
                 if let target {
                     Button(target.name) { viewModel.navigationStore.setViewingModDetail(target) }
-                        .buttonStyle(.link).focusRing(cornerRadius: 4)
+                        .buttonStyle(.link)
                         .font(AppDesign.Font.body(.medium))
                         .help(link.target)
                 } else {
@@ -56,7 +56,7 @@ private struct HiddenCodeLinkRow: View {
                 }
                 Text(String(format: localization.L(L10n.HiddenCode.types), link.typeNames.count))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 6).padding(.horizontal, 10)

@@ -47,7 +47,7 @@ struct HomeHeroBanner: View {
                 .lineLimit(1)
             Text(String(format: localization.L(L10n.Settings.appVersion), Self.appVersion))
                 .font(AppDesign.Font.rowTitle)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -71,11 +71,11 @@ struct HomeHeroBanner: View {
             } else {
                 Image(systemName: "person.fill")
                     .font(.system(size: 44))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             Image(systemName: "leaf.fill")
                 .font(.system(size: 22))
-                .foregroundColor(.green)
+                .foregroundStyle(.green)
                 .background(Circle().fill(Color(nsColor: .windowBackgroundColor))
                     .frame(width: 28, height: 28))
                 .offset(x: 32, y: 32)

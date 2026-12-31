@@ -18,7 +18,7 @@ struct NexusPageBadge: View {
     var body: some View {
         Image(systemName: glyph)
             .font(AppDesign.Font.iconXS)
-            .foregroundColor(tint)
+            .foregroundStyle(tint)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
             .background(Capsule().fill(tint.opacity(AppDesign.Opacity.medium)))
@@ -47,11 +47,11 @@ struct NexusPageBanner: View {
                 HStack(spacing: 6) {
                     Image(systemName: removed ? AppDesign.Status.error.symbol : "eye.slash.fill")
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(tint)
+                        .foregroundStyle(tint)
                     Text(localization.L(removed ? L10n.Mods.nexusPageRemoved
                                                 : L10n.Mods.nexusPageUnavailable))
                         .font(AppDesign.Font.caption(.semibold))
-                        .foregroundColor(tint)
+                        .foregroundStyle(tint)
                 }
                 // Un pack nomme le composant porteur, comme le bandeau de
                 // compatibilité : le dossier s'active, l'enfant s'avise.
@@ -59,12 +59,12 @@ struct NexusPageBanner: View {
                     Text(String(format: localization.L(L10n.Mods.compatInPack),
                                 found.component.name))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 Text(localization.L(removed ? L10n.Mods.nexusPageRemovedHint
                                             : L10n.Mods.nexusPageUnavailableHint))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 10)
@@ -107,15 +107,15 @@ struct MaliciousModBanner: View {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.octagon.fill")
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                     Text(localization.L(L10n.Mods.maliciousTitle))
                         .font(AppDesign.Font.caption(.bold))
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                 }
                 if mod.isGroup, hit.name != mod.name {
                     Text(String(format: localization.L(L10n.Mods.compatInPack), hit.name))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 Text(localization.L(L10n.Mods.maliciousAction))
                     .font(AppDesign.Font.footnote(.semibold))
@@ -125,7 +125,7 @@ struct MaliciousModBanner: View {
                 if !hit.entry.message.isEmpty {
                     Text(hit.entry.message)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

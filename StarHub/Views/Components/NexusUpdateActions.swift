@@ -60,7 +60,6 @@ struct NexusUpdateActions: View {
                             .contentShape(.rect)
                     }
                     .buttonStyle(UpdatePillSegmentStyle())
-                    .focusRing(cornerRadius: FocusRing.capsule, inset: true)
                     .help(localization.L(actionHelp(nexusID: nexusID)))
                     .disabled(isUpdateDisabled)
 
@@ -100,7 +99,6 @@ struct NexusUpdateActions: View {
                 .buttonStyle(UpdatePillSegmentStyle())
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .focusRing(cornerRadius: FocusRing.capsule, inset: true)
                 .iconHelp(localization.L(L10n.Updates.updateOptions))
             }
             .background(UpdatePillStyle.background, in: Capsule())
@@ -125,7 +123,7 @@ struct NexusUpdateActions: View {
             Button(action: { vm.cancelNexusDownload() }) {
                 Image(systemName: "xmark.circle.fill")
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
             .iconHelp(localization.L(L10n.Downloads.cancel))
         }
     }

@@ -24,7 +24,7 @@ struct UpdateCheckFailureBanner: View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
             Text(message)
                 .font(AppDesign.Font.caption)
-                .foregroundColor(AppDesign.Color.error.opacity(0.8))
+                .foregroundStyle(AppDesign.Color.error.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             if pages > 0 {
                 if viewModel.hasNexusApiKey {
@@ -34,7 +34,7 @@ struct UpdateCheckFailureBanner: View {
                     .controlSize(.small)
                     Text(String(format: localization.L(L10n.Updates.nexusAlternativeHint), Int64(pages)))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     NexusAccessNote(message: localization.L(L10n.Updates.nexusAlternativeNoKey),
@@ -97,8 +97,7 @@ private struct UnverifiableRow: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).focusRing()
-            .pointingHandCursor()
+            .buttonStyle(.plain)
             .help(localization.L(row.blocker.labelKey))
             .accessibilityHint(localization.L(L10n.Mods.openDetails))
         } else {

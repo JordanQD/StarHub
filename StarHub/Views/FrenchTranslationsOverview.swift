@@ -71,13 +71,13 @@ struct FrenchTranslationsOverview: View {
                         }
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
+                    .buttonStyle(.plain)
                 }
             }
             Spacer(minLength: 0)
         }
+        .padding(AppDesign.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
     }
 }

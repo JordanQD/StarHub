@@ -132,10 +132,10 @@ struct InstallPreview: View {
                 HStack(spacing: 16) {
                     Text(String(format: localization.L(L10n.ModInstall.modsInZip), zipModInfo.detectedMods.count))
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Text(zipModInfo.formattedSize)
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -220,7 +220,7 @@ struct InstallPreview: View {
             HStack {
                 Text(localization.L(L10n.ModInstall.dependenciesTitle))
                     .font(AppDesign.Font.rowTitle(.semibold))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                 Spacer()
                 // Bascule entre « problématiques seulement » et « tout voir ».
                 Button {
@@ -230,10 +230,9 @@ struct InstallPreview: View {
                          ? localization.L(L10n.ModInstall.depsShowAll)
                          : localization.L(L10n.ModInstall.depsShowProblemsOnly))
                         .font(AppDesign.Font.iconXS(.medium))
-                        .foregroundColor(.accentColor)
+                        .foregroundStyle(Color.accentColor)
                 }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
+                .buttonStyle(.plain)
             }
 
             VStack(alignment: .leading, spacing: 10) {
@@ -241,7 +240,7 @@ struct InstallPreview: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(report.modName)
                             .font(AppDesign.Font.caption(.semibold))
-                            .foregroundColor(.primary)
+                            .foregroundStyle(.primary)
 
                         ForEach(report.entries) { entry in
                             DependencyRow(entry: entry, vm: vm, localization: localization)
@@ -264,7 +263,7 @@ struct InstallPreview: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(localization.L(L10n.ModInstall.conflictsTitle))
                 .font(AppDesign.Font.rowTitle(.semibold))
-                .foregroundColor(.primary)
+                .foregroundStyle(.primary)
 
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(zipModInfo.conflicts) { conflict in
@@ -298,7 +297,7 @@ struct InstallPreview: View {
             Label(localization.L(L10n.ModInstall.updateCautionTitle),
                   systemImage: "exclamation.triangle.fill")
                 .font(AppDesign.Font.rowTitle(.semibold))
-                .foregroundColor(.orange)
+                .foregroundStyle(.orange)
 
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(updateCautions, id: \.self) { caution in
@@ -309,7 +308,7 @@ struct InstallPreview: View {
                         // tronqué — c'est la seule chose qui explique l'alerte.
                         Text(caution.message)
                             .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -326,7 +325,7 @@ struct InstallPreview: View {
             Button(localization.L(L10n.ModInstall.cancel)) {
                 onCancel()
             }
-            .buttonStyle(.bordered).focusRing()
+            .buttonStyle(.bordered)
             .disabled(isInstalling)
 
             Spacer()
@@ -335,7 +334,7 @@ struct InstallPreview: View {
             if selectedCount == 0 {
                 Text(localization.L(L10n.ModInstall.cannotInstallEmpty))
                     .font(AppDesign.Font.caption)
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
             }
 
             Button(String(format: localization.L(L10n.ModInstall.installSelected), selectedCount)) {
@@ -344,7 +343,7 @@ struct InstallPreview: View {
                     onInstall(Array(selected))
                 }
             }
-            .buttonStyle(.borderedProminent).focusRing()
+            .buttonStyle(.borderedProminent)
             .keyboardShortcut(.defaultAction) // I-T5 : Entrée installe
             .disabled(selectedCount == 0 || isInstalling)
 
@@ -423,41 +422,41 @@ struct DependencyRow: View {
             switch entry.status {
             case .satisfied:
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(.green)
+                    .foregroundStyle(.green)
                 Text(entry.uniqueId)
                     .font(AppDesign.Font.monoFootnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text(localization.L(L10n.ModInstall.depInstalled))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.green)
+                    .foregroundStyle(.green)
             case .installedDisabled:
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                 Text(entry.uniqueId)
                     .font(AppDesign.Font.monoFootnote)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                 Text(localization.L(L10n.ModInstall.depDisabled))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
             case .inPack:
                 Image(systemName: "arrow.down.circle.fill")
-                    .foregroundColor(.blue)
+                    .foregroundStyle(.blue)
                 Text(entry.uniqueId)
                     .font(AppDesign.Font.monoFootnote)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                 Text(localization.L(L10n.ModInstall.depInPack))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.blue)
+                    .foregroundStyle(.blue)
             case .missing:
                 Image(systemName: AppDesign.Status.error.symbol)
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
                 Text(entry.uniqueId)
                     .font(AppDesign.Font.monoFootnote)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                 if entry.isRequired {
                     Text(localization.L(L10n.ModInstall.depRequiredMissing))
                         .font(AppDesign.Font.iconXS)
-                        .foregroundColor(.red)
+                        .foregroundStyle(.red)
                 }
                 Spacer()
                 // Recherche Nexus : menu proposant par nom du mod ou par auteur.
@@ -469,7 +468,7 @@ struct DependencyRow: View {
             if !entry.isRequired && entry.status != .satisfied {
                 Text(localization.L(L10n.ModInstall.depOptional))
                     .font(AppDesign.Font.iconXXS)
-                    .foregroundColor(AppDesign.Color.dimmedSecondary(0.7))
+                    .foregroundStyle(AppDesign.Color.dimmedSecondary(0.7))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(Color.secondary.opacity(0.1))
@@ -507,11 +506,10 @@ struct DependencyRow: View {
                 Text(localization.L(L10n.ModInstall.depDownload))
                     .font(AppDesign.Font.iconXS(.medium))
             }
-            .foregroundColor(.accentColor)
+            .foregroundStyle(Color.accentColor)
         }
-        .menuStyle(.button).focusRing(cornerRadius: 4)
-        .buttonStyle(.plain).focusRing()
-        .pointingHandCursor()
+        .menuStyle(.button)
+        .buttonStyle(.plain)
     }
 
     private func openNexusSearch(for searchTerm: String) {
@@ -534,7 +532,7 @@ struct ConflictRow: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.red)
+                    .foregroundStyle(.red)
                 Text(conflict.folderName)
                     .font(AppDesign.Font.caption(.medium))
             }
@@ -545,7 +543,7 @@ struct ConflictRow: View {
                 Text(String(format: localization.L(occupantKey),
                             conflict.existingName, conflict.existingVersion))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -553,11 +551,11 @@ struct ConflictRow: View {
                 Text(String(format: localization.L(L10n.ModInstall.existingVersion), conflict.existingVersion))
                     .font(AppDesign.Font.footnote)
                 Text("→")
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text(String(format: localization.L(L10n.ModInstall.newVersion), conflict.newVersion))
                     .font(AppDesign.Font.footnote)
             }
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
 
             Picker(localization.L(L10n.A11y.installConflictChoice), selection: $resolution) {
                 Text(localization.L(L10n.ModInstall.backupBeforeOverwrite)).tag(ConflictResolution.overwriteWithBackup)
@@ -599,28 +597,28 @@ struct DetectedModRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(mod.name)
                     .font(AppDesign.Font.body(.medium))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
 
                 HStack(spacing: 8) {
                     Text("v\(mod.version)")
                         .font(AppDesign.Font.monoFootnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
 
                     Text("•")
-                        .foregroundColor(AppDesign.Color.dimmedSecondary(0.5))
+                        .foregroundStyle(AppDesign.Color.dimmedSecondary(0.5))
 
                     Text(mod.author)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let existing = mod.existingVersion {
                     HStack(spacing: 4) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                         Text(String(format: localization.L(L10n.ModInstall.existingVersion), existing.version))
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                     }
                     InstallTranslationChoice(mod: mod, existing: existing, tempDir: tempDir, gameDir: vm.gameDir,
                                              selection: selection, onChange: onSelectionChange, localization: localization)
@@ -629,10 +627,10 @@ struct DetectedModRow: View {
                 if !mod.dependencies.isEmpty {
                     HStack(spacing: 4) {
                         Image(systemName: "link")
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                         Text(String(format: localization.L(L10n.ModInstall.depCount), mod.dependencies.count))
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -643,9 +641,9 @@ struct DetectedModRow: View {
                 showDetails = true
             } label: {
                 Image(systemName: "info.circle")
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
             .iconHelp(localization.L(L10n.ModInstall.detailsHint))
         }
         .padding()
@@ -668,10 +666,10 @@ struct DetectedModRow: View {
                         HStack {
                             if depMod != nil {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(.green)
+                                    .foregroundStyle(.green)
                             } else {
                                 Image(systemName: AppDesign.Status.error.symbol)
-                                    .foregroundColor(.red)
+                                    .foregroundStyle(.red)
                             }
                             Text(dep)
                                 .font(AppDesign.Font.footnote)
@@ -688,7 +686,7 @@ struct DetectedModRow: View {
         HStack {
             Text(label)
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Text(value)
                 .font(AppDesign.Font.footnote)
             Spacer()

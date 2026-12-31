@@ -105,7 +105,7 @@ private struct ModAnomalySummary: View {
                           L: localization.L)
             Text(anomalyReasons(anomaly, vm: vm))
                 .font(AppDesign.Font.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let actionTitle {

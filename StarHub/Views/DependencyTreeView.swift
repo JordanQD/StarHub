@@ -72,8 +72,8 @@ struct DependencyNodeTree: View {
                           systemImage: expanded ? "chevron.down" : "chevron.right")
                         .font(AppDesign.Font.footnote).foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain).focusRing(cornerRadius: 4)
-                .padding(.leading, 18).pointingHandCursor()
+                .buttonStyle(.plain)
+                .padding(.leading, 18)
             }
             if expanded, !node.children.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -118,8 +118,7 @@ struct DependencyRowView: View {
                 Button { vm.navigationStore.setViewingModDetail(mod) } label: {
                     identity.contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).focusRing(cornerRadius: 6)
-                .pointingHandCursor()
+                .buttonStyle(.plain)
             } else {
                 identity
             }
@@ -140,27 +139,27 @@ struct DependencyRowView: View {
     private var identity: some View {
         HStack(spacing: 10) {
             Image(systemName: iconName)
-                .foregroundColor(iconColor)
+                .foregroundStyle(iconColor)
                 .font(AppDesign.Font.body)
             VStack(alignment: .leading, spacing: 2) {
                 if let resolved = node.resolved {
                     Text(resolved.name).font(AppDesign.Font.body(.medium))
-                    Text(resolved.author).font(AppDesign.Font.iconXS).foregroundColor(.secondary)
+                    Text(resolved.author).font(AppDesign.Font.iconXS).foregroundStyle(.secondary)
                 } else {
                     Text(node.uniqueId)
                         .font(AppDesign.Font.monoCaption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 HStack(spacing: 6) {
                     // « Requis » reste neutre une fois satisfait (E7).
                     let alarming = node.isRequired && node.status != .active
                     Text(node.isRequired ? localization.L(L10n.Profiles.required) : localization.L(L10n.Profiles.optional))
                         .font(AppDesign.Font.iconXXS(.bold))
-                        .foregroundColor(alarming ? .orange : .secondary)
+                        .foregroundStyle(alarming ? .orange : .secondary)
                         .padding(.horizontal, 5).padding(.vertical, 2)
                         .background((alarming ? Color.orange : Color.secondary).opacity(0.15))
                         .cornerRadius(3)
-                    Text(statusText).font(AppDesign.Font.iconXS).foregroundColor(.secondary)
+                    Text(statusText).font(AppDesign.Font.iconXS).foregroundStyle(.secondary)
                 }
             }
         }
@@ -205,8 +204,8 @@ struct DependencyRowView: View {
                 Button(localization.L(L10n.Mods.nexusOpenPage)) {
                     if let url = URL(string: link) { NSWorkspace.shared.open(url) }
                 }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4).controlSize(.small)
-                .foregroundColor(.accentColor).pointingHandCursor()
+                .buttonStyle(.borderless).controlSize(.small)
+                .foregroundStyle(Color.accentColor).pointingHandCursor()
             }
         }
     }

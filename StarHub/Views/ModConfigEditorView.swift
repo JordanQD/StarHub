@@ -733,11 +733,11 @@ struct ModConfigEditorView: View {
                 HStack(spacing: 6) {
                     Text(row.label)
                         .font(AppDesign.Font.body)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                     if row.defaultControl != nil {
                         Text(localization.L(L10n.Settings.configModified))
                             .font(AppDesign.Font.iconXS(.medium))
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
                             .background(Color.orange.opacity(0.12))
@@ -754,7 +754,7 @@ struct ModConfigEditorView: View {
                 if let description = row.description {
                     Text(description)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // C4-T10 suite — l'annotation « lié à » (reproduction MCM) :
@@ -769,10 +769,10 @@ struct ModConfigEditorView: View {
                     HStack(alignment: .top, spacing: 4) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                         Text(conflictNote)
                             .font(AppDesign.Font.footnote)
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

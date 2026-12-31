@@ -38,7 +38,7 @@ struct ModDetailActionBar: View {
             actions
             if let id = nexusId, let refusal = vm.endorsementStore.failures[id] {
                 Text(ModEndorsement.message(refusal, localization: localization))
-                    .font(AppDesign.Font.footnote).foregroundColor(AppDesign.Color.error)
+                    .font(AppDesign.Font.footnote).foregroundStyle(AppDesign.Color.error)
             }
         }
         .padding(.horizontal, 24)
@@ -67,9 +67,8 @@ struct ModDetailActionBar: View {
                 } label: {
                     Label(localization.L(L10n.Settings.configModSettings), systemImage: "gearshape")
                 }
-                .buttonStyle(.bordered).focusRing()
+                .buttonStyle(.bordered)
                 .help(localization.L(L10n.Settings.configModSettings))
-                .pointingHandCursor()
             }
 
             // Favori et « À écarter » : des marques, pas des actions — icônes
@@ -112,14 +111,13 @@ struct ModDetailActionBar: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
             }
-            .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
+            .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
             .frame(minWidth: AppDesign.Metrics.minControlTarget, minHeight: AppDesign.Metrics.minControlTarget)
             .contentShape(.rect)
             .help(localization.L(L10n.Mods.moreActions))
             .accessibilityLabel(localization.L(L10n.Mods.moreActions))
-            .pointingHandCursor()
 
             Spacer()
 
@@ -129,13 +127,12 @@ struct ModDetailActionBar: View {
                 Button(role: .destructive, action: onDelete) {
                     Image(systemName: "trash")
                 }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4)
-                .foregroundColor(.red)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.red)
                 .disabled(vm.pendingDeleteFolder != nil)
                 .help(localization.L(L10n.Mods.deleteMod))
                 .accessibilityLabel(localization.L(L10n.Mods.deleteMod))
                 .accessibilityHint(localization.L(L10n.Mods.deleteModA11yHint))
-                .pointingHandCursor()
             }
         } }
     }
@@ -188,15 +185,14 @@ struct ModDetailActionBar: View {
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: isOn ? on : off)
-                .foregroundColor(isOn ? tint : .secondary)
+                .foregroundStyle(isOn ? tint : .secondary)
                 .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
                 .contentShape(.rect)
         }
-        .buttonStyle(.borderless).focusRing(cornerRadius: 4)
+        .buttonStyle(.borderless)
         .help(localization.L(label))
         .accessibilityLabel(localization.L(label))
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        .pointingHandCursor()
     }
 
     /// Ouvre le dossier du mod dans le Finder — le **physique**, point de

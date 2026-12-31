@@ -307,8 +307,6 @@ struct HomeView: View {
                     .contentShape(.rect)
             }
             .buttonStyle(LaunchPillSegmentStyle())
-            .pointingHandCursor()
-            .focusRing(cornerRadius: FocusRing.capsule, inset: true)
 
             Rectangle()
                 .fill(UpdatePillStyle.divider)
@@ -376,7 +374,6 @@ struct HomeView: View {
         .buttonStyle(LaunchPillSegmentStyle())
         .menuIndicator(.hidden)
         .fixedSize()
-        .focusRing(cornerRadius: FocusRing.capsule, inset: true)
         .help(localization.L(L10n.Settings.defaultLaunchMode))
     }
 
@@ -501,9 +498,7 @@ private struct AttentionCounterTile: View {
             )
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
         .onHover { isHovered = $0 }
-        .focusRing(cornerRadius: 14)
         .accessibilityLabel(label)
         .accessibilityValue("\(value)")
     }
@@ -532,7 +527,7 @@ struct CoreToolRow: View {
                     case .notInstalled:
                         Text(installCommand)
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .font(AppDesign.Font.footnote)
@@ -541,13 +536,13 @@ struct CoreToolRow: View {
             switch status {
             case .enabledAndInstalled:
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(AppDesign.Color.success)
+                    .foregroundStyle(AppDesign.Color.success)
             case .installedButDisabled:
                 Image(systemName: "minus.circle.fill")
-                    .foregroundColor(AppDesign.Color.warning)
+                    .foregroundStyle(AppDesign.Color.warning)
             case .notInstalled:
                 Image(systemName: AppDesign.Status.error.symbol)
-                    .foregroundColor(AppDesign.Color.error.opacity(0.6))
+                    .foregroundStyle(AppDesign.Color.error.opacity(0.6))
             }
         }
         .padding(.vertical, AppDesign.Spacing.xs)

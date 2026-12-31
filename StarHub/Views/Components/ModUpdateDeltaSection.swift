@@ -29,11 +29,11 @@ struct ModUpdateDeltaSection: View {
 
     var body: some View {
         if let delta = vm.updateKeyDelta(for: mod) {
-            StandardSection(title: localization.L(L10n.Mods.updateDeltaTitle)) {
+            GroupBox(localization.L(L10n.Mods.updateDeltaTitle)) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(delta.date, style: .date)
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Text(counters(delta).joined(separator: " · "))
                         .font(AppDesign.Font.caption(.medium))
                         .textSelection(.enabled)
@@ -41,6 +41,8 @@ struct ModUpdateDeltaSection: View {
                     lists(delta)
                     buttons(delta)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 4)
                 .confirmationDialog(localization.L(L10n.Mods.updateDeltaRenamedTitle),
                                     isPresented: $showReportConfigConfirm,
                                     titleVisibility: .visible) {
@@ -85,7 +87,7 @@ struct ModUpdateDeltaSection: View {
                     .font(AppDesign.Font.caption(.semibold))
                 Text(localization.L(L10n.Mods.updateDeltaRenamedExplain))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 ForEach(proposed.config, id: \.oldKey) { pair in
                     pairRow(pair, safe: false)
                 }
@@ -97,7 +99,7 @@ struct ModUpdateDeltaSection: View {
                         Button(localization.L(L10n.Mods.updateDeltaRenamedReportConfig)) {
                             showReportConfigConfirm = true
                         }
-                        .buttonStyle(.link).focusRing(cornerRadius: 4)
+                        .buttonStyle(.link)
                         .font(AppDesign.Font.caption)
                         .pointingHandCursor()
                     }
@@ -105,7 +107,7 @@ struct ModUpdateDeltaSection: View {
                         Button(localization.L(L10n.Mods.updateDeltaRenamedReportTranslation)) {
                             showReportTranslationConfirm = true
                         }
-                        .buttonStyle(.link).focusRing(cornerRadius: 4)
+                        .buttonStyle(.link)
                         .font(AppDesign.Font.caption)
                         .pointingHandCursor()
                     }
@@ -113,7 +115,7 @@ struct ModUpdateDeltaSection: View {
                 if let message = reportMessage {
                     Text(message)
                         .font(AppDesign.Font.footnote(.medium))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.leading, 8)
@@ -124,14 +126,14 @@ struct ModUpdateDeltaSection: View {
         HStack(spacing: 6) {
             Image(systemName: safe ? "circle.fill" : "circle")
                 .font(.system(size: 6))
-                .foregroundColor(safe ? .green : .secondary)
+                .foregroundStyle(safe ? .green : .secondary)
             Text(pair.oldKey)
                 .font(AppDesign.Font.footnote.monospaced())
                 .lineLimit(1)
                 .truncationMode(.middle)
             Image(systemName: "arrow.right")
                 .font(.system(size: 8))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Text(pair.newKey)
                 .font(AppDesign.Font.footnote.monospaced())
                 .lineLimit(1)
@@ -222,7 +224,7 @@ struct ModUpdateDeltaSection: View {
                 ForEach(keys.prefix(shown), id: \.self) { key in
                     Text(key)
                         .font(AppDesign.Font.footnote.monospaced())
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -232,7 +234,7 @@ struct ModUpdateDeltaSection: View {
                 Button("\(keys.count - shown)…") {
                     more()
                 }
-                .buttonStyle(.link).focusRing(cornerRadius: 4)
+                .buttonStyle(.link)
                 .font(AppDesign.Font.footnote)
                 .pointingHandCursor()
             }
@@ -249,7 +251,7 @@ struct ModUpdateDeltaSection: View {
                 Button(localization.L(L10n.Mods.updateDeltaOpenConfig)) {
                     onOpenConfig()
                 }
-                .buttonStyle(.link).focusRing(cornerRadius: 4)
+                .buttonStyle(.link)
                 .font(AppDesign.Font.caption)
                 .pointingHandCursor()
             }
@@ -257,7 +259,7 @@ struct ModUpdateDeltaSection: View {
                 Button(localization.L(L10n.Mods.updateDeltaOpenTranslation)) {
                     onOpenTranslation()
                 }
-                .buttonStyle(.link).focusRing(cornerRadius: 4)
+                .buttonStyle(.link)
                 .font(AppDesign.Font.caption)
                 .pointingHandCursor()
             }

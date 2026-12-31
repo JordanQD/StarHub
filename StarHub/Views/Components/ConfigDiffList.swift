@@ -31,7 +31,7 @@ struct ConfigDiffList: View {
                 HStack {
                     Text(title)
                         .font(AppDesign.Font.footnote(.semibold))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     Spacer()
                 }
                 .padding(.horizontal, 20)
@@ -56,7 +56,7 @@ struct ConfigDiffList: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(diff.path)
                 .font(AppDesign.Font.monoIconXS)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Text((diff.valueA ?? diff.valueB) ?? "")
                 .font(AppDesign.Font.caption)
                 .textSelection(.enabled)
@@ -72,7 +72,7 @@ struct ConfigDiffList: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(diff.path)
                 .font(AppDesign.Font.monoIconXS)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 12) {
                 labelledValue(nameA, diff.valueA ?? "", color: .primary)
                 labelledValue(nameB, diff.valueB ?? "", color: .secondary)

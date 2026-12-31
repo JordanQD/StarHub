@@ -20,16 +20,16 @@ struct StatColumn: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             HStack(spacing: AppDesign.Spacing.xs) {
                 if attention {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(AppDesign.Font.iconXXS)
-                        .foregroundColor(AppDesign.Color.warning)
+                        .foregroundStyle(AppDesign.Color.warning)
                 }
                 Text(value)
                     .font(AppDesign.Font.body(.semibold))
-                    .foregroundColor(attention ? AppDesign.Color.warning : .primary)
+                    .foregroundStyle(attention ? AppDesign.Color.warning : .primary)
                     .lineLimit(1)
             }
         }

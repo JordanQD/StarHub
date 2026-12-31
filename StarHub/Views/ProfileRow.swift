@@ -50,11 +50,11 @@ struct ProfileRow: View {
                 HStack(spacing: AppDesign.Spacing.sm) {
                     Text(profile.name)
                         .font(AppDesign.Font.rowTitle)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                     if isActive {
                         Text(localization.L(L10n.Profiles.active))
                             .font(AppDesign.Font.iconXS(.bold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Color.accentColor)
@@ -93,18 +93,16 @@ struct ProfileRow: View {
                     .frame(width: 70, alignment: .center)
             } else if !isActive {
                 Button(localization.L(L10n.Profiles.activate)) { onApply() }
-                    .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                    .buttonStyle(.bordered)
                     .controlSize(.small)
                     .disabled(isApplying)
-                    .pointingHandCursor()
             }
 
             // Manage → apply this profile and jump to the Mods page to edit it.
             Button(localization.L(L10n.Profiles.manageMods)) { onManage() }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(isApplying)
-                .pointingHandCursor()
 
             // Overflow: rename / delete. The default profile can't be deleted,
             // so its menu only offers rename.
@@ -126,9 +124,9 @@ struct ProfileRow: View {
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.system(size: 15))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
-            .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
+            .menuStyle(.borderlessButton)
             .fixedSize()
             .iconHelp(localization.L(L10n.Mods.moreActions))
         }
@@ -178,8 +176,7 @@ struct ProfileRow: View {
                            value: "\(modCount)",
                            help: localization.L(L10n.ProfilePreview.columnHelp))
             }
-            .buttonStyle(.plain).focusRing()
-            .pointingHandCursor()
+            .buttonStyle(.plain)
             Button { onShowDetails(nil) } label: {
                 StatColumn(label: localization.L(L10n.Profiles.colIssues),
                            value: "\(issueCount)",
@@ -187,8 +184,7 @@ struct ProfileRow: View {
                            help: String(format: localization.L(L10n.Profiles.issuesBadge),
                                         Int64(issueCount)))
             }
-            .buttonStyle(.plain).focusRing()
-            .pointingHandCursor()
+            .buttonStyle(.plain)
             // Orange s'il retient des configs de mods désinstallés : la
             // feuille les nomme (la ligne qui le disait sous la rangée est partie).
             Button { onShowDetails(.configs) } label: {
@@ -197,9 +193,8 @@ struct ProfileRow: View {
                            attention: !configs.orphans.isEmpty,
                            help: localization.L(L10n.Profiles.configColumnHelp))
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
             .disabled(configs.total == 0)
-            .pointingHandCursor()
         }
         .fixedSize()
     }
@@ -217,13 +212,12 @@ struct ProfileRow: View {
             HStack(spacing: AppDesign.Spacing.sm) {
                 Label(localization.L(text.label), systemImage: "exclamationmark.triangle.fill")
                     .font(AppDesign.Font.footnote(.medium))
-                    .foregroundColor(AppDesign.Color.warning)
+                    .foregroundStyle(AppDesign.Color.warning)
                     .lineLimit(1)
                     .help(localization.L(text.help))
                 Button(localization.L(text.action)) { model.remedy(anomaly, for: profile) }
-                    .buttonStyle(.bordered).controlSize(.small).focusRing(cornerRadius: 5)
+                    .buttonStyle(.bordered).controlSize(.small)
                     .disabled(isApplying)
-                    .pointingHandCursor()
             }
             .fixedSize()
         }
@@ -263,7 +257,7 @@ struct ProfileRow: View {
                                   summary.displayPercent, Int64(summary.pending.count)))
                 }
                 .font(AppDesign.Font.footnote(.medium))
-                .foregroundColor(summary.pending.isEmpty ? .secondary : .accentColor)
+                .foregroundStyle(summary.pending.isEmpty ? Color.secondary : Color.accentColor)
                 // Le libellé le plus long — « FR 100 % · 999 à traduire » —
                 // reste sur une ligne : la colonne le tient, mais rien ne doit
                 // pouvoir le replier en deux si un profil grossit encore.
@@ -271,8 +265,7 @@ struct ProfileRow: View {
                 .fixedSize()
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain).focusRing()
-            .pointingHandCursor()
+            .buttonStyle(.plain)
             .help(String(format: localization.L(L10n.Profiles.frBadgeHint),
                          Int64(summary.translatableCount),
                          Int64(summary.fullyTranslatedCount)))

@@ -23,7 +23,7 @@ struct ModListSectionHeader: View {
                         .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).focusRing()
+                .buttonStyle(.plain)
                 .accessibilityLabel(title)
             }
             Text(title).font(AppDesign.Font.headline(.semibold)).lineLimit(1)

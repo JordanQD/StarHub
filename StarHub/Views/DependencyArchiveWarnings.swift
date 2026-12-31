@@ -66,7 +66,7 @@ struct DependencyArchiveWarnings: View {
     private func warning(_ text: String) -> some View {
         Label(text, systemImage: "exclamationmark.triangle.fill")
             .font(AppDesign.Font.caption)
-            .foregroundColor(.orange)
+            .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

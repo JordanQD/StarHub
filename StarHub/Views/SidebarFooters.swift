@@ -45,9 +45,8 @@ struct NexusDownloadStatus: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(AppDesign.Font.footnote)
                     }
-                    .buttonStyle(.plain).focusRing()
+                    .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .pointingHandCursor()
                     .iconHelp(localization.L(L10n.Downloads.cancel))
                 }
                 .foregroundStyle(.secondary)

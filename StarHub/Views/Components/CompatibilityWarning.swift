@@ -65,13 +65,13 @@ struct CompatibilityBanner: View {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(tint)
+                        .foregroundStyle(tint)
                     Text(CompatibilityWarning.label(warning.verdict.status, localization))
                         .font(AppDesign.Font.caption(.semibold))
-                        .foregroundColor(tint)
+                        .foregroundStyle(tint)
                     Text(localization.L(L10n.Mods.compatSource))
                         .font(AppDesign.Font.iconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 let body = CompatibilityWarning.message(warning.verdict,
                                                         component: warning.component,
@@ -79,7 +79,7 @@ struct CompatibilityBanner: View {
                 if !body.isEmpty {
                     Text(body)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Les liens de la phrase, en boutons : c'est là qu'est l'action
@@ -91,7 +91,7 @@ struct CompatibilityBanner: View {
                             Button(link.label) {
                                 if let url = URL(string: link.url) { NSWorkspace.shared.open(url) }
                             }
-                            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                            .buttonStyle(.bordered)
                             .controlSize(.small)
                             .pointingHandCursor()
                         }

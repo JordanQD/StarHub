@@ -215,7 +215,6 @@ struct ModDetailMetricStrip: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
     }
 }
 
@@ -362,7 +361,6 @@ struct ModDetailScreenshotGallery: View {
                                     .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
                             }
                             .buttonStyle(.plain)
-                            .pointingHandCursor()
                         }
                     }
                     .scrollTargetLayout()
@@ -589,7 +587,6 @@ struct ModDetailInfoGrid: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .pointingHandCursor()
                     }
                 }
 
@@ -632,7 +629,6 @@ struct ModDetailInfoGrid: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .pointingHandCursor()
                     }
                 }
 
@@ -803,6 +799,5 @@ private struct RecommendationRowCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
     }
 }

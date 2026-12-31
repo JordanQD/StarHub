@@ -146,7 +146,7 @@ struct MarkdownText: View {
 private struct LinkHandCursor: ViewModifier {
     let active: Bool
     func body(content: Content) -> some View {
-        if active { content.pointingHandCursor() } else { content }
+        if active { content } else { content }
     }
 }
 
@@ -263,13 +263,13 @@ struct SpoilerView: View {
                     Spacer()
                     Text(isExpanded ? localization.L(L10n.Mods.spoilerHide) : localization.L(L10n.Mods.spoilerShow))
                         .font(AppDesign.Font.footnote(.medium))
-                        .foregroundColor(.accentColor)
+                        .foregroundStyle(Color.accentColor)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Color.primary.opacity(0.05))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
 
             if isExpanded {
                 DescriptionBlocksView(blocks: blocks, vm: vm, localization: localization)

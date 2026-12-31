@@ -46,7 +46,6 @@ struct ModCard: View {
         if let action {
             Button(action: action) { cardLayout }
                 .buttonStyle(.plain)
-                .focusRing(cornerRadius: AppDesign.Radius.section)
         } else {
             cardLayout
         }

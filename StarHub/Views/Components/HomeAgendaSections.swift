@@ -98,8 +98,11 @@ struct HomeAgendaSections: View {
                 .font(AppDesign.Font.headline)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) { rows() }
+                .padding(AppDesign.Spacing.xs)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .cardSurface(padding: AppDesign.Spacing.xs)
+                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75))
         }
     }
 
@@ -151,7 +154,7 @@ private struct HomeAgendaRow: View {
             .padding(.vertical, AppDesign.Spacing.sm)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain).focusRing()
+        .buttonStyle(.plain)
         .help(subtitle.map { title + "\n" + $0 } ?? title)
         .accessibilityElement(children: .combine)
     }

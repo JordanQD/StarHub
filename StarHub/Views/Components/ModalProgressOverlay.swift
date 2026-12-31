@@ -45,7 +45,7 @@ struct ModalProgressOverlay: View {
                     if total > 0 {
                         Text("\(done)/\(total)")
                             .font(AppDesign.Font.monoCaption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
                 }

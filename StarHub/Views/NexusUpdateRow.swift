@@ -121,7 +121,6 @@ private struct NexusUpdateRow: View {
                 content
             }
             .buttonStyle(.plain)
-            .focusRing(cornerRadius: 8)
         } else {
             content
         }
@@ -154,7 +153,6 @@ private struct NexusUpdateRow: View {
                 .background(UpdatePillStyle.background, in: Capsule())
         }
         .buttonStyle(.plain)
-        .focusRing(cornerRadius: FocusRing.capsule)
         .help(localization.L(help ?? key))
         .fixedSize()
     }
@@ -253,7 +251,6 @@ struct RecentlyUpdatedModCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .focusRing(cornerRadius: 8)
 
                 Button {
                     vm.navigationStore.openModDetail(folderName: mod.folderName, door: .listRow)
@@ -266,7 +263,6 @@ struct RecentlyUpdatedModCard: View {
                         .background(UpdatePillStyle.background, in: Capsule())
                 }
                 .buttonStyle(.plain)
-                .focusRing(cornerRadius: FocusRing.capsule)
                 .fixedSize()
             }
 

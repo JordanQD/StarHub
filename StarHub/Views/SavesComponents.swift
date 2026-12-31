@@ -39,7 +39,7 @@ struct SaveAvatarViewLocal: View {
                 Image(systemName: sfName)
                     .resizable()
                     .scaledToFit()
-                    .foregroundColor(Color.accentColor.opacity(0.8))
+                    .foregroundStyle(Color.accentColor.opacity(0.8))
                     .padding(size * 0.18)
             } else if !iconPath.isEmpty, let img = NSImage(contentsOfFile: resolvedPath) {
                 Image(nsImage: img)
@@ -49,7 +49,7 @@ struct SaveAvatarViewLocal: View {
             } else {
                 Image(systemName: "person.crop.circle.fill")
                     .resizable()
-                    .foregroundColor(Color.accentColor.opacity(0.8))
+                    .foregroundStyle(Color.accentColor.opacity(0.8))
                     .frame(width: size * 0.8, height: size * 0.8)
             }
         }
@@ -125,7 +125,7 @@ struct SavesGridView: View {
     let columns = [GridItem(.adaptive(minimum: 130, maximum: 170), spacing: 16)]
 
     var body: some View {
-        BackToTopScrollView(localization) {
+        ScrollView {
             LazyVGrid(columns: columns, spacing: 16) {
                 ForEach(saves) { save in
                     SaveCardView(vm: vm, localization: localization, save: save) {
@@ -170,10 +170,10 @@ struct SaveCardView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
-            .cardSurface(padding: AppDesign.Spacing.sm)
+            .padding(AppDesign.Spacing.sm)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
         }
         .buttonStyle(SaveCardButtonStyle())
-        .focusRing(cornerRadius: AppDesign.Radius.lg)
         .contextMenu {
             SaveActionItems(save: save, viewModel: vm, localization: localization, onDelete: onDelete)
         }
@@ -225,7 +225,6 @@ struct SaveRow: View {
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
-            .focusRing(cornerRadius: 4)
             .iconHelp(localization.L(L10n.Mods.moreActions))
             .fixedSize()
         }

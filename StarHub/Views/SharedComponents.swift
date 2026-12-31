@@ -33,7 +33,7 @@ struct InitialsAvatar: View {
                 }
             Text(initials)
                 .font(.system(size: fontSize, weight: fontWeight))
-                .foregroundColor(textColor)
+                .foregroundStyle(textColor)
         }
         .frame(width: size, height: size)
     }
@@ -96,7 +96,7 @@ struct StandardSection<Content: View>: View {
                         if let icon { IconTile(icon: icon.name, tint: icon.tint, size: 22) }
                         Text(verbatim: title)
                             .font(AppDesign.Font.body(.bold))
-                            .foregroundColor(.primary)
+                            .foregroundStyle(.primary)
                             .accessibilityAddTraits(.isHeader) // rotor VoiceOver : navigation par titres (I-T3)
                     }
                 }
@@ -118,7 +118,7 @@ struct StandardSection<Content: View>: View {
                 if let footerText = footer, !footerText.isEmpty {
                     Text(Self.footerMarkdown(footerText))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineSpacing(2)
                         .padding(.horizontal, AppDesign.Spacing.xs)
                         .padding(.top, AppDesign.Spacing.xs)
@@ -159,11 +159,11 @@ struct StandardRow: View {
             HStack {
                 Text(title)
                     .font(AppDesign.Font.body)
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                 Spacer()
                 Text(detail)
                     .font(AppDesign.Font.body)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 10)
 
@@ -185,11 +185,10 @@ struct InfoPopoverButton: View {
             showPopover.toggle()
         }) {
             Image(systemName: "info.circle")
-                .foregroundColor(color)
+                .foregroundStyle(color)
                 .font(AppDesign.Font.caption)
         }
-        .buttonStyle(PlainButtonStyle()).focusRing()
-        .pointingHandCursor()
+        .buttonStyle(PlainButtonStyle())
         .popover(isPresented: $showPopover, arrowEdge: .trailing) {
             Text(verbatim: text)
                 .font(AppDesign.Font.caption)
@@ -223,10 +222,10 @@ func labelledValue(_ label: String, _ value: String, color: Color) -> some View 
     VStack(alignment: .leading, spacing: 2) {
         Text(label)
             .font(AppDesign.Font.iconXXS(.semibold))
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
         Text(value)
             .font(AppDesign.Font.caption)
-            .foregroundColor(color)
+            .foregroundStyle(color)
             .textSelection(.enabled)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -236,7 +235,7 @@ func labelledValue(_ label: String, _ value: String, color: Color) -> some View 
 /// (`KeybindReportSection`, `ModConflictSection`).
 func statusRow(icon: String, color: Color, text: String) -> some View {
     HStack(spacing: AppDesign.Spacing.sm) {
-        Image(systemName: icon).foregroundColor(color)
-        Text(text).foregroundColor(.secondary)
+        Image(systemName: icon).foregroundStyle(color)
+        Text(text).foregroundStyle(.secondary)
     }
 }

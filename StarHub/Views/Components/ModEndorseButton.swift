@@ -71,11 +71,11 @@ struct ModEndorseButton: View {
                     .fixedSize()
                 }
                 .font(AppDesign.Font.footnote.monospacedDigit())
-                .foregroundColor(endorsed ? AppDesign.Color.info : .secondary)
+                .foregroundStyle(endorsed ? AppDesign.Color.info : .secondary)
                 .frame(minHeight: 18)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
             .disabled(actionable == nil || actionable.map { viewModel.endorsementStore.inFlight.contains($0) } == true)
             .help(helpText(count: count, endorsed: endorsed, actionable: actionable != nil))
             .accessibilityLabel(helpText(count: count, endorsed: endorsed, actionable: actionable != nil))

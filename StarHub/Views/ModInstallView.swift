@@ -109,8 +109,7 @@ struct ModInstallView: View {
                         guard !isAnalyzing, !isInstalling else { return }
                         showFilePicker = true
                     } label: { dropZone }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
+                    .buttonStyle(.plain)
                 } else {
                     InstallPreview(
                         zipModInfo: zipModInfo!,
@@ -289,7 +288,7 @@ struct ModInstallView: View {
         VStack(spacing: 16) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 56))
-                .foregroundColor(.green)
+                .foregroundStyle(.green)
             Text(recoveryAckMessage ?? "")
                 .font(AppDesign.Font.headline)
                 .multilineTextAlignment(.center)
@@ -303,7 +302,7 @@ struct ModInstallView: View {
                     isPresented = false
                 }
             }
-            .buttonStyle(.borderedProminent).focusRing(cornerRadius: 8)
+            .buttonStyle(.borderedProminent)
             .controlSize(.large)
         }
         .padding(AppDesignCore.Spacing.xl)
@@ -317,20 +316,20 @@ struct ModInstallView: View {
                     .controlSize(.large)
                 Text(localization.L(L10n.ModInstall.analyzingZip))
                     .font(AppDesign.Font.rowTitle)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             } else {
                 Image(systemName: isDropTarget ? "arrow.down.doc.fill" : "arrow.down.doc")
                     .font(.system(size: 48))
-                    .foregroundColor(isDropTarget ? .accentColor : AppDesign.Color.dimmedSecondary(0.6))
+                    .foregroundStyle(isDropTarget ? Color.accentColor : AppDesign.Color.dimmedSecondary(0.6))
 
                 VStack(spacing: AppDesignCore.Spacing.sm) {
                     Text(localization.L(L10n.ModInstall.dropZoneText))
                         .font(AppDesign.Font.headline.weight(.medium))
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
 
                     Text(localization.L(L10n.ModInstall.dropHint))
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.accentColor.opacity(0.8))
+                        .foregroundStyle(Color.accentColor.opacity(0.8))
                 }
             }
         }

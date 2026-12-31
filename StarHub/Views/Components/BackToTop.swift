@@ -239,7 +239,7 @@ struct BackToTopButton: View {
                 .frame(width: 32, height: 32)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain).focusRing(cornerRadius: FocusRing.capsule)
+        .buttonStyle(.plain)
         .floatingInteractiveGlass(in: Circle())
         .help(title)
         .accessibilityLabel(title)

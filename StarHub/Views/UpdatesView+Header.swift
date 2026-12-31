@@ -55,7 +55,6 @@ struct UpdateSectionDisclosure<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .focusRing(cornerRadius: 4)
             .clickableCursor()
 
             if isExpanded {

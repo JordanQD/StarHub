@@ -23,7 +23,7 @@ struct CategoryBadge: View {
                 .frame(width: 7, height: 7)
             Text(category.localizedName(L))
                 .font(AppDesign.Font.iconXS(.medium))
-                .foregroundColor(Color(category.color))
+                .foregroundStyle(Color(category.color))
                 .lineLimit(1)
         }
         .padding(.horizontal, 6)

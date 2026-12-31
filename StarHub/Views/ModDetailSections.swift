@@ -117,7 +117,7 @@ struct SupplementSection: View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.seal.fill")
                 .font(AppDesign.Font.iconXS)
-                .foregroundColor(AppDesign.Color.installed)
+                .foregroundStyle(AppDesign.Color.installed)
             VStack(alignment: .leading, spacing: 1) {
                 Text(addon.nexusName)
                     .font(AppDesign.Font.footnote(.medium))
@@ -126,14 +126,14 @@ struct SupplementSection: View {
                 if addon.nexusModId == 0 {
                     Text(localization.L(L10n.Mods.noUpdateCheck))
                         .font(AppDesign.Font.iconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             Spacer()
             if vm.addonUpdateAvailable(addon, for: mod) != nil {
                 Text(localization.L(L10n.Mods.translationUpdateAvailable))
                     .font(AppDesign.Font.iconXS(.semibold))
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
             }
             let linkable = (search.map { $0.alreadyInstalled + $0.hits }) ?? []
             if addon.nexusModId == 0, !linkable.isEmpty {
@@ -144,14 +144,14 @@ struct SupplementSection: View {
                         }
                     }
                 }
-                .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
+                .menuStyle(.borderlessButton)
                 .fixedSize()
                 .font(AppDesign.Font.iconXS)
                 .help(localization.L(L10n.Mods.linkToNexusHint))
             }
             Button(localization.L(L10n.Mods.addonRemove), role: .destructive) { vm.removeAddon(addon, from: mod) }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4)
-                .foregroundColor(.red)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.red)
                 .font(AppDesign.Font.footnote)
         }
         .padding(.vertical, 2)
@@ -163,7 +163,7 @@ struct SupplementSection: View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.seal.fill")
                 .font(AppDesign.Font.iconXS)
-                .foregroundColor(AppDesign.Color.installed)
+                .foregroundStyle(AppDesign.Color.installed)
             VStack(alignment: .leading, spacing: 1) {
                 Text(hit.name)
                     .font(AppDesign.Font.footnote(.medium))
@@ -171,7 +171,7 @@ struct SupplementSection: View {
                     .truncationMode(.middle)
                 Text(localization.L(L10n.Mods.supplementAsMod))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
         }
@@ -189,7 +189,7 @@ struct SupplementSection: View {
                 Text(String(format: localization.L(L10n.Mods.translationFromNexus), hit.uploader,
                             hit.updatedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "—"))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             Spacer()
             Button {
@@ -201,9 +201,8 @@ struct SupplementSection: View {
                 Label(localization.L(L10n.Mods.translationOpenNexus), systemImage: "arrow.up.right.square")
                     .font(AppDesign.Font.footnote)
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
-            .pointingHandCursor()
         }
         .padding(.vertical, 2)
     }
@@ -251,7 +250,7 @@ struct TranslationSection: View {
                 if hits.isEmpty {
                     Text(localization.L(L10n.Mods.translationNoneFound))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 } else {
                     ForEach(hits.prefix(4)) { hit in candidate(hit) }
                 }
@@ -272,18 +271,18 @@ struct TranslationSection: View {
         SplitRow(spacing: 6) {
             Image(systemName: "person.crop.rectangle.badge.checkmark")
                 .font(AppDesign.Font.iconXS)
-                .foregroundColor(.blue)
+                .foregroundStyle(.blue)
             Text(localization.L(L10n.Mods.translationDeclared))
                 .font(AppDesign.Font.caption(.medium))
             Text(declared.nexusName)
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
             if update != nil {
                 Text(localization.L(L10n.Mods.translationUpdateAvailable))
                     .font(AppDesign.Font.iconXS(.semibold))
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
             }
         } trailing: {
             if let newer = update {
@@ -294,7 +293,7 @@ struct TranslationSection: View {
                 Button(localization.L(L10n.Mods.translationUpdate)) {
                     vm.installTranslation(newer, into: mod)
                 }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(isBusy || vm.nexusDirectDownloadUnavailable)
                 .help(vm.nexusDirectDownloadUnavailable ? localization.L(L10n.Mods.premiumOnlyHint) : "")
@@ -302,8 +301,8 @@ struct TranslationSection: View {
             Button(localization.L(L10n.Mods.translationUndeclare), role: .destructive) {
                 vm.undeclareTranslation(for: mod)
             }
-            .buttonStyle(.borderless).focusRing(cornerRadius: 4)
-            .foregroundColor(.red)
+            .buttonStyle(.borderless)
+            .foregroundStyle(.red)
             .font(AppDesign.Font.footnote)
             .help(localization.L(L10n.Mods.translationUndeclareHint))
         }
@@ -315,7 +314,7 @@ struct TranslationSection: View {
     private var undeclaredBanner: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "questionmark.circle")
-                .foregroundColor(.orange)
+                .foregroundStyle(.orange)
                 .font(AppDesign.Font.caption)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
@@ -357,7 +356,7 @@ struct TranslationSection: View {
                 .font(.system(size: 15, weight: .bold))
             Text(localization.L(L10n.Mods.translationDeclareExplainer))
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             TextField(localization.L(L10n.Mods.translationDeclareNexusId), text: $declareModId)
                 .textFieldStyle(.roundedBorder)
@@ -395,32 +394,32 @@ struct TranslationSection: View {
         SplitRow(spacing: 6) { // ~720 pt en FR avec une mise à jour : repli sous 512
             Image(systemName: "checkmark.seal.fill")
                 .font(AppDesign.Font.iconXS)
-                .foregroundColor(AppDesign.Color.installed)
+                .foregroundStyle(AppDesign.Color.installed)
             Text(localization.L(L10n.Mods.translationInPlace))
                 .font(AppDesign.Font.caption(.medium))
             Text(installed.nexusName)
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
             if update != nil {
                 Text(localization.L(L10n.Mods.translationUpdateAvailable))
                     .font(AppDesign.Font.iconXS(.semibold))
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
             }
         } trailing: {
             if let newer = update {
                 Button(localization.L(L10n.Mods.translationUpdate)) {
                     vm.installTranslation(newer, into: mod)
                 }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(isBusy || vm.nexusDirectDownloadUnavailable)
                 .help(vm.nexusDirectDownloadUnavailable ? localization.L(L10n.Mods.premiumOnlyHint) : "")
             }
             Button(localization.L(L10n.Mods.translationRemove), role: .destructive) { vm.removeTranslation(from: mod) }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4)
-                .foregroundColor(.red)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.red)
                 .disabled(isBusy)
                 .font(AppDesign.Font.footnote)
         }
@@ -430,7 +429,7 @@ struct TranslationSection: View {
             HStack(spacing: 6) {
                 Text(localization.L(L10n.Mods.noUpdateCheck))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 // Les deux moitiés : le bon candidat a été retiré des propositions.
                 let candidates = (vm.translationInstalledHits[mod.folderName] ?? []) + (hits ?? [])
                 if !candidates.isEmpty {
@@ -442,7 +441,7 @@ struct TranslationSection: View {
                             }
                         }
                     }
-                    .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
+                    .menuStyle(.borderlessButton)
                     .fixedSize()
                     .font(AppDesign.Font.iconXS)
                     .help(localization.L(L10n.Mods.linkToNexusHint))
@@ -462,18 +461,17 @@ struct TranslationSection: View {
                     .font(AppDesign.Font.footnote)
             }
             // `.bordered` : l'action ne doit pas ressembler à du texte.
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
             .disabled(isSearching || isBusy || !vm.hasNexusApiKey)
             // **Dire pourquoi il est gris.**
             .help(vm.hasNexusApiKey ? localization.L(L10n.Mods.translationSearch)
                                     : localization.L(L10n.Mods.nexusNoApiKey))
-            .pointingHandCursor()
             if isSearching {
                 ProgressView().controlSize(.small)
                 Text(localization.L(L10n.Mods.translationSearching))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             } else if isBusy {
                 ProgressView().controlSize(.small)
             } else if vm.translationHits[mod.folderName] != nil {
@@ -483,11 +481,10 @@ struct TranslationSection: View {
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
-                .buttonStyle(.plain).focusRing()
+                .buttonStyle(.plain)
                 .iconHelp(localization.L(L10n.Mods.searchClose))
-                .pointingHandCursor()
             } else if !vm.hasNexusApiKey {
                 // Écrit, pas seulement en infobulle (non garantie sur un contrôle
                 // désactivé).
@@ -506,7 +503,7 @@ struct TranslationSection: View {
                 Text(hit.name).font(AppDesign.Font.footnote(.medium)).lineLimit(1).truncationMode(.middle)
                 Text(String(format: localization.L(L10n.Mods.translationFromNexus), hit.uploader,
                             hit.updatedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "—"))
-                    .font(AppDesign.Font.iconXS).foregroundColor(.secondary)
+                    .font(AppDesign.Font.iconXS).foregroundStyle(.secondary)
             }
             Spacer()
             let openNexusURL = {
@@ -570,28 +567,26 @@ struct NexusIdentitySection: View {
                     Label(localization.L(L10n.Mods.nexusIdentityShort), systemImage: "magnifyingglass")
                         .font(AppDesign.Font.footnote)
                 }
-                .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                .buttonStyle(.bordered)
                 .controlSize(.small)
                 .disabled(isSearching || !vm.hasNexusApiKey)
                 .help(vm.hasNexusApiKey ? localization.L(L10n.Mods.nexusIdentitySearch)
                                         : localization.L(L10n.Mods.nexusNoApiKey))
-                .pointingHandCursor()
                 if isSearching {
                     ProgressView().controlSize(.small)
                     Text(localization.L(L10n.Mods.supplementSearching))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 } else if search != nil {
                     Button {
                         vm.dismissIdentityResults(for: mod)
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(AppDesign.Font.footnote)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain).focusRing()
+                    .buttonStyle(.plain)
                     .iconHelp(localization.L(L10n.Mods.searchClose))
-                    .pointingHandCursor()
                 } else if !vm.hasNexusApiKey {
                     // Écrit, pas seulement en infobulle.
                     NexusAccessNote(message: localization.L(L10n.Mods.nexusNoApiKey),
@@ -603,30 +598,30 @@ struct NexusIdentitySection: View {
             if mod.isPackComponent, !packName.isEmpty {
                 Text(String(format: localization.L(L10n.Mods.nexusIdentityComponent), packName))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !isSearching, let search {
                 if search.candidates.isEmpty {
                     Text(localization.L(L10n.Mods.nexusIdentityNone))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(String(format: localization.L(L10n.Mods.nexusIdentityFound),
                                 search.candidates.count))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                     if search.isCapped {
                         Text(String(format: localization.L(L10n.Mods.supplementCapped),
                                     search.serverTotal, search.received))
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     ForEach(search.candidates.prefix(6)) { candidate in row(candidate) }
                     Text(localization.L(L10n.Mods.nexusIdentityHint))
                         .font(AppDesign.Font.iconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -646,7 +641,7 @@ struct NexusIdentitySection: View {
                     if candidate.authorMatches {
                         Text(localization.L(L10n.Mods.nexusIdentitySameAuthor))
                             .font(AppDesign.Font.iconXXS(.semibold))
-                            .foregroundColor(.green)
+                            .foregroundStyle(.green)
                             .lineLimit(1)
                             .fixedSize()
                     }
@@ -656,7 +651,7 @@ struct NexusIdentitySection: View {
                                 $0.formatted(date: .abbreviated, time: .omitted)
                             } ?? "—"))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
@@ -670,17 +665,15 @@ struct NexusIdentitySection: View {
                 Image(systemName: "arrow.up.right.square")
                     .font(AppDesign.Font.footnote)
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
             .iconHelp(localization.L(L10n.Mods.translationOpenNexus))
-            .pointingHandCursor()
             Button(localization.L(L10n.Mods.nexusIdentityAdopt)) {
                 vm.adoptNexusIdentity(candidate, for: mod)
             }
-            .buttonStyle(.borderedProminent).focusRing(cornerRadius: 5)
+            .buttonStyle(.borderedProminent)
             .controlSize(.small)
             .fixedSize()
-            .pointingHandCursor()
         }
         .padding(.vertical, 2)
     }
@@ -699,11 +692,12 @@ struct ProbeManualSection: View {
             ForEach([L10n.Mods.probeManualWhat, L10n.Mods.probeManualHow,
                      L10n.Mods.probeManualAfter, L10n.Mods.probeManualPause], id: \.self) { key in
                 Text(localization.L(key))
-                    .font(AppDesign.Font.footnote).foregroundColor(.secondary)
+                    .font(AppDesign.Font.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(AppDesign.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
     }
 }

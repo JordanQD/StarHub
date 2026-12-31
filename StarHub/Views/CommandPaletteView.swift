@@ -107,7 +107,7 @@ struct CommandPaletteView: View {
 
     private var field: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundColor(.secondary)
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             TextField(localization.L(L10n.Palette.placeholder), text: $query)
                 .textFieldStyle(.plain)
                 .font(AppDesign.Font.headline)
@@ -179,7 +179,7 @@ struct CommandPaletteView: View {
                         if i == 0 || rows[i - 1].kind != e.kind {
                             Text(sectionTitle(e.kind))
                                 .font(AppDesign.Font.footnote(.semibold))
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .padding(.horizontal, 14)
                                 .padding(.top, i == 0 ? 8 : 12)
                                 .padding(.bottom, 2)
@@ -217,7 +217,7 @@ struct CommandPaletteView: View {
     private var emptyState: some View {
         Text(String(format: localization.L(L10n.Palette.noResults), query))
             .font(AppDesign.Font.body)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -288,7 +288,7 @@ private struct CommandPaletteRow: View {
         HStack(spacing: 10) {
             Image(systemName: entry.icon)
                 .frame(width: 18)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.title)
                     .font(AppDesign.Font.body)
@@ -297,7 +297,7 @@ private struct CommandPaletteRow: View {
                 if let s = entry.subtitle {
                     Text(s)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }

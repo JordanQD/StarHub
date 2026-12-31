@@ -34,7 +34,7 @@ struct FrenchCoverageBadge: View {
             // le reste. `fixedSize` prime sur la contrainte de la colonne.
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
-            .foregroundColor(tint)
+            .foregroundStyle(tint)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(

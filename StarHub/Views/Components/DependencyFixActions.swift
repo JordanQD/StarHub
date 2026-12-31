@@ -27,18 +27,18 @@ struct DependencyFixActions: View {
                                         directDownload: !viewModel.nexusDirectDownloadUnavailable) {
             case .activate(let mod):
                 Button(String(format: localization.L(L10n.Mods.depsFixActivate), mod.name)) { activate(mod) }
-                    .modifier(FixEmphasis(prominent: prominent)).focusRing(cornerRadius: 5)
+                    .modifier(FixEmphasis(prominent: prominent))
             case .install(let nexusId):
                 Button(String(format: localization.L(L10n.Mods.depsFixInstall), name)) {
                     viewModel.expectAndDownloadNexusMod(nexusId: nexusId, uniqueId: uniqueId)
                 }
-                .disabled(viewModel.isDownloadingFromNexus).modifier(FixEmphasis(prominent: prominent)).focusRing(cornerRadius: 5)
+                .disabled(viewModel.isDownloadingFromNexus).modifier(FixEmphasis(prominent: prominent))
             case .openPage(let nexusId):
                 // Sans Premium : la page, et l'archive reviendra par `nxm://`.
                 Button(String(format: localization.L(L10n.Mods.depsFixOpenPage), name)) {
                     viewModel.expectNexusMod(nexusId: nexusId, uniqueIds: [uniqueId])
                     NSWorkspace.shared.open(MissingDependencies.filesPage(nexusId: nexusId))
-                }.modifier(FixEmphasis(prominent: prominent)).focusRing(cornerRadius: 5)
+                }.modifier(FixEmphasis(prominent: prominent))
             case .search:
                 searchMenu(name)
             case nil:
@@ -49,7 +49,6 @@ struct DependencyFixActions: View {
         .controlSize(.small)
         .lineLimit(1)
         .fixedSize()
-        .pointingHandCursor()
     }
 
     /// Même porte que l'interrupteur : un mod signalé cassé ou en conflit se
@@ -82,7 +81,7 @@ struct DependencyFixActions: View {
             }
         } label: {
             Text(String(format: localization.L(L10n.Mods.depsFixSearch), name))
-        }.focusRing(cornerRadius: 5)
+        }
     }
 }
 

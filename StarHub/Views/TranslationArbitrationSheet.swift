@@ -127,14 +127,14 @@ struct TranslationArbitrationSheet: View {
                 ForEach(all, id: \.key) { entry in
                     Text("\(entry.key) — \(refusalMessage(entry.value))")
                         .font(AppDesign.Font.monoIconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 ForEach(store.unknownFolders, id: \.self) { folder in
                     Text("\(folder) — "
                          + String(format: localization.L(L10n.Mods.translationLotUnknownMod),
                                   folder))
                         .font(AppDesign.Font.monoIconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -213,10 +213,10 @@ private struct ModSection: View {
                             id: \.offset) { _, rejection in
                         Text(rejectionLabel(rejection))
                             .font(AppDesign.Font.monoIconXS)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     if review.review.rejections.count > 20 {
-                        Text("…").font(AppDesign.Font.iconXS).foregroundColor(.secondary)
+                        Text("…").font(AppDesign.Font.iconXS).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -240,7 +240,7 @@ private struct ModSection: View {
             }
         }
         .font(AppDesign.Font.caption)
-        .foregroundColor(.secondary)
+        .foregroundStyle(.secondary)
     }
 
     private func countOf(_ disposition: TranslationLotMerge.Disposition) -> Int {
@@ -295,11 +295,11 @@ private struct DivergenceRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(proposal.key)
                         .font(AppDesign.Font.monoIconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
                     Text(proposal.source)
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(2)
                     HStack(alignment: .top, spacing: 10) {
                         Text(proposal.currentFrench)
@@ -308,7 +308,7 @@ private struct DivergenceRow: View {
                             .lineLimit(3)
                         Text(proposal.incoming)
                             .font(AppDesign.Font.caption)
-                            .foregroundColor(.accentColor)
+                            .foregroundStyle(Color.accentColor)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(3)
                     }

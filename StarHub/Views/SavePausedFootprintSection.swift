@@ -92,8 +92,7 @@ struct SavePausedFootprintSection: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).focusRing()
-        .pointingHandCursor()
+        .buttonStyle(.plain)
         .help(localization.L(L10n.Saves.pausedFootprintsOpenHint))
     }
 
@@ -110,7 +109,7 @@ struct SavePausedFootprintSection: View {
                          Int64(plan.mods.count), Int64(plan.wholePacks))
                 : String(format: localization.L(L10n.Saves.pausedReactivate), Int64(plan.mods.count))
             Button(title, systemImage: "play.circle") { vm.toggleMods(plan.mods, enable: true) }
-                .buttonStyle(.bordered).controlSize(.small).focusRing(cornerRadius: 5)
+                .buttonStyle(.bordered).controlSize(.small)
                 .disabled(vm.bulkToggleProgress != nil)
                 .help(localization.L(L10n.Saves.pausedReactivateHelp))
         }
