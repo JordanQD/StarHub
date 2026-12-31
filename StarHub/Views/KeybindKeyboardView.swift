@@ -24,36 +24,80 @@ struct KeybindKeyboardGroup: View {
     @AppStorage("keybindKeyboard.showGamepad") private var showGamepad = true
 
     var body: some View {
-        UpdateSectionDisclosure(title: localization.L(L10n.Keybinds.keyboardHeader),
-                                icon: "keyboard",
-                                iconTint: .accentColor,
-                                isExpanded: $isExpanded) {
-            let index = KeybindDevicePlacement.index(settings)
-            let keys = MacKeyboardGeometry.keys(MacKeyLayout.keyboardKind).map(DrawnKey.init)
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-                Text(localization.L(L10n.Keybinds.keyboardHint))
-                    .font(AppDesign.Font.footnote).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                KeyboardBoard(keys: keys, index: index, localization: localization,
-                              openConfig: openConfig)
-                    .cardSurface(padding: AppDesign.Spacing.md)
-                HStack(spacing: AppDesign.Spacing.md) {
-                    Toggle(localization.L(L10n.Keybinds.keyboardMouse), isOn: $showMouse)
-                    Toggle(localization.L(L10n.Keybinds.keyboardGamepad), isOn: $showGamepad)
+        let index = KeybindDevicePlacement.index(settings)
+        let keys = MacKeyboardGeometry.keys(MacKeyLayout.keyboardKind).map(DrawnKey.init)
+        let rest = KeybindDevicePlacement.leftovers(
+            of: index, surfaces: KeybindDevicePlacement.surfaces(keyboard: keys.compactMap(\.name)))
+
+        Section {
+            if isExpanded {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    HStack(alignment: .center, spacing: AppDesign.Spacing.md) {
+                        Text(localization.L(L10n.Keybinds.keyboardHint))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: AppDesign.Spacing.md)
+                        HStack(spacing: AppDesign.Spacing.xs) {
+                            Toggle(isOn: $showMouse) {
+                                Label(localization.L(L10n.Keybinds.keyboardMouse), systemImage: "computermouse")
+                            }
+                            Toggle(isOn: $showGamepad) {
+                                Label(localization.L(L10n.Keybinds.keyboardGamepad), systemImage: "gamecontroller")
+                            }
+                        }
+                        .toggleStyle(.button)
+                        .controlSize(.small)
+                        .fixedSize()
+                    }
+
+                    KeyboardBoard(keys: keys, index: index, localization: localization,
+                                  openConfig: openConfig)
+
+                    if showMouse || showGamepad {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .top, spacing: AppDesign.Spacing.lg) { devices(index) }
+                            VStack(alignment: .leading, spacing: AppDesign.Spacing.md) { devices(index) }
+                        }
+                        .padding(.top, AppDesign.Spacing.xs)
+                    }
+
+                    if !rest.viaFn.isEmpty {
+                        chips(localization.L(L10n.Keybinds.keyboardViaFn), names: rest.viaFn, index: index) {
+                            "\($0) (\(KeybindDevicePlacement.fnReachable[$0] ?? ""))"
+                        }
+                    }
+                    if !rest.unreachable.isEmpty {
+                        chips(localization.L(L10n.Keybinds.keyboardUnreachable), names: rest.unreachable,
+                              index: index, warning: true) { $0 }
+                    }
                 }
-                .toggleStyle(.checkbox)
-                .font(AppDesign.Font.caption)
-                // Côte à côte quand ils tiennent, l'un sous l'autre sinon
-                // (fenêtre minimale de 560 pt).
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: AppDesign.Spacing.lg) { devices(index) }
-                    VStack(alignment: .leading, spacing: AppDesign.Spacing.md) { devices(index) }
-                }
-                leftovers(index, keys: keys)
-                Text(localization.L(L10n.Keybinds.keyboardModelNote))
-                    .font(AppDesign.Font.footnote).foregroundStyle(.secondary)
+                .padding(.vertical, AppDesign.Spacing.xs)
             }
-            .padding(.top, AppDesign.Spacing.xs)
+        } header: {
+            Button {
+                withMotion(.snappy) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: AppDesign.Spacing.xs) {
+                    Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 12)
+                    Image(systemName: "keyboard")
+                        .foregroundStyle(Color.accentColor)
+                    Text(localization.L(L10n.Keybinds.keyboardHeader))
+                        .foregroundStyle(.primary)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } footer: {
+            if isExpanded {
+                Text(localization.L(L10n.Keybinds.keyboardModelNote))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -69,42 +113,25 @@ struct KeybindKeyboardGroup: View {
         }
     }
 
-    /// Ce que ni le clavier, ni la souris, ni la manette ne portent : les
-    /// touches atteintes avec fn, puis — en avertissement — celles qu'aucune
-    /// touche de ce Mac ne produit.
-    @ViewBuilder
-    private func leftovers(_ index: [String: [KeybindScanner.SettingBinding]],
-                           keys: [DrawnKey]) -> some View {
-        let rest = KeybindDevicePlacement.leftovers(
-            of: index, surfaces: KeybindDevicePlacement.surfaces(keyboard: keys.compactMap(\.name)))
-        if !rest.viaFn.isEmpty {
-            chips(localization.L(L10n.Keybinds.keyboardViaFn), names: rest.viaFn, index: index) {
-                "\($0) (\(KeybindDevicePlacement.fnReachable[$0] ?? ""))"
-            }
-        }
-        if !rest.unreachable.isEmpty {
-            chips(localization.L(L10n.Keybinds.keyboardUnreachable), names: rest.unreachable,
-                  index: index, warning: true) { $0 }
-        }
-    }
-
     private func chips(_ title: String, names: [String],
                        index: [String: [KeybindScanner.SettingBinding]],
                        warning: Bool = false, label: @escaping (String) -> String) -> some View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
             if warning {
                 SwiftUI.Label(title, systemImage: "exclamationmark.triangle.fill")
-                    .font(AppDesign.Font.caption(.semibold))
-                    .foregroundColor(AppDesign.Color.warning)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(AppDesign.Color.warning)
             } else {
-                Text(title).font(AppDesign.Font.caption(.semibold))
+                Text(title)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.secondary)
             }
             WrapHStack(spacing: 6, lineSpacing: 6) {
                 ForEach(names, id: \.self) { name in
                     KeybindSurfaceButton(name: name, index: index, localization: localization,
                                          openConfig: openConfig) {
                         Text("\(label(name)) · \(index[name]?.count ?? 0)")
-                            .font(AppDesign.Font.caption)
+                            .font(.caption)
                             .padding(.horizontal, 8).padding(.vertical, 4)
                     }
                     .fixedSize()
@@ -153,21 +180,45 @@ private struct KeyboardBoard: View {
     @ObservedObject var localization: LocalizationStore
     let openConfig: (String, [String]) -> Void
 
+    @State private var measuredWidth: CGFloat = 680
+
     private let gap: CGFloat = 3
+    private let inset: CGFloat = 10
 
     var body: some View {
         let totalRows = MacKeyboardGeometry.rowHeights.reduce(0, +)
-        GeometryReader { proxy in
-            let unit = proxy.size.width / MacKeyboardGeometry.width
-            ZStack(alignment: .topLeading) {
-                ForEach(keys) { drawn in
-                    keyView(drawn, unit: unit)
-                }
+        let innerWidth = max(320, measuredWidth - inset * 2)
+        let unit = innerWidth / CGFloat(MacKeyboardGeometry.width)
+        let innerHeight = CGFloat(totalRows) * unit
+
+        ZStack(alignment: .topLeading) {
+            ForEach(keys) { drawn in
+                keyView(drawn, unit: unit)
             }
         }
-        .aspectRatio(MacKeyboardGeometry.width / totalRows, contentMode: .fit)
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.secondary.opacity(0.12)))
+        .frame(width: innerWidth, height: innerHeight, alignment: .topLeading)
+        .padding(inset)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.primary.opacity(0.04))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75)
+        )
+        .background(
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { updateWidth(proxy.size.width) }
+                    .onChange(of: proxy.size.width) { _, newWidth in updateWidth(newWidth) }
+            }
+        )
+    }
+
+    private func updateWidth(_ width: CGFloat) {
+        guard width > 100, abs(width - measuredWidth) > 1 else { return }
+        measuredWidth = width
     }
 
     private func rowTop(_ row: Int) -> Double {
@@ -277,16 +328,13 @@ struct KeybindSurfaceButton<Content: View>: View {
     var body: some View {
         let used = !bindings.isEmpty
         let tint = KeybindConflictStyle.color(kind)
-        let fill: Color = used ? tint.opacity(0.16) : AppDesign.Color.controlBg
-        let edge: Color = used ? tint : Color.secondary.opacity(0.35)
+        let fill: Color = used ? tint.opacity(0.16) : Color(nsColor: .controlBackgroundColor)
+        let edge: Color = used ? tint.opacity(0.85) : Color.primary.opacity(0.15)
         let content = label()
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            // Relief de capuchon : l'ombre de carte des jetons (I-T18).
-            .background(shape.fill(fill)
-                .shadow(color: .black.opacity(AppDesignCore.Shadow.card.opacity * 1.5),
-                        radius: 0.5, y: 1))
-            // Pointillés : une touche que le jeu ne lit pas.
-            .overlay(shape.stroke(edge, style: StrokeStyle(lineWidth: used ? 1.5 : 0.75,
+            .background(shape.fill(fill))
+            // Dotted outline marks keys SMAPI cannot read directly.
+            .overlay(shape.stroke(edge, style: StrokeStyle(lineWidth: used ? 1.25 : 0.75,
                                                            dash: name == nil ? [3, 2] : [])))
             .overlay(alignment: .bottomTrailing) {
                 if used {
@@ -295,17 +343,14 @@ struct KeybindSurfaceButton<Content: View>: View {
                         Text("\(bindings.count)")
                     }
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(tint)
+                    .foregroundStyle(tint)
                     .padding(2)
                 }
             }
         if used {
             Button { showing = true } label: { content.contentShape(shape) }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
-                // Survol : la touche se soulève un peu — une seule animation,
-                // qui respecte « réduire les animations » (`Motion`).
-                .scaleEffect(hovering ? 1.06 : 1)
+                .buttonStyle(.plain)
+                .scaleEffect(hovering ? 1.05 : 1)
                 .zIndex(hovering ? 1 : 0)
                 .onHover { hovering = $0 }
                 .animation(Motion.animation(.easeOut(duration: 0.12)), value: hovering)
@@ -313,7 +358,7 @@ struct KeybindSurfaceButton<Content: View>: View {
                 .popover(isPresented: $showing, arrowEdge: .bottom) { popover }
         } else {
             content
-                .opacity(name == nil ? 0.55 : 1)
+                .opacity(name == nil ? 0.5 : 1)
                 .help(name == nil ? localization.L(L10n.Keybinds.keyboardUnreadable) : "")
                 .accessibilityHidden(true)
         }
@@ -325,31 +370,38 @@ struct KeybindSurfaceButton<Content: View>: View {
     }
 
     private var popover: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-            HStack {
-                Text(name ?? "").font(AppDesign.Font.body(.semibold))
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+            HStack(spacing: AppDesign.Spacing.sm) {
+                KeybindKeyChip(text: name ?? "")
                 if conflict {
                     SwiftUI.Label(localization.L(L10n.Keybinds.keyboardConflict), systemImage: KeybindConflictStyle.glyph)
-                        .font(AppDesign.Font.caption).foregroundColor(KeybindConflictStyle.color(kind))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(KeybindConflictStyle.color(kind))
                 }
+                Spacer(minLength: 0)
             }
-            ForEach(bindings) { setting in
-                HStack(spacing: AppDesign.Spacing.sm) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(setting.modName).font(AppDesign.Font.caption(.medium))
-                        Text(setting.keyPath.joined(separator: ".") + " = "
-                             + setting.combos.map(\.display).joined(separator: ", "))
-                            .font(AppDesign.Font.monoFootnote).foregroundColor(.secondary)
-                    }
-                    Spacer(minLength: AppDesign.Spacing.md)
-                    if setting.hasConflict {
-                        Image(systemName: KeybindConflictStyle.glyph)
-                            .foregroundColor(KeybindConflictStyle.color(setting.conflict))
-                            .accessibilityLabel(localization.L(L10n.Keybinds.keyboardConflict))
-                    }
-                    KeybindConfigButton(localization: localization) {
-                        showing = false
-                        openConfig(setting.modID, setting.keyPath)
+            Divider()
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
+                ForEach(bindings) { setting in
+                    HStack(spacing: AppDesign.Spacing.sm) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(setting.modName)
+                                .font(.callout.weight(.medium))
+                            Text(setting.keyPath.joined(separator: ".") + " = "
+                                 + setting.combos.map(\.display).joined(separator: ", "))
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: AppDesign.Spacing.md)
+                        if setting.hasConflict {
+                            Image(systemName: KeybindConflictStyle.glyph)
+                                .foregroundStyle(KeybindConflictStyle.color(setting.conflict))
+                                .accessibilityLabel(localization.L(L10n.Keybinds.keyboardConflict))
+                        }
+                        KeybindConfigButton(localization: localization) {
+                            showing = false
+                            openConfig(setting.modID, setting.keyPath)
+                        }
                     }
                 }
             }

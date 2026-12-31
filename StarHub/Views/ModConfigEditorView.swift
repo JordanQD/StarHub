@@ -271,7 +271,7 @@ struct ModConfigEditorView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     if saveConfig() {
-                        navigation.setEditingModConfig(nil)
+                        navigation.requestHistoryStep(.back)
                     }
                 } label: {
                     Text(localization.L(L10n.Saves.saveChanges))
@@ -300,7 +300,7 @@ struct ModConfigEditorView: View {
                                     set: { if !$0 { blockedWrite = nil } })) {
             Button(localization.L(L10n.Settings.configOverwriteAnyway), role: .destructive) {
                 blockedWrite = nil
-                if writeConfig() { navigation.setEditingModConfig(nil) }
+                if writeConfig() { navigation.requestHistoryStep(.back) }
             }
             Button(localization.L(L10n.ModInstall.cancel), role: .cancel) { blockedWrite = nil }
         } message: {

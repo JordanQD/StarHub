@@ -205,10 +205,6 @@ struct MainView: View {
 
     /// « Retour » : ‹ de la barre, ✕ d'une fiche, ⌘[ — une seule règle.
     private func stepBack() {
-        if navigation.editingModConfig != nil {
-            navigation.setEditingModConfig(nil)
-            return
-        }
         if navigation.editingModTranslation != nil {
             let returnTab = navigation.editingModTranslationReturnTab
             navigation.editingModTranslation = nil

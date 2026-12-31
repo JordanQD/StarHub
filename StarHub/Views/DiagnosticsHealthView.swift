@@ -290,22 +290,9 @@ struct DiagnosticsHealthView: View {
     }
 
     private func renameSheetContent(_ name: String) -> some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                ModFolderRenameSection(vm: viewModel, localization: localization, folderName: name) {
-                    renameSheet = nil
-                }
-                .padding(AppDesign.Spacing.lg)
-            }
-            Divider()
-            HStack {
-                Spacer()
-                Button(localization.L(L10n.Main.ok)) { renameSheet = nil }
-                    .keyboardShortcut(.defaultAction)
-            }
-            .padding(AppDesign.Spacing.md)
+        ModFolderRenameSection(vm: viewModel, localization: localization, folderName: name) {
+            renameSheet = nil
         }
-        .frame(minWidth: 560, idealWidth: 680, minHeight: 360, idealHeight: 480)
     }
 
     // MARK: - Helpers

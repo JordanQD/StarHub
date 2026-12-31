@@ -40,76 +40,95 @@ struct ModFolderRenameSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-            Text(localization.L(L10n.Mods.renameTitle))
-                .font(AppDesign.Font.headline)
-            Text(localization.L(L10n.Mods.renameExplain))
-                .font(AppDesign.Font.footnote)
-                .foregroundColor(AppDesign.Color.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            // Le choix du prétendant. `uniqueId` comme identité : `folderName`
-            // est justement ce qu'ils ont en commun, et l'index de position
-            // ferait sauter la sélection au prochain scan.
-            ForEach(claimants, id: \.uniqueId) { mod in
-                Button {
-                    selectedUniqueId = mod.uniqueId
-                } label: {
-                    HStack(spacing: AppDesign.Spacing.sm) {
-                        Image(systemName: mod.uniqueId == chosen?.uniqueId
-                              ? "largecircle.fill.circle" : "circle")
-                            .foregroundColor(AppDesign.Color.accent)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("\(mod.name) — \(mod.author)")
-                                .font(AppDesign.Font.body)
-                            Text("\(mod.uniqueId) · \(mod.physicalFolderName)")
-                                .font(AppDesign.Font.footnote)
-                                .foregroundColor(AppDesign.Color.secondary)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Mods.renameTitle))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
             }
-
-            // Ce que le renommage ne fait **pas** suivre, et pourquoi. Sans
-            // cette ligne, l'utilisateur qui a saisi un identifiant Nexus à la
-            // main le chercherait ensuite sur le mod renommé.
-            if claimants.count > 1 {
-                note(localization.L(L10n.Mods.renameSharedNote), icon: "arrow.uturn.left")
-            }
-            // Un avertissement, pas une interdiction — c'est la doctrine du
-            // dépôt. Renommer le dossier d'un mod **en pause** pendant que le
-            // jeu tourne ne risque rien : SMAPI ne l'a pas chargé.
-            if vm.isGameRunning(), chosen?.isEnabled == true {
-                note(localization.L(L10n.Mods.renameGameRunning), icon: "gamecontroller.fill")
-            }
-
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
             Divider()
 
-            Text(localization.L(L10n.Mods.renameField)).font(AppDesign.Font.footnote)
-            TextField("", text: $newName)
-                .textFieldStyle(.roundedBorder)
-                .frame(maxWidth: 420)
+            Form {
+                Section {
+                    Text(localization.L(L10n.Mods.renameExplain))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
-            if let message = message(for: verdict) {
-                Text(message)
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(AppDesign.Color.error)
-            }
-            if let failure {
-                Text(failure)
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(AppDesign.Color.error)
-            }
+                if !claimants.isEmpty {
+                    Section {
+                        ForEach(claimants, id: \.uniqueId) { mod in
+                            Button {
+                                selectedUniqueId = mod.uniqueId
+                            } label: {
+                                HStack(spacing: AppDesign.Spacing.sm) {
+                                    Image(systemName: mod.uniqueId == chosen?.uniqueId
+                                          ? "largecircle.fill.circle" : "circle")
+                                        .foregroundStyle(mod.uniqueId == chosen?.uniqueId ? Color.accentColor : .secondary)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("\(mod.name) — \(mod.author)")
+                                            .font(.body)
+                                            .foregroundStyle(.primary)
+                                        Text("\(mod.uniqueId) · \(mod.physicalFolderName)")
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
 
+                if claimants.count > 1 || (vm.isGameRunning() && chosen?.isEnabled == true) {
+                    Section {
+                        if claimants.count > 1 {
+                            note(localization.L(L10n.Mods.renameSharedNote), icon: "arrow.uturn.left")
+                        }
+                        if vm.isGameRunning(), chosen?.isEnabled == true {
+                            note(localization.L(L10n.Mods.renameGameRunning), icon: "gamecontroller.fill")
+                        }
+                    }
+                }
+
+                Section {
+                    TextField(localization.L(L10n.Mods.renameField), text: $newName)
+                    if let message = message(for: verdict) {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(AppDesign.Color.error)
+                    }
+                    if let failure {
+                        Text(failure)
+                            .font(.footnote)
+                            .foregroundStyle(AppDesign.Color.error)
+                    }
+                }
+            }
+            .formStyle(.grouped)
+
+            Divider()
             HStack {
                 Spacer()
+                Button(localization.L(L10n.Saves.cancel)) { onDone() }
+                    .keyboardShortcut(.cancelAction)
                 Button(localization.L(L10n.Mods.renameConfirm)) { rename() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
                     .disabled(verdict != .ok)
             }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
+        .frame(minWidth: 520, idealWidth: 580, minHeight: 380, idealHeight: 460)
         .onAppear {
             selectedUniqueId = claimants.first?.uniqueId
             newName = folderName
@@ -119,16 +138,13 @@ struct ModFolderRenameSection: View {
     private func note(_ text: String, icon: String) -> some View {
         HStack(alignment: .top, spacing: AppDesign.Spacing.sm) {
             Image(systemName: icon)
-                .foregroundColor(AppDesign.Color.warning)
+                .foregroundStyle(AppDesign.Color.warning)
             Text(text)
-                .font(AppDesign.Font.footnote)
-                .foregroundColor(AppDesign.Color.secondary)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
-        .padding(AppDesign.Spacing.sm)
-        .background(AppDesign.Color.warning.opacity(0.08))
-        .cornerRadius(6)
     }
 
     /// Rien tant que le champ n'a pas bougé : afficher « c'est déjà son nom »

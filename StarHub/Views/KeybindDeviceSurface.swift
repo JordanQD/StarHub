@@ -20,8 +20,8 @@ struct KeybindDeviceSurface: View {
         switch design {
         case .mouse:
             return [
-                Spot(name: "MouseLeft", label: "G", rect: CGRect(x: 18, y: 10, width: 54, height: 78), round: false),
-                Spot(name: "MouseRight", label: "D", rect: CGRect(x: 78, y: 10, width: 54, height: 78), round: false),
+                Spot(name: "MouseLeft", label: "L", rect: CGRect(x: 18, y: 10, width: 54, height: 78), round: false),
+                Spot(name: "MouseRight", label: "R", rect: CGRect(x: 78, y: 10, width: 54, height: 78), round: false),
                 Spot(name: "MouseMiddle", label: "", rect: CGRect(x: 66, y: 24, width: 18, height: 36), round: true),
                 Spot(name: "MouseX2", label: "X2", rect: CGRect(x: 2, y: 96, width: 14, height: 26), round: false),
                 Spot(name: "MouseX1", label: "X1", rect: CGRect(x: 2, y: 128, width: 14, height: 26), round: false),
@@ -51,10 +51,12 @@ struct KeybindDeviceSurface: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-            Text(title).font(AppDesign.Font.caption(.semibold))
+            Text(title)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(.secondary)
             ZStack(alignment: .topLeading) {
-                body(of: design).fill(Color.secondary.opacity(0.12))
-                body(of: design).stroke(Color.secondary.opacity(0.35), lineWidth: 1)
+                body(of: design).fill(Color.primary.opacity(0.04))
+                body(of: design).stroke(Color.primary.opacity(0.10), lineWidth: 0.75)
                 ForEach(spots, id: \.name) { spot in
                     KeybindSurfaceButton(name: spot.name, index: index, localization: localization,
                                   openConfig: openConfig,

@@ -68,8 +68,9 @@ struct KeybindStatusBar: View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: AppDesign.Spacing.sm) {
+                Spacer(minLength: 0)
                 content()
-                Spacer()
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, AppDesign.Spacing.xl)
             .padding(.vertical, AppDesign.Spacing.xs)

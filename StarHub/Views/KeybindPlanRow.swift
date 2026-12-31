@@ -30,13 +30,13 @@ struct KeybindPlanRow: View {
                     .truncatedHelp(move.modName, mode: .middle)
                 let detail = move.keyPath.joined(separator: ".") + " · " + KeybindPlanText.why(move.reason, localize)
                 Text(detail)
-                    .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                    .font(AppDesign.Font.caption).foregroundStyle(.secondary)
                     .truncatedHelp(detail, mode: .middle)
             }
         } trailing: {
             KeybindKeyChip(text: move.from.display).monospacedDigit()
             Image(systemName: "arrow.right")
-                .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                .font(AppDesign.Font.caption).foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             KeybindKeyChip(text: move.to.display).monospacedDigit()
             KeybindPlanFamilyMenu(current: move.family, hasCorrection: hasCorrection,
@@ -64,7 +64,7 @@ struct KeybindPlanUnmovableRow: View {
                     .font(AppDesign.Font.caption(.medium))
                     .truncatedHelp(title, mode: .middle)
                 Text(KeybindPlanText.unmovable(setting.reason, localize))
-                    .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                    .font(AppDesign.Font.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } trailing: {
@@ -109,7 +109,7 @@ struct KeybindPlanFamilyMenu: View {
                 .font(AppDesign.Font.caption)
                 .lineLimit(1)
         }
-        .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
+        .menuStyle(.borderlessButton)
         .fixedSize()
         .help(localize(L10n.KeybindPlan.familyHint))
     }

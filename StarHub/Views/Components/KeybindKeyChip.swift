@@ -8,15 +8,15 @@ struct KeybindKeyChip: View {
 
     var body: some View {
         Text(text)
-            .font(AppDesign.Font.monoFootnote.weight(.semibold))
-            .lineLimit(1).truncationMode(.middle)
-            .padding(.horizontal, AppDesign.Spacing.sm)
+            .font(.caption.monospaced().weight(.semibold))
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .padding(.horizontal, 7)
             .padding(.vertical, 2)
-            .background(RoundedRectangle(cornerRadius: AppDesignCore.Radius.sm)
-                .fill(AppDesign.Color.controlBg)
-                .shadow(color: .black.opacity(AppDesignCore.Shadow.card.opacity),
-                        radius: 1, y: 1))
-            .overlay(RoundedRectangle(cornerRadius: AppDesignCore.Radius.sm)
-                .stroke(Color.secondary.opacity(0.3), lineWidth: 0.75))
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.18), lineWidth: 0.75)
+            )
     }
 }

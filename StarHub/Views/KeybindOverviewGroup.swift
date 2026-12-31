@@ -19,55 +19,61 @@ struct KeybindOverviewGroup: View {
     let bindings: [KeybindScanner.SettingBinding]
     @Binding var isExpanded: Bool
     var externalQuery: String = ""
-    /// Le geste de l'engrenage, composé par `KeybindReportSection`.
     let openConfig: (String, [String]) -> Void
 
-    /// « Liés » par défaut (refonte du 2026-10-02) : sur le parc, 67 des
-    /// 171 réglages ne lient aucune touche et noyaient la liste. Rien n'est
-    /// perdu — « Tous » et « Non assignés » restent à un clic.
     @State private var filter: KeybindScanner.OverviewFilter = .bound
-    @State private var localQuery = ""
 
     private var effectiveQuery: String {
-        let trimmedExternal = externalQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmedExternal.isEmpty ? localQuery : trimmedExternal
+        externalQuery.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var body: some View {
         let shown = KeybindScanner.overview(bindings, filter: filter, query: effectiveQuery)
         let title = String(format: localization.L(L10n.Keybinds.allHeader),
                            effectiveQuery.isEmpty ? bindings.count : shown.count)
-        UpdateSectionDisclosure(title: title,
-                                icon: "list.bullet.rectangle",
-                                iconTint: .secondary,
-                                isExpanded: $isExpanded) {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                if externalQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    controls
-                } else {
+
+        Section {
+            if isExpanded {
+                HStack(spacing: AppDesign.Spacing.md) {
                     filterPicker
+                    Spacer(minLength: AppDesign.Spacing.sm)
+                    Text(String(format: localization.L(L10n.Keybinds.filterCount), shown.count))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
                 }
-                Text(String(format: localization.L(L10n.Keybinds.filterCount), shown.count))
-                    .font(AppDesign.Font.footnote).foregroundStyle(.secondary)
+
                 if shown.isEmpty {
                     Text(localization.L(L10n.Keybinds.noMatch))
-                        .font(AppDesign.Font.caption).foregroundStyle(.secondary)
-                        .padding(.vertical, AppDesign.Spacing.xs)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.vertical, AppDesign.Spacing.sm)
                 } else {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(shown) { binding in
-                            row(binding)
-                                .overlay(alignment: .bottom) { Divider() }
-                        }
+                    ForEach(shown) { binding in
+                        row(binding)
                     }
                 }
             }
-            .padding(.top, AppDesign.Spacing.xs)
+        } header: {
+            Button {
+                withMotion(.snappy) { isExpanded.toggle() }
+            } label: {
+                HStack(spacing: AppDesign.Spacing.xs) {
+                    Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 12)
+                    Image(systemName: "list.bullet.rectangle")
+                        .foregroundStyle(.secondary)
+                    Text(title)
+                        .foregroundStyle(.primary)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
-    }
-
-    private var controls: some View {
-        SplitRow(spacing: AppDesign.Spacing.sm) { filterPicker } trailing: { searchField }
     }
 
     private var filterPicker: some View {
@@ -82,66 +88,45 @@ struct KeybindOverviewGroup: View {
         .fixedSize()
     }
 
-    private var searchField: some View {
-        HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
-                .font(AppDesign.Font.caption)
-            TextField(localization.L(L10n.Keybinds.searchPlaceholder), text: $localQuery)
-                .textFieldStyle(.plain)
-                .font(AppDesign.Font.caption)
-            if !localQuery.isEmpty {
-                Button { localQuery = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain).focusRing().iconHelp(localization.L(L10n.Discovery.clearSearch))
-            }
-        }
-        .padding(.horizontal, AppDesignCore.Spacing.sm)
-        .padding(.vertical, AppDesignCore.Spacing.xs)
-        .background(AppDesign.Color.textBg)
-        .cornerRadius(AppDesignCore.Radius.sm)
-        .frame(minWidth: 160)
-    }
-
-    /// Mod et réglage d'abord — ce que l'on cherche —, la touche en
-    /// capuchon à droite, l'engrenage au bout. Le glyphe de conflit garde la
-    /// couleur de son sens (`KeybindConflictStyle`).
     private func row(_ binding: KeybindScanner.SettingBinding) -> some View {
         HStack(spacing: AppDesign.Spacing.sm) {
             Group {
                 if binding.hasConflict {
                     Image(systemName: KeybindConflictStyle.glyph)
-                        .font(AppDesign.Font.iconXS)
-                        .foregroundColor(KeybindConflictStyle.color(binding.conflict))
-                        .frame(width: 18, height: 18)
-                        .contentShape(.rect)
+                        .font(.caption)
+                        .foregroundStyle(KeybindConflictStyle.color(binding.conflict))
+                        .frame(width: 16, height: 16)
                         .help(localization.L(L10n.Keybinds.conflictHelp))
                         .accessibilityLabel(localization.L(L10n.Keybinds.conflictHelp))
                 } else {
-                    Color.clear.frame(width: 18, height: 18)
+                    Color.clear.frame(width: 16, height: 16)
                 }
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(binding.modName)
-                    .font(AppDesign.Font.caption(.medium))
-                    .lineLimit(1).truncationMode(.tail)
+                    .font(.body.weight(.medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
                 Text(binding.keyPath.joined(separator: "."))
-                    .font(AppDesign.Font.monoFootnote).foregroundColor(.secondary)
-                    .lineLimit(1).truncationMode(.middle)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
             .layoutPriority(1)
             Spacer(minLength: AppDesign.Spacing.sm)
             keys(binding)
             KeybindConfigButton(localization: localization) { openConfig(binding.modID, binding.keyPath) }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 2)
     }
 
     @ViewBuilder private func keys(_ binding: KeybindScanner.SettingBinding) -> some View {
         if binding.isUnassigned {
             Text(localization.L(L10n.Keybinds.unassignedValue))
-                .font(AppDesign.Font.caption).italic().foregroundColor(.secondary)
+                .font(.caption)
+                .italic()
+                .foregroundStyle(.secondary)
         } else {
             HStack(spacing: 4) {
                 ForEach(binding.combos, id: \.self) { KeybindKeyChip(text: $0.display) }

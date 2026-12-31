@@ -215,21 +215,11 @@ public struct ModFolderRepairer {
             }
 
             // --- File cases at the mod root ---
-            // OS junk files anywhere in the tree are swept in a second pass
-            // below; here we only handle loose files sitting directly at the
-            // root of Mods/ (a common clutter case).
-            if OSJunk.files.contains(entry) {
-                if moveToTrash(fullPath: fullPath, modsRoot: modsRoot, gameDir: gameDir, trashProvider: trashProvider) {
-                    items.append(Item(kind: .osJunkFile, relativePath: rel,
-                                      reason: "OS metadata file (\(entry)), not used by Stardew/SMAPI."))
-                }
-                continue
-            }
-            if entry.hasPrefix(OSJunk.appleDoublePrefix) {
-                if moveToTrash(fullPath: fullPath, modsRoot: modsRoot, gameDir: gameDir, trashProvider: trashProvider) {
-                    items.append(Item(kind: .appleDouble, relativePath: rel,
-                                      reason: "macOS AppleDouble resource-fork file, not used by Stardew/SMAPI."))
-                }
+            // Pure OS metadata files (.DS_Store, Thumbs.db, ._*) are recreated
+            // automatically by Finder and safe to remove directly instead of
+            // spawning endless _Trash_* quarantine folders on every scan.
+            if OSJunk.files.contains(entry) || entry.hasPrefix(OSJunk.appleDoublePrefix) {
+                try? fm.removeItem(atPath: fullPath)
                 continue
             }
         }
@@ -314,16 +304,8 @@ public struct ModFolderRepairer {
                 continue
             }
 
-            if isJunkFile {
-                if moveToTrash(fullPath: fullPath, modsRoot: resolvedRoot, gameDir: gameDir, trashProvider: trashProvider) {
-                    items.append(Item(kind: .osJunkFile, relativePath: rel,
-                                      reason: "OS metadata file (\(filename)), not used by Stardew/SMAPI."))
-                }
-            } else if isAppleDouble {
-                if moveToTrash(fullPath: fullPath, modsRoot: resolvedRoot, gameDir: gameDir, trashProvider: trashProvider) {
-                    items.append(Item(kind: .appleDouble, relativePath: rel,
-                                      reason: "macOS AppleDouble resource-fork file, not used by Stardew/SMAPI."))
-                }
+            if isJunkFile || isAppleDouble {
+                try? fm.removeItem(atPath: fullPath)
             }
         }
         return items

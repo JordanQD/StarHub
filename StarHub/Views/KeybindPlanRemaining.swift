@@ -25,7 +25,7 @@ struct KeybindPlanRemaining: View {
         if isScanning {
             HStack(spacing: AppDesign.Spacing.sm) {
                 ProgressView().controlSize(.small)
-                Text(localization.L(L10n.Keybinds.scanning)).font(AppDesign.Font.caption).foregroundColor(.secondary)
+                Text(localization.L(L10n.Keybinds.scanning)).font(AppDesign.Font.caption).foregroundStyle(.secondary)
             }
         } else if let report {
             VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
@@ -61,7 +61,7 @@ struct KeybindPlanRemaining: View {
 
     private func caption(_ text: String) -> some View {
         Text(text)
-            .font(AppDesign.Font.caption).foregroundColor(.secondary)
+            .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

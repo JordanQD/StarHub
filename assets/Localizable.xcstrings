@@ -181,6 +181,9 @@
     "•" : {
 
     },
+    "• %@" : {
+
+    },
     "→" : {
 
     },
@@ -17927,7 +17930,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在访达显示"
+            "value" : "在访达中显示 SMAPI 日志"
           }
         }
       }

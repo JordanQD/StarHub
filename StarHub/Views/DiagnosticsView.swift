@@ -11,6 +11,9 @@ struct DiagnosticsView: View {
     @State private var searchText = ""
     @State private var searchPresented = false
     @State private var showsKeybindPlan = false
+    @State private var quarantineSearchText = ""
+    @State private var quarantineShowEmptyConfirm = false
+    @State private var quarantineOpenFolderTrigger = 0
 
     private var navigation: NavigationStore { viewModel.navigationStore }
 
@@ -196,10 +199,22 @@ struct DiagnosticsView: View {
 
     private var bisectionSheet: some View {
         VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Bisect.title))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
             Form {
                 BisectionCard(vm: viewModel, localization: localization)
             }
             .formStyle(.grouped)
+
             Divider()
             HStack {
                 Spacer()
@@ -212,15 +227,61 @@ struct DiagnosticsView: View {
             .padding(.vertical, AppDesign.Spacing.md)
             .background(.bar)
         }
-        .frame(minWidth: 520, idealWidth: 580, minHeight: 260, idealHeight: 340)
+        .frame(minWidth: 520, idealWidth: 580, minHeight: 280, idealHeight: 380)
     }
 
     private var quarantineSheet: some View {
-        VStack(spacing: 0) {
-            HStack {
+        let hasEntries = !viewModel.maintenanceStore.quarantineEntries.isEmpty
+        return VStack(spacing: 0) {
+            HStack(spacing: AppDesign.Spacing.sm) {
                 Text(localization.L(L10n.Main.quarantine))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if viewModel.scanStore.scanProgress != nil {
+                    ProgressView().controlSize(.small)
+                }
+                Button {
+                    viewModel.refresh()
+                } label: {
+                    Label(localization.L(L10n.Quarantine.rescan), systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(viewModel.scanStore.scanProgress != nil)
+
+                Button {
+                    quarantineOpenFolderTrigger += 1
+                } label: {
+                    Label(localization.L(L10n.Quarantine.openFolder), systemImage: "folder")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(!hasEntries)
+
+                Button(role: .destructive) {
+                    quarantineShowEmptyConfirm = true
+                } label: {
+                    Label(localization.L(L10n.Quarantine.emptyTrash), systemImage: "trash")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(!hasEntries)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            QuarantineView(vm: viewModel,
+                           localization: localization,
+                           embedded: true,
+                           searchText: $quarantineSearchText,
+                           showEmptyConfirmation: $quarantineShowEmptyConfirm,
+                           openFolderTrigger: quarantineOpenFolderTrigger)
+
+            Divider()
+            HStack {
                 Spacer()
                 Button(localization.L(L10n.Main.close)) {
                     navigation.showsQuarantineSheet = false
@@ -230,10 +291,8 @@ struct DiagnosticsView: View {
             .padding(.horizontal, AppDesign.Spacing.xl)
             .padding(.vertical, AppDesign.Spacing.md)
             .background(.bar)
-            Divider()
-            QuarantineView(vm: viewModel, localization: localization, embedded: false)
         }
-        .frame(minWidth: 640, idealWidth: 760, minHeight: 420, idealHeight: 520)
+        .frame(minWidth: 740, idealWidth: 820, minHeight: 420, idealHeight: 540)
     }
 
     // MARK: - Helpers

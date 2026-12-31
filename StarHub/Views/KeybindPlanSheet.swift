@@ -365,13 +365,13 @@ struct KeybindPlanSheet: View {
 
     private func message(_ text: String) -> some View {
         Text(text)
-            .font(AppDesign.Font.body).foregroundColor(.secondary)
+            .font(AppDesign.Font.body).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private func statusRow(icon: String, color: Color, text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: AppDesign.Spacing.sm) {
-            Image(systemName: icon).foregroundColor(color)
+            Image(systemName: icon).foregroundStyle(color)
             Text(text).font(AppDesign.Font.body)
                 .fixedSize(horizontal: false, vertical: true)
         }

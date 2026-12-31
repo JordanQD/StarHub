@@ -94,7 +94,7 @@ struct BisectionCard: View {
     private func step(title: String, body: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(localization.L(title)).font(AppDesign.Font.body(.semibold))
-            Text(localization.L(body)).font(AppDesign.Font.caption).foregroundColor(.secondary)
+            Text(localization.L(body)).font(AppDesign.Font.caption).foregroundStyle(.secondary)
             answerButtons
         }
     }
@@ -146,12 +146,10 @@ struct BisectionCard: View {
             // On ne compte pas les mods déjà désactivés avant la recherche.
             Text(String(format: localization.L(L10n.Bisect.pausedCount),
                         max(0, runner.candidateCount - runner.currentFolders.count)))
-                .font(AppDesign.Font.caption).foregroundColor(.secondary)
-            // Ce qui est déjà écarté : la seule mesure honnête de l'avancement,
-            // et ce qui donne un sens à l'attente entre deux lancements de jeu.
+                .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             if !runner.clearedFolders.isEmpty {
                 Text(String(format: localization.L(L10n.Bisect.clearedCount), runner.clearedFolders.count))
-                    .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                    .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             }
             copyableList(L10n.Bisect.showMods, runner.currentFolders, expanded: $showMods)
             if !runner.clearedFolders.isEmpty {
@@ -165,7 +163,7 @@ struct BisectionCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(localization.L(L10n.Bisect.confirmTitle)).font(AppDesign.Font.body(.semibold))
             Text(String(format: localization.L(L10n.Bisect.confirmBody), folder))
-                .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             answerButtons
         }
     }
@@ -173,17 +171,17 @@ struct BisectionCard: View {
     private var answerButtons: some View {
         VStack(alignment: .leading, spacing: 8) {
             if runner.isApplying {
-                Text(localization.L(L10n.Bisect.launching)).font(AppDesign.Font.caption).foregroundColor(.secondary)
+                Text(localization.L(L10n.Bisect.launching)).font(AppDesign.Font.caption).foregroundStyle(.secondary)
             } else {
-                Text(localization.L(L10n.Bisect.waiting)).font(AppDesign.Font.caption).foregroundColor(.secondary)
+                Text(localization.L(L10n.Bisect.waiting)).font(AppDesign.Font.caption).foregroundStyle(.secondary)
                 if let hint = logHint {
                     Text(String(format: localization.L(L10n.Bisect.hintFromLog), hint))
-                        .font(AppDesign.Font.footnote).foregroundColor(.secondary)
+                        .font(AppDesign.Font.footnote).foregroundStyle(.secondary)
                 }
                 if runner.gameStillRunning {
                     Label(localization.L(L10n.Bisect.quitGameFirst), systemImage: "exclamationmark.triangle.fill")
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.orange)
+                        .foregroundStyle(AppDesign.Color.warning)
                 }
                 Text(localization.L(L10n.Bisect.question)).font(AppDesign.Font.caption(.medium))
                 HStack(spacing: AppDesign.Spacing.sm) {
@@ -218,19 +216,14 @@ struct BisectionCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(localization.L(L10n.Bisect.inconclusiveTitle)).font(AppDesign.Font.body(.semibold))
             Text(localization.L(L10n.Bisect.inconclusiveBody))
-                .font(AppDesign.Font.caption).foregroundColor(.secondary)
-            // « Pas de réponse simple » est *le* cas de l'interaction : si le
-            // journal accuse un mod que la recherche n'a pas retenu, c'est
-            // l'information la plus utile de tout l'écran.
+                .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             if let other = runner.logEvidence.first(where: { suspect in
                 !remaining.contains { $0.localizedCaseInsensitiveContains(suspect.name)
                                    || suspect.name.localizedCaseInsensitiveContains($0) }
             })?.name, let first = remaining.first {
                 Label(String(format: localization.L(L10n.Bisect.logNamesOther), other, first),
                       systemImage: AppDesign.Status.info.symbol)
-                    .font(AppDesign.Font.caption).foregroundColor(.orange)
-                    // Sans cela le texte est tronqué sur une seule ligne : dans
-                    // une VStack, un Label ne se replie pas de lui-même.
+                    .font(AppDesign.Font.caption).foregroundStyle(AppDesign.Color.warning)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -268,13 +261,11 @@ struct BisectionCard: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text(localization.L(L10n.Bisect.concludedTitle)).font(AppDesign.Font.body(.semibold))
             Text(String(format: localization.L(L10n.Bisect.concludedBody), folder))
-                .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             if let other = blamedByLog {
                 Label(String(format: localization.L(L10n.Bisect.logNamesOther), other, folder),
                       systemImage: AppDesign.Status.info.symbol)
-                    .font(AppDesign.Font.caption).foregroundColor(.orange)
-                    // Sans cela le texte est tronqué sur une seule ligne : dans
-                    // une VStack, un Label ne se replie pas de lui-même.
+                    .font(AppDesign.Font.caption).foregroundStyle(AppDesign.Color.warning)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -334,7 +325,7 @@ struct BisectionCard: View {
         if runner.restoreIncomplete {
             Label(localization.L(L10n.Bisect.restoreIncomplete), systemImage: "exclamationmark.triangle.fill")
                 .font(AppDesign.Font.caption)
-                .foregroundColor(.orange)
+                .foregroundStyle(AppDesign.Color.warning)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -368,18 +359,16 @@ struct BisectionCard: View {
                         .iconHelp(localization.L(L10n.Bisect.showMod))
                     }
                     if let sample = suspect.sample {
-                        // L'erreur elle-même : un compte ne dit pas ce qui a
-                        // mal tourné, et c'est cela qu'on cherche.
                         Text(sample)
                             .font(AppDesign.Font.monoFootnote)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !suspect.appearsOnlyWith.isEmpty {
                         Text(String(format: localization.L(L10n.Bisect.appearsOnlyWith),
                                     suspect.appearsOnlyWith.joined(separator: ", ")))
                             .font(AppDesign.Font.footnote)
-                            .foregroundColor(.orange)
+                            .foregroundStyle(AppDesign.Color.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -393,9 +382,10 @@ struct BisectionCard: View {
     private func finished(_ title: String, _ body: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(localization.L(title)).font(AppDesign.Font.body(.semibold))
-            Text(body).font(AppDesign.Font.caption).foregroundColor(.secondary)
+            Text(body).font(AppDesign.Font.caption).foregroundStyle(.secondary)
             restoreWarning
             Button(localization.L(L10n.Bisect.restore)) { runner.restoreAndStop() }
+                .buttonStyle(.borderedProminent)
                 .disabled(runner.isApplying)
         }
     }
@@ -406,21 +396,19 @@ struct BisectionCard: View {
             Text(String(format: localization.L(L10n.Bisect.interruptedBody),
                         DateFormatter.localizedString(from: snapshot.startedAt,
                                                       dateStyle: .short, timeStyle: .short)))
-                .font(AppDesign.Font.caption).foregroundColor(.secondary)
+                .font(AppDesign.Font.caption).foregroundStyle(.secondary)
             Button(localization.L(L10n.Bisect.restore)) { runner.restoreAndStop() }
-                .buttonStyle(.borderedProminent).focusRing()
+                .buttonStyle(.borderedProminent)
                 .disabled(runner.isApplying)
         }
     }
 
-    /// Aucun code-mod parmi les mods actifs : rien à mettre en pause. Un bouton
-    /// pour refermer et revenir à l'intro (restoreAndStop se contente de
-    /// réinitialiser l'état quand il n'y a rien à restaurer).
     private var noCandidatesView: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(localization.L(L10n.Bisect.title)).font(AppDesign.Font.body(.semibold))
-            Text(localization.L(L10n.Bisect.noCandidates)).font(AppDesign.Font.caption).foregroundColor(.secondary)
+            Text(localization.L(L10n.Bisect.noCandidates)).font(AppDesign.Font.caption).foregroundStyle(.secondary)
             Button(localization.L(L10n.Bisect.restore)) { runner.restoreAndStop() }
+                .buttonStyle(.bordered)
                 .disabled(runner.isApplying)
         }
     }
