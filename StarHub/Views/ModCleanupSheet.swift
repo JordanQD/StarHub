@@ -35,15 +35,29 @@ struct ModCleanupSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-            Text(String(format: localization.L(L10n.ModCleanup.title), mod.name))
-                .font(AppDesign.Font.headline)
-                .lineLimit(2)
+        VStack(spacing: 0) {
+            HStack {
+                Text(String(format: localization.L(L10n.ModCleanup.title), mod.name))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
             content
+                .padding(AppDesign.Spacing.lg)
+
             Divider()
             footer
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
         }
-        .padding(AppDesign.Spacing.lg)
         .frame(minWidth: 520, idealWidth: 620, minHeight: 360, idealHeight: 520)
         .onAppear(perform: analyze)
     }
@@ -96,12 +110,12 @@ struct ModCleanupSheet: View {
                 if !plan.preselectsIdentical {
                     Text(localization.L(L10n.ModCleanup.unverified))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(AppDesign.Color.warning)
+                        .foregroundStyle(AppDesign.Color.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if plan.nexusIncomplete {
                     Text(localization.L(L10n.ModCleanup.nexusIncomplete))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(AppDesign.Color.warning)
+                        .foregroundStyle(AppDesign.Color.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Indépendant des deux avis ci-dessus : une autre cause, qui
@@ -109,7 +123,7 @@ struct ModCleanupSheet: View {
                 if plan.legacyUnreadable {
                     Text(localization.L(L10n.ModCleanup.legacyUnreadable))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(AppDesign.Color.warning)
+                        .foregroundStyle(AppDesign.Color.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !identical.isEmpty {
@@ -132,13 +146,13 @@ struct ModCleanupSheet: View {
             Text(title).font(AppDesign.Font.footnote(.semibold))
             Text(hint)
                 .font(AppDesign.Font.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(byFolder.keys.sorted(), id: \.self) { folder in
                 if !folder.isEmpty {
                     Text(folder + "/")
                         .font(AppDesign.Font.monoFootnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .padding(.top, 2)
@@ -153,7 +167,7 @@ struct ModCleanupSheet: View {
                             Spacer(minLength: 4)
                             Text(ByteCountFormatter.string(fromByteCount: candidate.size, countStyle: .file))
                                 .font(AppDesign.Font.caption)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .fixedSize()
                         }
                     }
@@ -195,12 +209,12 @@ struct ModCleanupSheet: View {
                     .font(AppDesign.Font.footnote)
                 Text(localization.L(L10n.ModCleanup.backupNote))
                     .font(AppDesign.Font.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if gameRunningAtConfirm {
                     Text(localization.L(L10n.ModCleanup.gameRunning))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(AppDesign.Color.warning)
+                        .foregroundStyle(AppDesign.Color.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

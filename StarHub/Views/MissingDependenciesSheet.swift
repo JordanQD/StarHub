@@ -23,22 +23,31 @@ struct MissingDependenciesSheet: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Text(String(format: localization.L(L10n.Mods.depsSheetIntro), Int64(plan.count)))
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, AppDesign.Spacing.xl)
             .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
             Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-                    ForEach(plan) { dep in
-                        row(dep)
-                        Divider()
+
+            if plan.isEmpty {
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Mods.depsSheetTitle), systemImage: "checkmark.circle")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Form {
+                    Section {
+                        ForEach(plan) { dep in
+                            row(dep)
+                        }
                     }
                 }
-                .padding(AppDesign.Spacing.xl)
+                .formStyle(.grouped)
             }
+
             Divider()
             footer
         }
@@ -46,28 +55,28 @@ struct MissingDependenciesSheet: View {
     }
 
     private func row(_ dep: MissingDependency) -> some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .center, spacing: AppDesign.Spacing.md) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(dep.name)
-                    .font(AppDesign.Font.rowTitle(.medium))
+                    .font(.body.weight(.medium))
                     .lineLimit(1)
                     .help(dep.uniqueIds.joined(separator: ", "))
                 Text(String(format: localization.L(L10n.Mods.depsSheetRequiredBy),
                             dep.requiredBy.joined(separator: ", ")))
-                    .font(AppDesign.Font.caption)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                 if dep.isSmapi {
                     Text(localization.L(L10n.Mods.depsSheetSmapi))
-                        .font(AppDesign.Font.caption)
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: 260, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer()
+            Spacer(minLength: AppDesign.Spacing.sm)
             actionButton(dep)
         }
-        .padding(.vertical, AppDesign.Spacing.xs)
+        .padding(.vertical, 2)
     }
 
     @ViewBuilder
@@ -81,9 +90,8 @@ struct MissingDependenciesSheet: View {
             } label: {
                 Label(localization.L(L10n.Mods.depsSheetInstall), systemImage: "arrow.down.circle")
             }
-            .buttonStyle(.borderedProminent).focusRing(cornerRadius: 5)
+            .buttonStyle(.borderedProminent)
             .controlSize(.small)
-            .pointingHandCursor()
         } else if let nexusId = dep.nexusId {
             Button {
                 vm.expectNexusMod(nexusId: nexusId, uniqueIds: dep.uniqueIds)
@@ -91,18 +99,16 @@ struct MissingDependenciesSheet: View {
             } label: {
                 Label(localization.L(L10n.Mods.depsSheetOpenPage), systemImage: "safari")
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
-            .pointingHandCursor()
         } else if let url = MissingDependencies.searchPage(for: dep.name) {
             Button {
                 NSWorkspace.shared.open(url)
             } label: {
                 Label(localization.L(L10n.Mods.depsSheetSearch), systemImage: "magnifyingglass")
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
-            .pointingHandCursor()
         }
     }
 
@@ -114,9 +120,9 @@ struct MissingDependenciesSheet: View {
         HStack {
             if !hasDirectDownload && hasOpenablePages {
                 Text(localization.L(L10n.Mods.depsSheetFreeHint))
-                    .font(AppDesign.Font.caption)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: 380, alignment: .leading)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: 360, alignment: .leading)
             }
             Spacer()
             if plan.contains(where: { !$0.isSmapi && $0.nexusId != nil && hasDirectDownload }) {
@@ -126,18 +132,15 @@ struct MissingDependenciesSheet: View {
                 } label: {
                     Label(localization.L(L10n.Mods.depsSheetInstallAll), systemImage: "arrow.down.circle")
                 }
-                .buttonStyle(.borderedProminent).focusRing()
-                .pointingHandCursor()
+                .buttonStyle(.borderedProminent)
             }
-            Button {
+            Button(localization.L(L10n.Mods.depsSheetClose)) {
                 isPresented = false
-            } label: {
-                Text(localization.L(L10n.Mods.depsSheetClose))
             }
-            .buttonStyle(.bordered).focusRing()
             .keyboardShortcut(.cancelAction)
-            .pointingHandCursor()
         }
-        .padding(AppDesign.Spacing.xl)
+        .padding(.horizontal, AppDesign.Spacing.xl)
+        .padding(.vertical, AppDesign.Spacing.md)
+        .background(.bar)
     }
 }

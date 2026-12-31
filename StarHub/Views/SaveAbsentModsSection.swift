@@ -62,7 +62,8 @@ struct SaveAbsentModsSection: View {
                 } label: {
                     Label(localization.L(L10n.Saves.cleanupButton), systemImage: "trash")
                 }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
             }
         } header: {
             Text(localization.L(L10n.Saves.absentModsTitle))

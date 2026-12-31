@@ -21,7 +21,7 @@ struct UpdatesView: View {
         let recentMods = recentlyUpdatedMods(excluding: list.groups.active)
         let showEmptyState = !hasUpdateRecords && !vm.isCheckingNexusUpdates && error == nil
 
-        BackToTopScrollView(localization) {
+        ScrollView {
             LazyVStack(alignment: .leading, spacing: AppDesign.Spacing.xl) {
                 if let error {
                     UpdateCheckFailureBanner(viewModel: vm, localization: localization,
