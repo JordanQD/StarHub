@@ -25,8 +25,7 @@ struct MaintenanceView: View {
     var body: some View {
         let content = Group {
             if let report = vm.maintenanceReport {
-                if !report.isEmpty || !vm.trashEvents.isEmpty || keepNexusArchives
-                    || !vm.nexusArchives.isEmpty {
+                if !report.isEmpty || keepNexusArchives || !vm.nexusArchives.isEmpty {
                     Form {
                         if report.isEmpty {
                             Section {
@@ -59,13 +58,6 @@ struct MaintenanceView: View {
                                 protectedSection(report)
                             }
                         }
-
-                        MaintenanceTrashSection(
-                            viewModel: vm,
-                            localization: localization,
-                            onPurgeAll: { confirmation = .purgeTrashAll(events: $0) },
-                            onPurgeEntry: { confirmation = .purgeTrashEntry(event: $0, entry: $1) }
-                        )
 
                         MaintenanceArchivesSection(
                             vm: vm,

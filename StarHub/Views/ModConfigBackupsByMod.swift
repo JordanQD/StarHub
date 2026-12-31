@@ -5,11 +5,10 @@ struct ModConfigBackupsByMod: View {
     @ObservedObject var localization: LocalizationStore
     let groups: [ConfigBackupBrowser.ModGroup]
     @Binding var expanded: Set<String>
+    @Binding var selection: Set<String>
     let restore: (ModConfigBackup, ModConfigBackupItem) -> Void
     let compare: (ConfigBackupBrowser.Version) -> Void
     let showRecoverable: () -> Void
-
-    @State private var selection: Set<String> = []
 
     private struct Row: Identifiable {
         enum Kind {
@@ -51,56 +50,40 @@ struct ModConfigBackupsByMod: View {
                         Image(systemName: "doc.text")
                             .foregroundStyle(.secondary)
                             .frame(width: 16, alignment: .center)
-                        Text(version.backup.formattedDate)
+                        Text(version.item.files.first ?? "config.json")
                             .font(AppDesign.Font.body)
-                            .monospacedDigit()
                             .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                 }
             }
-            .width(min: 180, ideal: 260)
+            .width(min: 180, ideal: 250)
 
             TableColumn(localization.L(L10n.Mods.tableType)) { row in
                 switch row.kind {
                 case .group(let group):
-                    Text(subtitle(group))
+                    Text(String(format: localization.L(L10n.Maintenance.archivesVersions),
+                                Int64(group.versions.count), "").replacingOccurrences(of: " · ", with: ""))
                         .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .truncationMode(.tail)
                 case .version(let version):
-                    Text(version.item.files.joined(separator: ", "))
-                        .font(AppDesign.Font.monoIconXS)
+                    Text(String(format: localization.L(L10n.ModConfigBackups.filesCount),
+                                Int64(version.item.files.count)))
+                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .truncationMode(.middle)
                 }
             }
-            .width(min: 140, ideal: 220)
+            .width(min: 100, ideal: 130)
 
-            TableColumn("") { row in
+            TableColumn(localization.L(L10n.Mods.detailUpdated)) { row in
                 if case .version(let version) = row.kind {
-                    HStack(spacing: 6) {
-                        Spacer(minLength: 0)
-                        if version.item.configOnly != nil {
-                            Button(localization.L(L10n.ModConfigBackups.compare)) {
-                                compare(version)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-
-                            Button(localization.L(L10n.ModConfigBackups.restoreVersion)) {
-                                restore(version.backup, version.item)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                        } else {
-                            Button(localization.L(L10n.ModConfigBackups.translationsOnly),
-                                   action: showRecoverable)
-                                .buttonStyle(.link)
-                                .font(AppDesign.Font.footnote)
-                        }
-                    }
+                    Text(version.backup.formattedDate)
+                        .font(AppDesign.Font.footnote)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
                 }
             }
             .width(min: 120, ideal: 150)

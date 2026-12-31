@@ -138,6 +138,5 @@ struct MaintenanceStorageCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
     }
 }
