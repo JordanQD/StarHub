@@ -135,7 +135,7 @@ struct ModInstallBackupsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .inspector(isPresented: $showInspector) {
             inspectorContent
-                .inspectorColumnWidth(min: 260, ideal: 300, max: 380)
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
         }
         .task {
             let manager = backupManager
@@ -216,12 +216,10 @@ struct ModInstallBackupsView: View {
                          ? localization.L(L10n.ModInstall.backupsGroupSingle)
                          : String(format: localization.L(L10n.ModInstall.backupsGroupSummary),
                                   Int64(group.backups.count), Int64(group.versions.count)))
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 case .backup(let backup):
                     Text(reasonText(for: backup.reason))
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -232,13 +230,11 @@ struct ModInstallBackupsView: View {
                 switch row.kind {
                 case .group(let group):
                     Text(group.backups.first?.formattedDate ?? "")
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 case .backup(let backup):
                     Text(backup.formattedDate)
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -263,28 +259,56 @@ struct ModInstallBackupsView: View {
         .contextMenu(forSelectionType: String.self) { ids in
             if ids.count == 1, let id = ids.first {
                 if let backup = backupById[id] {
-                    Button(localization.L(L10n.ModInstall.restoreBackup)) {
+                    Button {
                         confirmation = .restore(backup)
+                    } label: {
+                        Label(localization.L(L10n.ModInstall.restoreBackup), systemImage: "arrow.uturn.backward")
+                    }
+                    Button {
+                        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: backup.backupPath)])
+                    } label: {
+                        Label(localization.L(L10n.ModInstall.revealInFinder), systemImage: "folder")
                     }
                     Divider()
-                    Button(localization.L(L10n.ModInstall.deleteBackup), role: .destructive) {
+                    Button(role: .destructive) {
                         askDelete(backup)
+                    } label: {
+                        Label(localization.L(L10n.ModInstall.deleteBackup), systemImage: "trash")
                     }
                 } else if id.hasPrefix("group:") {
                     let groupId = String(id.dropFirst("group:".count))
                     let isOpen = expandedGroups.contains(groupId)
-                    Button(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand)) {
+                    Button {
                         if isOpen { expandedGroups.remove(groupId) }
                         else { expandedGroups.insert(groupId) }
+                    } label: {
+                        Label(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand),
+                              systemImage: isOpen ? "chevron.up" : "chevron.down")
                     }
                 }
             }
         } primaryAction: { ids in
-            guard ids.count == 1, let id = ids.first, id.hasPrefix("group:") else { return }
-            let groupId = String(id.dropFirst("group:".count))
-            if expandedGroups.contains(groupId) { expandedGroups.remove(groupId) }
-            else { expandedGroups.insert(groupId) }
+            guard ids.count == 1, let id = ids.first else { return }
+            if id.hasPrefix("group:") {
+                let groupId = String(id.dropFirst("group:".count))
+                if expandedGroups.contains(groupId) { expandedGroups.remove(groupId) }
+                else { expandedGroups.insert(groupId) }
+            } else {
+                showInspector = true
+            }
         }
+        .onKeyPress(.return) {
+            guard selection.count == 1, let id = selection.first else { return .ignored }
+            if id.hasPrefix("group:") {
+                let groupId = String(id.dropFirst("group:".count))
+                if expandedGroups.contains(groupId) { expandedGroups.remove(groupId) }
+                else { expandedGroups.insert(groupId) }
+            } else {
+                showInspector = true
+            }
+            return .handled
+        }
+        .onExitCommand { selection = [] }
     }
 
     // MARK: - Native Right Inspector (Finder Style)
@@ -414,6 +438,8 @@ struct ModInstallBackupsView: View {
         } else {
             ContentUnavailableView {
                 Label(localization.L(L10n.Backups.segmentInstall), systemImage: "clock.arrow.circlepath")
+            } description: {
+                Text(localization.L(L10n.Backups.inspectorEmpty))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -433,11 +459,12 @@ struct ModInstallBackupsView: View {
                 Text(count)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, AppDesign.Spacing.xl)
-            .padding(.vertical, 6)
+            .padding(.vertical, 5)
         }
         .background(.bar)
     }

@@ -128,12 +128,12 @@ struct ModProfilesView: View {
         .navigationSubtitle(headerSummary)
         .inspector(isPresented: $showInspector) {
             inspectorContent
-                .inspectorColumnWidth(min: 280, ideal: 320, max: 400)
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
         }
         .searchable(text: $searchText, isPresented: $searchPresented,
-                    placement: .toolbar, prompt: localization.L(L10n.Mods.searchMods))
+                    placement: .toolbar, prompt: localization.L(L10n.Profiles.searchPlaceholder))
         .background {
-            Button(localization.L(L10n.Mods.searchMods)) { searchPresented = true }
+            Button(localization.L(L10n.Profiles.searchPlaceholder)) { searchPresented = true }
                 .keyboardShortcut("f", modifiers: .command)
                 .opacity(0)
                 .accessibilityHidden(true)
@@ -293,6 +293,8 @@ struct ModProfilesView: View {
         } else {
             ContentUnavailableView {
                 Label(localization.L(L10n.Profiles.title), systemImage: "person.2")
+            } description: {
+                Text(localization.L(L10n.Profiles.inspectorEmpty))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -358,7 +360,7 @@ struct ModProfilesView: View {
             }
             .width(min: 60, ideal: 80)
 
-            TableColumn(localization.L(L10n.Profiles.colConfigs)) { row in
+            TableColumn(localization.L(L10n.Profiles.colConfigs), value: \.configCount) { row in
                 Text(row.configCount > 0 ? "\(row.configCount)" : "—")
                     .monospacedDigit()
                     .foregroundStyle(row.hasOrphanConfigs ? AppDesign.Color.warning : .secondary)
@@ -381,12 +383,16 @@ struct ModProfilesView: View {
         .contextMenu(forSelectionType: UUID.self) { ids in
             if ids.count == 1, let id = ids.first, let row = byId[id] {
                 if !row.isActive {
-                    Button(localization.L(L10n.Profiles.activate)) { vm.applyProfile(id: row.id) }
-                        .disabled(vm.isApplyingProfile)
+                    Button { vm.applyProfile(id: row.id) } label: {
+                        Label(localization.L(L10n.Profiles.activate), systemImage: "checkmark.circle")
+                    }
+                    .disabled(vm.isApplyingProfile)
                 }
-                Button(localization.L(L10n.Profiles.manageMods)) {
+                Button {
                     vm.applyProfile(id: row.id)
                     currentTab = .mods
+                } label: {
+                    Label(localization.L(L10n.Profiles.manageMods), systemImage: "puzzlepiece.extension")
                 }
                 .disabled(vm.isApplyingProfile)
                 Divider()
@@ -397,30 +403,46 @@ struct ModProfilesView: View {
             selection = [id]
             showInspector = true
         }
+        .onKeyPress(.return) {
+            guard selectedEntry != nil else { return .ignored }
+            showInspector = true
+            return .handled
+        }
+        .onExitCommand { selection = [] }
     }
 
     @ViewBuilder
     private func profileContextActions(for row: ProfileTableEntry) -> some View {
-        Button(localization.L(L10n.Profiles.rename)) {
+        Button {
             renamingProfile = row.profile
             renameText = row.profile.name
+        } label: {
+            Label(localization.L(L10n.Profiles.rename), systemImage: "pencil")
         }
-        Button(localization.L(L10n.Profiles.duplicate)) {
+        Button {
             vm.duplicateProfile(id: row.id)
+        } label: {
+            Label(localization.L(L10n.Profiles.duplicate), systemImage: "doc.on.doc")
         }
         Divider()
-        Button(localization.L(L10n.Profiles.importFavorites)) {
+        Button {
             importFavorites(into: row.profile)
+        } label: {
+            Label(localization.L(L10n.Profiles.importFavorites), systemImage: "star")
         }
         .disabled(vm.isApplyingProfile)
-        Button(localization.L(L10n.Profiles.importBlacklisted)) {
+        Button {
             importBlacklisted(into: row.profile)
+        } label: {
+            Label(localization.L(L10n.Profiles.importBlacklisted), systemImage: "nosign")
         }
         .disabled(vm.isApplyingProfile)
         if !vm.isDefaultProfile(row.id) {
             Divider()
-            Button(localization.L(L10n.Profiles.delete), role: .destructive) {
+            Button(role: .destructive) {
                 profileToDelete = row.profile
+            } label: {
+                Label(localization.L(L10n.Profiles.delete), systemImage: "trash")
             }
         }
     }
@@ -433,11 +455,12 @@ struct ModProfilesView: View {
                 Text(headerSummary)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, AppDesign.Spacing.xl)
-            .padding(.vertical, 6)
+            .padding(.vertical, 5)
         }
         .background(.bar)
     }

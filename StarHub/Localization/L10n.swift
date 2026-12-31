@@ -1865,6 +1865,8 @@ enum L10n {
     // MARK: - Profiles
     enum Profiles {
         static let title                = "profiles_title"
+        static let searchPlaceholder    = "profiles_search_placeholder"
+        static let inspectorEmpty       = "profiles_inspector_empty"
         static let addProfile           = "profiles_add_profile"
         static let noProfiles           = "profiles_no_profiles"
         static let active               = "profiles_active"
@@ -2041,6 +2043,7 @@ enum L10n {
         static let segmentConfig  = "backups_segment_config"
         static let configFilterClear = "backups_config_filter_clear"
         static let segmentFiles   = "backups_segment_files"
+        static let inspectorEmpty = "backups_inspector_empty"
     }
 
     // MARK: - Recovery (B4-T4)

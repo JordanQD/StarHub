@@ -90,7 +90,7 @@ struct SavesView: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
             if vm.saves.isEmpty {
                 ContentUnavailableView(
                     localization.L(L10n.Saves.noSaves),
@@ -110,7 +110,7 @@ struct SavesView: View {
         .background(AppDesign.Color.windowBg)
         .inspector(isPresented: $showsInspector) {
             saveInspector
-                .inspectorColumnWidth(min: 270, ideal: 315, max: 420)
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
         }
         .navigationSubtitle(headerSummary ?? "")
         .searchable(text: $searchText, isPresented: $searchPresented,
@@ -369,7 +369,7 @@ struct SavesView: View {
             .id(save.folderName)
         } else {
             ContentUnavailableView {
-                Label(localization.L(L10n.Saves.saves), systemImage: "sidebar.trailing")
+                Label(localization.L(L10n.Saves.saves), systemImage: "leaf")
             } description: {
                 Text(localization.L(L10n.Saves.inspectorEmpty))
             }
@@ -648,9 +648,10 @@ struct SavesView: View {
             Text(status)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .monospacedDigit()
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, AppDesign.Spacing.sm)
-                .padding(.vertical, AppDesign.Spacing.xs)
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, 5)
                 .frame(maxWidth: .infinity)
         }
     }

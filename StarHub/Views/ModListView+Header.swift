@@ -146,9 +146,10 @@ extension ModListView {
             Text(status)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .monospacedDigit()
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, AppDesign.Spacing.sm)
-                .padding(.vertical, AppDesign.Spacing.xs)
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, 5)
                 .frame(maxWidth: .infinity)
         }
     }

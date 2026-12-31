@@ -74,7 +74,7 @@ struct ModConfigBackupsView: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
             if byDate ? shown.isEmpty : groups.isEmpty {
                 emptyState
             } else if byDate {
@@ -97,7 +97,7 @@ struct ModConfigBackupsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .inspector(isPresented: $showInspector) {
             inspectorContent
-                .inspectorColumnWidth(min: 260, ideal: 300, max: 380)
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
         }
         .onChange(of: createTrigger) { _, newValue in
             if newValue > 0 { createBackup() }
@@ -177,7 +177,6 @@ struct ModConfigBackupsView: View {
                 switch row.kind {
                 case .backup(let backup):
                     Text("\(String(format: localization.L(L10n.ModConfigBackups.filesCount), backup.totalFiles)) · \(backup.formattedSize)")
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -186,7 +185,7 @@ struct ModConfigBackupsView: View {
                         "\(item.files.joined(separator: ", ")) — \(String(format: localization.L(L10n.ModConfigBackups.partOfGroup), $0))"
                     } ?? item.files.joined(separator: ", ")
                     Text(subtitle)
-                        .font(AppDesign.Font.monoIconXS)
+                        .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -216,18 +215,33 @@ struct ModConfigBackupsView: View {
         .contextMenu(forSelectionType: String.self) { ids in
             if ids.count == 1, let id = ids.first, let backup = backupById[id] {
                 let isOpen = expandedBackupId == backup.id
-                Button(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand)) {
+                Button {
                     toggleExpand(backup)
+                } label: {
+                    Label(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand),
+                          systemImage: isOpen ? "chevron.up" : "chevron.down")
                 }
                 Divider()
-                Button(localization.L(L10n.ModConfigBackups.deleteBackup), role: .destructive) {
+                Button(role: .destructive) {
                     askDelete(backup)
+                } label: {
+                    Label(localization.L(L10n.ModConfigBackups.deleteBackup), systemImage: "trash")
                 }
             }
         } primaryAction: { ids in
             guard ids.count == 1, let id = ids.first, let backup = backupById[id] else { return }
             toggleExpand(backup)
         }
+        .onKeyPress(.return) {
+            guard dateSelection.count == 1, let id = dateSelection.first else { return .ignored }
+            if let backup = backupById[id] {
+                toggleExpand(backup)
+            } else {
+                showInspector = true
+            }
+            return .handled
+        }
+        .onExitCommand { dateSelection = [] }
     }
 
     // MARK: - Empty State & Status Bar
@@ -432,6 +446,8 @@ struct ModConfigBackupsView: View {
         } else {
             ContentUnavailableView {
                 Label(localization.L(L10n.Backups.segmentConfig), systemImage: "archivebox")
+            } description: {
+                Text(localization.L(L10n.Backups.inspectorEmpty))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
