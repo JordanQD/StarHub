@@ -14,7 +14,7 @@ struct BugReportLinkTests {
         let url = BugReportLink.url(appVersion: "1.71.1", build: "98",
                                     macOS: OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 1),
                                     appleSilicon: true)
-        #expect(url.absoluteString.hasPrefix("https://github.com/mrbabilo/StarHubFR/issues/new?"))
+        #expect(url.absoluteString.hasPrefix("https://github.com/JordanQD/StarHub/issues/new?"))
         let q = query(url)
         #expect(q["template"] == "bug_app.yml")
         #expect(q["starhubfr-version"] == "v1.71.1 (build 98)")

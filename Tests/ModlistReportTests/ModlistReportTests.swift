@@ -35,7 +35,7 @@ struct ModlistReportTests {
         #expect(md.contains("1 en pause"))
         #expect(md.contains("1 en français"))
         #expect(md.contains("généré le 1970-01-01"))
-        #expect(md.contains("StarHubFR"))
+        #expect(md.contains("StarHub"))
     }
 
     // MARK: - Anomalies en tête, erreurs avant avertissements

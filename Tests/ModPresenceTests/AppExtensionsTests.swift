@@ -49,11 +49,16 @@ extension AppExtensionsTests {
     @Test func everyPurposeKeyExistsInBothLocales() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-        for locale in ["en", "fr"] {
-            let data = try Data(contentsOf: repo.appendingPathComponent("assets/\(locale).json"))
-            let keys = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let data = try Data(contentsOf: repo.appendingPathComponent("assets/Localizable.xcstrings"))
+        let root = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try #require(root["strings"] as? [String: Any])
+        for locale in ["en", "fr", "zh-Hans"] {
             for ext in AppExtension.catalog {
-                #expect(keys[ext.purposeKey] != nil, "\(locale): \(ext.purposeKey)")
+                let entry = strings[ext.purposeKey] as? [String: Any]
+                let locs = entry?["localizations"] as? [String: Any]
+                let unit = (locs?[locale] as? [String: Any])?["stringUnit"] as? [String: Any]
+                let value = unit?["value"] as? String
+                #expect(value != nil && !(value?.isEmpty ?? true), "\(locale): \(ext.purposeKey)")
             }
         }
     }

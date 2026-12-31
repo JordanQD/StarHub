@@ -193,7 +193,7 @@ extension DeepLUsageTests {
         // l'API réelle le 2026-08-21, après que la chaîne eut fait échouer
         // chaque traduction sans que rien ne le dise.
         #expect(sent["ignore_tags"] as? [String] == ["x"])
-        #expect(sent["target_lang"] as? String == "FR")
+        #expect(sent["target_lang"] as? String == TranslationTargetLanguage.currentResolved().deepLCode)
         #expect(sent["source_lang"] as? String == "EN")
         #expect(sent["split_sentences"] as? String == "nonewlines")
         #expect(DeepLStub.seenURLs.first?.absoluteString

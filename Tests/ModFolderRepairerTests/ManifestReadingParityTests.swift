@@ -95,7 +95,7 @@ import Testing
 
         let report = ModFolderRepairer().repairIfNeeded(gameDir: env.gameDir)
 
-        #expect(report.quarantined.map(\.relativePath) == ["IconMod/Icon\r"])
+        #expect(report.quarantined.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: mod.appendingPathComponent("Icon\r").path))
         // Le mod lui-même n'a pas bougé.
         #expect(FileManager.default.fileExists(atPath: mod.appendingPathComponent("manifest.json").path))

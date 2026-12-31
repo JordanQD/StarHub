@@ -10,7 +10,7 @@ struct SidebarOrderTests {
     /// d'installation et de configuration fusionnent en « Sauvegardes ».
     /// Écrit une fois ici, relu par les tests d'ordre et de couverture.
     private static let attendu: [SidebarDestination] = [
-        .home, .mods, .updates, .frenchTranslations, .profiles, .saves,
+        .home, .mods, .discover, .updates, .frenchTranslations, .profiles, .saves,
         .logs, .backups,
     ]
 
@@ -57,9 +57,10 @@ struct SidebarOrderTests {
     @Test func toutesLesDestinationsPortentUnNumero() {
         #expect(SidebarOrder.shortcutIndex(of: .home) == 1)
         #expect(SidebarOrder.shortcutIndex(of: .mods) == 2)
-        #expect(SidebarOrder.shortcutIndex(of: .frenchTranslations) == 4)
-        #expect(SidebarOrder.shortcutIndex(of: .logs) == 7)
-        #expect(SidebarOrder.shortcutIndex(of: .backups) == 8)
+        #expect(SidebarOrder.shortcutIndex(of: .discover) == 3)
+        #expect(SidebarOrder.shortcutIndex(of: .frenchTranslations) == 5)
+        #expect(SidebarOrder.shortcutIndex(of: .logs) == 8)
+        #expect(SidebarOrder.shortcutIndex(of: .backups) == 9)
     }
 
     @Test func allerRetourEntreNumeroEtDestination() {
@@ -77,7 +78,7 @@ struct SidebarOrderTests {
     @Test func lesGroupesSuiventLOrdreDeLEcran() {
         #expect(SidebarOrder.entries(in: .top).map(\.destination) == [.home])
         #expect(SidebarOrder.entries(in: .library).map(\.destination)
-                == [.mods, .updates, .frenchTranslations])
+                == [.mods, .discover, .updates, .frenchTranslations])
         #expect(SidebarOrder.entries(in: .saves).map(\.destination) == [.profiles, .saves])
         #expect(SidebarOrder.entries(in: .health).map(\.destination)
                 == [.logs, .backups])

@@ -87,6 +87,8 @@ enum TranslationWorklist {
     /// Les mods à français que la passe n'a pas encore lus : tant qu'il en
     /// reste, une liste vide ne veut pas dire « rien à finir ».
     static func unmeasuredCount(in mods: [ModItem], pass: FrenchCoveragePass.State) -> Int {
-        FrenchCoveragePass.targets(in: mods, known: Set(pass.coverage.keys).union(pass.unmeasurable)).count
+        FrenchCoveragePass.targets(in: mods,
+                                   known: Set(pass.coverage.keys).union(pass.unmeasurable),
+                                   language: TranslationTargetLanguage.currentResolved()).count
     }
 }

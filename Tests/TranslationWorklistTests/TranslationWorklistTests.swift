@@ -68,13 +68,14 @@ private func coverage(_ total: Int, _ translated: Int) -> TranslationCoverage.Co
     /// « À traduire » est compté, pas listé ; « pas encore lu » distingue une
     /// liste vide d'une mesure en cours.
     @Test func untranslatedAndUnmeasuredAreCountedApart() throws {
+        let lang = TranslationTargetLanguage.currentResolved().smapiCode
         let mods = [mod("SansFr", languages: ["en"]), mod("SansI18n", languages: []),
-                    mod("Lu"), mod("PasLu")]
+                    mod("Lu", languages: ["en", lang]), mod("PasLu", languages: ["en", lang])]
         let state = ModListScoping.TranslationState(coverage: ["Lu": coverage(4, 4)])
         #expect(TranslationWorklist.untranslatedCount(in: mods, state: state) == 1)
         var pass = FrenchCoveragePass.State(coverage: state.coverage)
         #expect(TranslationWorklist.unmeasuredCount(in: mods, pass: pass) == 1)
-        // Un `fr` sans `default.json` lu une fois n'est plus « en attente ».
+        // Un fichier sans `default.json` lu une fois n'est plus « en attente ».
         let stamp = pass.tick()
         pass = try #require(FrenchCoveragePass.merging([:], stale: [], unmeasurable: ["PasLu"],
                                                        into: pass, stamp: stamp))
