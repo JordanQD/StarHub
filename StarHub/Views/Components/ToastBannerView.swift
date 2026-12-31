@@ -15,15 +15,6 @@ struct ToastBannerView: View {
                         .font(AppDesign.Font.body(.medium))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        store.dismiss(id: toast.id)
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.leading, AppDesign.Spacing.xs)
                 }
                 .padding(.horizontal, AppDesign.Spacing.lg)
                 .padding(.vertical, AppDesign.Spacing.sm)

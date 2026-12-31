@@ -66,6 +66,8 @@ struct SaveAbsentModsSection: View {
             }
         } header: {
             Text(localization.L(L10n.Saves.absentModsTitle))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
         } footer: {
             if case .loaded(let entries) = store.state, !entries.isEmpty {
                 Text(localization.L(L10n.Saves.absentModsFooter))

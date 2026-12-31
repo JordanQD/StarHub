@@ -53,6 +53,8 @@ struct SavePausedFootprintSection: View {
             }
         } header: {
             Text(localization.L(L10n.Saves.pausedFootprintsTitle))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
         } footer: {
             if case .loaded(let entries) = store.state, !entries.isEmpty {
                 Text(localization.L(L10n.Saves.pausedFootprintsFooter))

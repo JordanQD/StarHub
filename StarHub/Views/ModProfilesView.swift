@@ -458,7 +458,7 @@ struct ModProfilesView: View {
 
     private func importFavorites(into profile: ModProfile) {
         guard !vm.favoriteMods.isEmpty else {
-            vm.showModal(message: localization.L(L10n.Profiles.importFavoritesNone))
+            vm.showToast(message: localization.L(L10n.Profiles.importFavoritesNone))
             return
         }
         if vm.activeProfileId == profile.id {
@@ -470,7 +470,7 @@ struct ModProfilesView: View {
 
     private func importBlacklisted(into profile: ModProfile) {
         guard !vm.blacklistedMods.isEmpty else {
-            vm.showModal(message: localization.L(L10n.Profiles.importBlacklistedNone))
+            vm.showToast(message: localization.L(L10n.Profiles.importBlacklistedNone))
             return
         }
         if vm.activeProfileId == profile.id {
@@ -494,7 +494,11 @@ struct ModProfilesView: View {
                                 result.unresolved.count,
                                 result.unresolved.joined(separator: ", ")))
         }
-        vm.showModal(message: lines.joined(separator: "\n\n"))
+        if result.unresolved.isEmpty {
+            vm.showToast(message: lines.joined(separator: " · "))
+        } else {
+            vm.showModal(message: lines.joined(separator: "\n\n"))
+        }
     }
 
     private func runBlacklistedImport(into profile: ModProfile) {
@@ -511,7 +515,11 @@ struct ModProfilesView: View {
                                 result.unresolved.count,
                                 result.unresolved.joined(separator: ", ")))
         }
-        vm.showModal(message: lines.joined(separator: "\n\n"))
+        if result.unresolved.isEmpty {
+            vm.showToast(message: lines.joined(separator: " · "))
+        } else {
+            vm.showModal(message: lines.joined(separator: "\n\n"))
+        }
     }
 
     private var profileDeletionMessage: String {

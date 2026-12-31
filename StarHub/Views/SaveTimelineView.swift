@@ -1,13 +1,6 @@
 import SwiftUI
 
-/// Les deux confirmations de la timeline passent par **un seul** modificateur
-/// `.alert`, porté par cette valeur.
-///
-/// Mesuré dans les deux sens : avec deux `.alert` sur la même vue, exactement
-/// une des deux se présente. En API héritée c'était celle de l'extérieur (la
-/// suppression confirmait, la restauration non) ; en API moderne l'autre (la
-/// restauration confirmait, la suppression non). Changer d'API ne fait que
-/// déplacer le perdant — seul un modificateur unique ferme la question.
+/// Single `.alert` presenter for restore & delete confirmations in `SaveTimelineView`.
 private enum SaveTimelineConfirmation: Identifiable {
     case restore(SaveBackup)
     case delete(SaveBackup)
@@ -20,15 +13,16 @@ private enum SaveTimelineConfirmation: Identifiable {
     }
 }
 
+/// Native macOS grouped `Form` backup history list for a save game.
 struct SaveTimelineView: View {
     @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     var refreshToken: Int = 0
-    
+
     @State private var backups: [SaveBackup] = []
     @State private var confirmation: SaveTimelineConfirmation?
-    
+
     var body: some View {
         Group {
             if backups.isEmpty {
@@ -38,51 +32,28 @@ struct SaveTimelineView: View {
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                BackToTopScrollView(localization) {
-                    VStack(alignment: .leading, spacing: 0) {
+                Form {
+                    Section {
                         ForEach(backups) { backup in
-                            let isLast = backup.id == backups.last?.id
-                            
                             BackupRow(
                                 vm: vm,
                                 localization: localization,
                                 backup: backup,
-                                isLast: isLast,
                                 onRestore: { confirmation = .restore(backup) },
                                 onDelete: { confirmation = .delete(backup) }
                             )
-                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) {
-                                    confirmation = .delete(backup)
-                                } label: {
-                                    Label(localization.L(L10n.Saves.deleteBackupHint), systemImage: "trash")
-                                }
-                                Button {
-                                    confirmation = .restore(backup)
-                                } label: {
-                                    Label(localization.L(L10n.Saves.restore), systemImage: "arrow.uturn.backward")
-                                }
-                                .tint(.accentColor)
-                            }
                         }
+                    } header: {
+                        Text(localization.L(L10n.Saves.timeline))
                     }
-                    .cardSurface(padding: AppDesign.Spacing.lg)
-                    .padding(AppDesign.Spacing.xl)
                 }
-                .optionalSwipeActionsContainer()
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
             }
         }
         .background(AppDesign.Color.windowBg)
-        .onAppear {
-            loadBackups()
-        }
-        .onChange(of: refreshToken) { _, _ in
-            loadBackups()
-        }
-        // Un seul `.alert` : voir `SaveTimelineConfirmation`. `presenting:`
-        // plutôt qu'une relecture du `@State` dans l'action — celle-ci
-        // s'exécute après la fermeture, quand le binding a déjà remis la
-        // valeur à `nil`, et l'alerte s'ouvrirait pour ne rien faire.
+        .onAppear { loadBackups() }
+        .onChange(of: refreshToken) { _, _ in loadBackups() }
         .alert(confirmationTitle,
                isPresented: Binding(get: { confirmation != nil },
                                     set: { if !$0 { confirmation = nil } }),
@@ -93,9 +64,6 @@ struct SaveTimelineView: View {
                     Task { await vm.restoreBackup(backup: backup, info: save) }
                 }
             case .delete(let backup):
-                // La restauration est destructive et confirmait déjà ; la
-                // suppression va à la corbeille, donc récupérable, mais le
-                // clic « trash » mérite la même garde (audit 2026-08-05).
                 Button(localization.L(L10n.Saves.deleteBackup), role: .destructive) {
                     Task {
                         if await vm.deleteBackup(backup) {
@@ -118,9 +86,7 @@ struct SaveTimelineView: View {
             BranchBackupSheet(vm: vm, localization: localization, backup: backup)
         }
     }
-    
-    /// Le titre est hors des closures de `.alert` : il s'évalue au moment du
-    /// rendu de la vue, pas de la présentation.
+
     private var confirmationTitle: String {
         switch confirmation {
         case .restore: return localization.L(L10n.Saves.confirmRestore)
@@ -138,158 +104,142 @@ struct SaveTimelineView: View {
     }
 }
 
-struct BackupRow: View {
+private struct BackupRow: View {
     var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let backup: SaveBackup
-    let isLast: Bool
     let onRestore: () -> Void
     let onDelete: () -> Void
-    
+
     @State private var noteTag: String
     @State private var noteText: String
     @State private var isEditingNote = false
-    
-    let availableTags = ["", "⭐", "🏆", "🧪", "❤️", "💎", "📅"]
-    
-    init(vm: StarHubViewModel, localization: LocalizationStore, backup: SaveBackup, isLast: Bool, onRestore: @escaping () -> Void, onDelete: @escaping () -> Void) {
-        self.localization = localization
+
+    private static let availableTags = ["", "⭐", "🏆", "🧪", "❤️", "💎", "📅"]
+
+    init(vm: StarHubViewModel,
+         localization: LocalizationStore,
+         backup: SaveBackup,
+         onRestore: @escaping () -> Void,
+         onDelete: @escaping () -> Void) {
         self.vm = vm
+        self.localization = localization
         self.backup = backup
-        self.isLast = isLast
         self.onRestore = onRestore
         self.onDelete = onDelete
-        
+
         let note = vm.getNote(for: backup.folderPath.lastPathComponent)
         _noteTag = State(initialValue: note.tag)
         _noteText = State(initialValue: note.note)
     }
-    
+
     var body: some View {
-        HStack(alignment: .top, spacing: AppDesign.Spacing.lg) {
-            // Timeline line & dot
-            VStack(spacing: 0) {
-                Circle()
-                    .fill(AppDesign.Color.accent)
-                    .frame(width: 12, height: 12)
-                    .shadow(color: Color.accentColor.opacity(AppDesign.Opacity.strong), radius: AppDesign.Shadow.badge.radius)
-                    .padding(.top, 4)
-
-                if !isLast {
-                    Rectangle()
-                        .fill(Color.secondary.opacity(AppDesign.Opacity.medium))
-                        .frame(width: 2)
-                }
-            }
-            .frame(width: 20)
-
-            // Content Card
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                SplitRow(spacing: AppDesign.Spacing.sm) {
-                    if !noteTag.isEmpty && !isEditingNote {
-                        Text(noteTag)
-                            .font(AppDesign.Font.rowTitle)
-                    }
-                    Text(relativeLabel)
-                        .font(AppDesign.Font.rowTitle(.bold))
-                } trailing: {
-                    Text(formattedDate)
-                        .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
-                }
-
-                if isEditingNote {
-                    SplitRow(spacing: AppDesign.Spacing.sm) {
-                        Picker(localization.L(L10n.Saves.tag), selection: $noteTag) {
-                            ForEach(availableTags, id: \.self) { tag in
-                                Text(tag.isEmpty ? "-" : tag).tag(tag)
-                            }
-                        }
-                        .frame(width: 60)
-
-                        TextField(localization.L(L10n.Saves.saveNote), text: $noteText)
-                            .textFieldStyle(RoundedBorderTextFieldStyle())
-                    } trailing: {
-                        Button(localization.L(L10n.Profiles.save)) {
-                            vm.setNote(for: backup.folderPath.lastPathComponent, tag: noteTag, note: noteText)
-                            isEditingNote = false
-                        }
-                        .buttonStyle(.borderedProminent).focusRing(cornerRadius: 5)
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+            LabeledContent {
+                HStack(spacing: AppDesign.Spacing.sm) {
+                    Button(localization.L(L10n.Saves.restore), action: onRestore)
+                        .buttonStyle(.bordered)
                         .controlSize(.small)
-                    }
-                } else if !noteText.isEmpty {
-                    Text(noteText)
-                        .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
-                        .padding(.vertical, 2)
-                }
 
-                SplitRow(spacing: AppDesign.Spacing.sm) {
-                    Text(localization.L(L10n.Saves.backupLabel))
-                        .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
-                        .padding(.horizontal, AppDesign.Spacing.sm)
-                        .padding(.vertical, AppDesign.Spacing.xs)
-                        .background(Color.secondary.opacity(AppDesign.Opacity.light))
-                        .cornerRadius(AppDesign.Radius.sm)
-                } trailing: {
-                    AdaptiveLabels { HStack(spacing: AppDesign.Spacing.sm) {
-                        // Crayon et corbeille : cible 18×18 ; un glyph nu de
-                        // 12 pt rend `.help` muet (a11y §7).
-                        Button(action: { isEditingNote.toggle() }) {
-                            Image(systemName: "pencil")
-                                .font(AppDesign.Font.caption)
-                                .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
-                                .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain).focusRing()
-                        .foregroundColor(.secondary)
-                        .iconHelp(localization.L(L10n.Saves.editNoteHint))
-
-                        Button(action: { vm.backupToBranch = backup }) {
+                    Menu {
+                        Button {
+                            vm.backupToBranch = backup
+                        } label: {
                             Label(localization.L(L10n.Saves.branch), systemImage: "arrow.triangle.branch")
                         }
-                        .buttonStyle(.bordered).controlSize(.small).focusRing(cornerRadius: 5)
-                        .help(localization.L(L10n.Saves.branch))
 
-                        Button(action: onRestore) {
-                            Label(localization.L(L10n.Saves.restore), systemImage: "arrow.uturn.backward.circle.fill")
+                        Button {
+                            isEditingNote.toggle()
+                        } label: {
+                            Label(localization.L(L10n.Saves.editNoteHint), systemImage: "pencil")
                         }
-                        .buttonStyle(.bordered).controlSize(.small).focusRing(cornerRadius: 5)
-                        .tint(AppDesign.Color.accent)
-                        .help(localization.L(L10n.Saves.restore))
 
-                        Button(action: onDelete) {
-                            Image(systemName: "trash")
-                                .font(AppDesign.Font.caption)
-                                .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
-                                .contentShape(.rect)
+                        Divider()
+
+                        Button(role: .destructive, action: onDelete) {
+                            Label(localization.L(L10n.Saves.deleteBackup), systemImage: "trash")
                         }
-                        .buttonStyle(.plain).focusRing()
-                        .foregroundColor(AppDesign.Color.error.opacity(AppDesign.Opacity.secondary))
-                        .iconHelp(localization.L(L10n.Saves.deleteBackupHint))
-                    } }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .foregroundStyle(.secondary)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .menuIndicator(.hidden)
+                    .fixedSize()
+                }
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: AppDesign.Spacing.xs) {
+                        if !noteTag.isEmpty && !isEditingNote {
+                            Text(noteTag)
+                        }
+                        Text(relativeLabel)
+                            .fontWeight(.medium)
+                        Text("·")
+                            .foregroundStyle(.tertiary)
+                        Text(backup.timestamp, format: .dateTime.year().month(.abbreviated).day().hour().minute())
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+
+                    if !noteText.isEmpty && !isEditingNote {
+                        Text(noteText)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
                 }
             }
-            .padding(AppDesign.Spacing.md)
-            .background(Color(nsColor: .controlBackgroundColor))
-            .cornerRadius(AppDesign.Radius.section)
-            .overlay(
-                RoundedRectangle(cornerRadius: AppDesign.Radius.section)
-                    .stroke(Color.secondary.opacity(AppDesign.Opacity.light), lineWidth: 1)
-            )
-            .padding(.bottom, isLast ? 20 : AppDesign.Spacing.lg)
+
+            if isEditingNote {
+                HStack(spacing: AppDesign.Spacing.sm) {
+                    Picker(localization.L(L10n.Saves.tag), selection: $noteTag) {
+                        ForEach(Self.availableTags, id: \.self) { tag in
+                            Text(tag.isEmpty ? "—" : tag).tag(tag)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 64)
+
+                    TextField(localization.L(L10n.Saves.saveNote), text: $noteText)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit(saveNote)
+
+                    Button(localization.L(L10n.Saves.cancel)) {
+                        let note = vm.getNote(for: backup.folderPath.lastPathComponent)
+                        noteTag = note.tag
+                        noteText = note.note
+                        isEditingNote = false
+                    }
+                    .controlSize(.small)
+
+                    Button(localization.L(L10n.Profiles.save), action: saveNote)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                }
+                .padding(.top, 2)
+            }
+        }
+        .padding(.vertical, 2)
+        .contextMenu {
+            Button(localization.L(L10n.Saves.restore), action: onRestore)
+            Button(localization.L(L10n.Saves.branch)) {
+                vm.backupToBranch = backup
+            }
+            Button(localization.L(L10n.Saves.editNoteHint)) {
+                isEditingNote.toggle()
+            }
+            Divider()
+            Button(localization.L(L10n.Saves.deleteBackup), role: .destructive, action: onDelete)
         }
     }
-    
-    private var formattedDate: String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        formatter.locale = Locale.autoupdatingCurrent
-        return formatter.string(from: backup.timestamp)
+
+    private func saveNote() {
+        vm.setNote(for: backup.folderPath.lastPathComponent, tag: noteTag, note: noteText)
+        isEditingNote = false
     }
-    
+
     private var relativeLabel: String {
         let seconds = Date().timeIntervalSince(backup.timestamp)
         if seconds < 60 {

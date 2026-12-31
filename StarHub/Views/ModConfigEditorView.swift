@@ -548,7 +548,7 @@ struct ModConfigEditorView: View {
             // Sans cette ligne, un second enregistrement dans la même session
             // se croirait en conflit avec sa propre écriture.
             loadedFromDisk = configText
-            vm.showModal(message: localization.L(L10n.Settings.configSaved))
+            vm.showToast(message: localization.L(L10n.Settings.configSaved))
             return true
         } catch {
             vm.showModal(message: String(format: localization.L(L10n.Settings.configSaveError), error.localizedDescription))
@@ -600,7 +600,7 @@ struct ModConfigEditorView: View {
     private func loadBackedUp(_ url: URL, date: String) {
         let model = vm
         do { loadIntoEditor(try String(contentsOf: url, encoding: .utf8))
-            model.showModal(message: String(format: localization.L(L10n.Settings.configRestoredFromBackup), date))
+            model.showToast(message: String(format: localization.L(L10n.Settings.configRestoredFromBackup), date))
         } catch { model.showModal(message: String(format: localization.L(L10n.Settings.configLoadFailed), error.localizedDescription)) }
     }
 
@@ -617,7 +617,7 @@ struct ModConfigEditorView: View {
         if FileManager.default.fileExists(atPath: backupPath) {
             do {
                 loadIntoEditor(try String(contentsOfFile: backupPath, encoding: .utf8))
-                vm.showModal(message: localization.L(L10n.Settings.configRestoredBak))
+                vm.showToast(message: localization.L(L10n.Settings.configRestoredBak))
                 return
             } catch {
                 // Consigné, pas avalé : l'échec fait retomber sur le sélecteur
@@ -636,7 +636,7 @@ struct ModConfigEditorView: View {
         if panel.runModal() == .OK, let url = panel.url {
             do {
                 loadIntoEditor(try String(contentsOf: url, encoding: .utf8))
-                vm.showModal(message: String(format: localization.L(L10n.Settings.configLoadedFrom), url.lastPathComponent))
+                vm.showToast(message: String(format: localization.L(L10n.Settings.configLoadedFrom), url.lastPathComponent))
             } catch {
                 vm.showModal(message: String(format: localization.L(L10n.Settings.configLoadFailed), error.localizedDescription))
             }

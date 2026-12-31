@@ -5941,7 +5941,7 @@ final class StarHubViewModel {
                 } else {
                     self.reloadSaves()
                     self.navigationStore.setEditingSave(nil)  // fermé sur réussite seulement : un refus garde la saisie
-                    self.showModal(message: self.localization.L(L10n.VM.saveSuccess))
+                    self.showToast(message: self.localization.L(L10n.VM.saveSuccess))
                 }
             }
         }
@@ -5960,7 +5960,7 @@ final class StarHubViewModel {
             // sauvegarde supprimée.
             if navigationStore.editingSave?.id == info.id { navigationStore.setEditingSave(nil) }
             reloadSaves()
-            showModal(message: localization.L(L10n.VM.deleteSaveSuccess))
+            showToast(message: localization.L(L10n.VM.deleteSaveSuccess))
         } else {
             showModal(message: localization.L(L10n.VM.deleteSaveError))
         }
@@ -6009,7 +6009,7 @@ final class StarHubViewModel {
         savesStore.endOperation()
         if duplicated {
             reloadSaves()
-            showModal(message: localization.L(L10n.VM.duplicateSaveSuccess))
+            showToast(message: localization.L(L10n.VM.duplicateSaveSuccess))
         } else {
             showModal(message: localization.L(PureBinarySave.refusalKey(for: info.fileURL) ?? L10n.VM.duplicateSaveError))
         }
@@ -6050,7 +6050,7 @@ final class StarHubViewModel {
         savesStore.endOperation()
         if branched {
             reloadSaves()
-            showModal(message: localization.L(L10n.VM.branchSuccess))
+            showToast(message: localization.L(L10n.VM.branchSuccess))
             return true
         } else {
             showModal(message: localization.L(L10n.VM.branchError))
@@ -6068,7 +6068,7 @@ final class StarHubViewModel {
         if restored {
             reloadSaves()
             navigationStore.setEditingSave(nil)
-            showModal(message: localization.L(L10n.VM.restoreSuccess))
+            showToast(message: localization.L(L10n.VM.restoreSuccess))
         } else {
             showModal(message: localization.L(L10n.VM.restoreError))
         }
@@ -6128,7 +6128,7 @@ final class StarHubViewModel {
             showModal(message: String(format: localization.L(L10n.VM.cleanModsError),
                                       firstError?.localizedDescription ?? ""))
         case .removed:
-            showModal(message: localization.L(L10n.VM.cleanModsSuccess))
+            showToast(message: localization.L(L10n.VM.cleanModsSuccess))
         }
 
         if outcome.needsRescan {

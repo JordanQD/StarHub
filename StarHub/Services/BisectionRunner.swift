@@ -306,7 +306,7 @@ final class BisectionRunner: ObservableObject {
     func keepPausedAndStop() {
         guard !isApplying else { return }
         reset()
-        vm.showModal(message: vm.localization.L(L10n.Bisect.keptPaused))
+        vm.showToast(message: vm.localization.L(L10n.Bisect.keptPaused))
     }
 
     func restoreAndStop() {
@@ -346,8 +346,7 @@ final class BisectionRunner: ObservableObject {
                 return
             }
             self.reset()
-            // Une remise en état silencieuse laisse un doute : le dire.
-            self.vm.showModal(message: self.vm.localization.L(L10n.Bisect.restored))
+            self.vm.showToast(message: self.vm.localization.L(L10n.Bisect.restored))
         }
     }
 

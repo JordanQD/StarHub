@@ -38,7 +38,7 @@ struct SaveDetailView: View {
             }
 
             if navigation.saveSegment == .history {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .automatic) {
                     Button {
                         Task {
                             if await viewModel.createBackup(info: save) {
@@ -52,7 +52,6 @@ struct SaveDetailView: View {
                             Label(localization.L(L10n.Saves.backupLabel), systemImage: "plus")
                         }
                     }
-                    .prominentToolbarAction()
                     .disabled(viewModel.isSaveOperationRunning)
                     .help(localization.L(L10n.Saves.backupLabel))
                 }

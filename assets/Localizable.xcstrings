@@ -56938,19 +56938,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every mod this save knows is still installed."
+            "value": "All installed"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les mods que cette partie connaît sont encore installés."
+            "value": "Tous installés"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此存档引用的所有模组均已安装。"
+            "value": "全部已安装"
           }
         }
       }
@@ -56984,19 +56984,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mods missing from your library"
+            "value": "Missing Mods"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mods disparus de la médiathèque"
+            "value": "Mods manquants"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "模组库中缺失的模组"
+            "value": "缺失模组"
           }
         }
       }
@@ -59744,19 +59744,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No paused mod has left content in this save."
+            "value": "No leftover data"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun mod en pause n'a laissé de contenu dans cette partie."
+            "value": "Aucune donnée résiduelle"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此存档没有已停用模组留下的数据。"
+            "value": "无残留数据"
           }
         }
       }
@@ -59813,19 +59813,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paused mods in this save"
+            "value": "Disabled Mods"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mods en pause dans cette partie"
+            "value": "Mods désactivés"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此存档关联的已停用模组"
+            "value": "已停用模组"
           }
         }
       }
@@ -68937,6 +68937,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nexus"
+          }
+        }
+      }
+    },
+    "saves_backup_created": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save backup created"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde créée"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已创建存档备份"
+          }
+        }
+      }
+    },
+    "saves_backup_deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save backup deleted"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarde supprimée"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已删除存档备份"
+          }
+        }
+      }
+    },
+    "saves_note_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note saved"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note enregistrée"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存备注"
+          }
+        }
+      }
+    },
+    "saves_inspector_toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Inspector"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’inspecteur"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示检查器"
+          }
+        }
+      }
+    },
+    "saves_inspector_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a save to inspect its backups and details"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez une partie pour voir ses sauvegardes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一个存档以查看备份与详情"
+          }
+        }
+      }
+    },
+    "saves_note_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "备注"
           }
         }
       }
