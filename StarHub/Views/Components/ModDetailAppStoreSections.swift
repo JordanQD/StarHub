@@ -21,17 +21,30 @@ enum ModDetailMetricTarget {
 
 // MARK: - 1. Hero Section (Cover Backdrop + App Store Header)
 
-struct ModDetailHeroSection<PrimaryAction: View>: View {
+struct ModDetailHeroSection<PrimaryAction: View, TitleAccessory: View>: View {
     let title: String
     let subtitle: String?
     let coverURL: URL?
     let thumbnailURL: URL?
+    @ViewBuilder let titleAccessory: () -> TitleAccessory
     @ViewBuilder let primaryAction: () -> PrimaryAction
+
+    init(title: String,
+         subtitle: String?,
+         coverURL: URL?,
+         thumbnailURL: URL?,
+         @ViewBuilder titleAccessory: @escaping () -> TitleAccessory = { EmptyView() },
+         @ViewBuilder primaryAction: @escaping () -> PrimaryAction) {
+        self.title = title
+        self.subtitle = subtitle
+        self.coverURL = coverURL
+        self.thumbnailURL = thumbnailURL
+        self.titleAccessory = titleAccessory
+        self.primaryAction = primaryAction
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Crisp, unblurred cover image at its natural aspect ratio,
-            // fading smoothly only across its bottom 20%
             if let coverURL {
                 CachedAsyncImage(url: coverURL, contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: 540)
@@ -49,26 +62,23 @@ struct ModDetailHeroSection<PrimaryAction: View>: View {
                     .allowsHitTesting(false)
             }
 
-            HStack(alignment: .center, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(title)
-                            .font(.largeTitle.bold())
-                            .lineLimit(2)
-
-                        if let subtitle, !subtitle.isEmpty {
-                            Text(subtitle)
-                                .font(.title3)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
-                        }
-                    }
-
-                    primaryAction()
-                        .padding(.top, 4)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 16) {
+                    Text(title)
+                        .font(.largeTitle.bold())
+                        .lineLimit(2)
+                    Spacer(minLength: 0)
+                    titleAccessory()
                 }
 
-                Spacer(minLength: 0)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+
+                primaryAction()
             }
             .padding(.horizontal, 32)
             .padding(.top, coverURL == nil ? 24 : 4)
@@ -205,7 +215,6 @@ struct ModDetailMetricStrip: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
     }
 }
 
@@ -352,7 +361,6 @@ struct ModDetailScreenshotGallery: View {
                                     .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
                             }
                             .buttonStyle(.plain)
-                            .pointingHandCursor()
                         }
                     }
                     .scrollTargetLayout()
@@ -411,7 +419,7 @@ struct ModDetailDescriptionSection: View {
     let author: String
     let nexusURL: URL?
     let supportURL: URL?
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @State private var expanded = false
@@ -579,7 +587,6 @@ struct ModDetailInfoGrid: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .pointingHandCursor()
                     }
                 }
 
@@ -622,7 +629,6 @@ struct ModDetailInfoGrid: View {
                             .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
-                        .pointingHandCursor()
                     }
                 }
 
@@ -793,6 +799,5 @@ private struct RecommendationRowCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
     }
 }

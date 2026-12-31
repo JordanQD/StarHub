@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Guide utilisateur — vrais fichiers, recherche, pages")
 struct HelpGuideContentTests {
@@ -74,20 +74,14 @@ struct HelpGuideContentTests {
         let table: [(SidebarDestination, DiagnosticsSegment, AlertsSegment, String)] = [
             (.home, .health, .alerts, "first-launch"),
             (.mods, .health, .alerts, "install"),
-            (.discover, .health, .alerts, "install"),
             (.updates, .health, .alerts, "updates"),
             (.frenchTranslations, .health, .alerts, "translate"),
             (.profiles, .health, .alerts, "profiles"),
             (.saves, .health, .alerts, "recover"),
             (.backups, .health, .alerts, "recover"),
-            (.maintenance, .health, .alerts, "recover"),
-            (.quarantine, .health, .alerts, "recover"),
-            (.systemAlerts, .health, .alerts, "troubleshooting"),
-            (.systemAlerts, .health, .conflicts, "troubleshooting"),
-            (.systemAlerts, .health, .keybinds, "shortcuts"),
             (.logs, .health, .alerts, "troubleshooting"),
-            (.logs, .journal, .alerts, "troubleshooting"),
-            (.logs, .performance, .alerts, "performance"),
+            (.logs, .conflicts, .alerts, "troubleshooting"),
+            (.logs, .keybinds, .alerts, "shortcuts"),
         ]
         for (page, diagnostics, alerts, expected) in table {
             #expect(HelpTopic.section(for: page, diagnosticsSegment: diagnostics, alertsSegment: alerts) == expected,
@@ -112,9 +106,8 @@ struct HelpGuideContentTests {
     }
 
     @Test func lesOngletsChoisissentLaSection() {
-        #expect(HelpTopic.section(for: .logs, diagnosticsSegment: .performance, alertsSegment: .alerts) == "performance")
         #expect(HelpTopic.section(for: .logs, diagnosticsSegment: .health, alertsSegment: .alerts) == "troubleshooting")
-        #expect(HelpTopic.section(for: .systemAlerts, diagnosticsSegment: .health, alertsSegment: .keybinds) == "shortcuts")
-        #expect(HelpTopic.section(for: .systemAlerts, diagnosticsSegment: .health, alertsSegment: .conflicts) == "troubleshooting")
+        #expect(HelpTopic.section(for: .logs, diagnosticsSegment: .keybinds, alertsSegment: .alerts) == "shortcuts")
+        #expect(HelpTopic.section(for: .logs, diagnosticsSegment: .conflicts, alertsSegment: .conflicts) == "troubleshooting")
     }
 }

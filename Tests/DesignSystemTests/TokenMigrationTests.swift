@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // TokenMigrationTests.swift
 // Vérifie que les tokens correspondent à des valeurs réellement utilisées

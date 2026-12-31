@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La composition des deux requêtes d'une vérification des mises à jour,
 /// extraite du ViewModel (2026-09-11) : le filet Pathoschild part

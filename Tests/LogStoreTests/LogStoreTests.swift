@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le porteur des entrées. La règle est prouvée dans `LogBudgetTests` ; ici,
 /// c'est qu'il l'applique — et qu'il tient son plafond d'un appel à l'autre.

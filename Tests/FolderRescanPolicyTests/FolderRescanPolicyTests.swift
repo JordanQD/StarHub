@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// N-04, préalable : l'Accueil ne rescanne plus le parc à chaque arrivée,
 /// seulement quand le dossier Mods ou Saves a changé depuis le dernier scan.

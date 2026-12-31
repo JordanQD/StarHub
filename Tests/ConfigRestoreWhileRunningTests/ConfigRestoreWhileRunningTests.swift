@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Restaurer des `config.json` jeu ouvert : un mod chargé réécrit le sien à
 /// son prochain enregistrement (menu de réglages, MLD's Keybind, GMCM) et

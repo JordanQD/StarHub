@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le compte du badge « Mises à jour » : le relevé SMAPI du dernier
 /// lancement, confronté au disque (X113). Mesuré sur le journal du

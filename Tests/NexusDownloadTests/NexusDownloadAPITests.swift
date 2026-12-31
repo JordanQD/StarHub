@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct NexusDownloadAPITests {
     @Test func premiumEndpointHasNoQuery() {

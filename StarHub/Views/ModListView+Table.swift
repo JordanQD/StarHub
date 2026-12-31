@@ -29,22 +29,36 @@ extension ModListView {
             }
             .width(min: 140, ideal: 260)
             TableColumn(localization.L(L10n.Mods.tableType), sortUsing: ModTableSort(column: .type)) { row in
-                Text(row.type).lineLimit(1).help(row.type)
+                Text(row.type)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .help(row.type)
             }
             .width(min: 65, ideal: 110)
             TableColumn(localization.L(L10n.Mods.sortVersion), sortUsing: ModTableSort(column: .version)) { row in
-                Text(row.version).lineLimit(1).truncationMode(.middle).help(row.version)
+                Text(row.version)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .help(row.version)
             }
             .width(min: 52, ideal: 82)
             TableColumn(localization.L(L10n.Mods.detailUpdated), sortUsing: ModTableSort(column: .updated)) { row in
                 if let date = row.updated {
                     Text(date, format: .dateTime.year().month(.abbreviated).day())
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
                 }
             }
             .width(min: 88, ideal: 109)
             TableColumn(localization.L(L10n.Mods.sortSize), sortUsing: ModTableSort(column: .size)) { row in
                 if let size = row.bytes {
-                    Text(SharedFormatters.bytes(size)).monospacedDigit()
+                    Text(SharedFormatters.bytes(size))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
                 }
             }
             .width(min: 55, ideal: 72)

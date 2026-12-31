@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La règle de destination d'un avatar de sauvegarde. Elle n'avait aucun test :
 /// elle vivait en ligne dans `selectCustomAvatar`, entre l'ouverture du panneau

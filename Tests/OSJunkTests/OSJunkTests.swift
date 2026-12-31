@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La définition du résidu système existait en quatre exemplaires, dont un
 /// amputé. Le scan des mods traitant tout dossier en `.` comme un mod en pause,

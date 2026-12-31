@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R1 (audit UX 2026-10-16) — la suppression depuis « Sauvegardes des mods »
 /// lit la même règle « seule copie » que l'Entretien, sur le disque réel :

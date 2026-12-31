@@ -56,7 +56,7 @@ struct HeroHeader: View {
                                height: AppDesign.Metrics.compactControlTarget)
                         .contentShape(.circle)
                 }
-                .buttonStyle(.plain).focusRing(cornerRadius: FocusRing.capsule)
+                .buttonStyle(.plain)
                 .iconHelp(closeHelp)
                 .padding(AppDesign.Spacing.xs)
             }

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct LocalizationStoreTests {
     @Test(arguments: ["fr", "en", "zh-Hans"])

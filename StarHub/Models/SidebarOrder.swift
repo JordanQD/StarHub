@@ -51,7 +51,7 @@ public enum SidebarOrder {
     /// ⌘1…⌘9. Les commentaires qui portent le *pourquoi* d'une entrée vivaient
     /// dans `SidebarNavGroups` ; ils décrivent la donnée, ils vivent ici.
     public static let all: [SidebarEntry] = [
-        // Hors groupe : la carte de compte, première à l'écran — d'où ⌘1.
+        // Hors groupe : l'Accueil — ⌘1.
         SidebarEntry(.home, icon: "house.fill",
                      labelKey: L10n.Main.home, group: .top),
 
@@ -65,8 +65,6 @@ public enum SidebarOrder {
         SidebarEntry(.updates, icon: "arrow.triangle.2.circlepath",
                      labelKey: L10n.Main.modUpdates,
                      shortLabelKey: L10n.Main.modUpdatesShort, group: .library),
-        // C5-T1 — remplace l'entrée du hub thaï, toujours visible : la page
-        // dit elle-même quand rien n'a encore été cherché.
         SidebarEntry(.frenchTranslations, icon: "character.bubble.fill",
                      labelKey: L10n.FrTranslations.title, group: .library),
 
@@ -76,30 +74,14 @@ public enum SidebarOrder {
         SidebarEntry(.saves, icon: "folder.fill",
                      labelKey: L10n.Saves.saves, group: .saves),
 
-        // SANTÉ & SECOURS — ce qui répare et ce qui prévient.
-        // Atteignable au vert aussi : la page porte « Revérifier le journal »,
-        // et un journal muet avant une installation ne dit rien de l'après.
-        SidebarEntry(.systemAlerts, icon: "exclamationmark.triangle.fill",
-                     labelKey: L10n.Main.systemAlerts,
-                     shortLabelKey: L10n.Main.systemAlertsShort, group: .health),
-        // N-10 — le diagnostic suit les alertes qu'il permet d'instruire et
-        // prend le dernier raccourci numérique, ⌘9.
-        SidebarEntry(.logs, icon: "terminal.fill",
+        // SANTÉ & SECOURS — diagnostic unifié (santé, alertes, conflits,
+        // raccourcis, quarantaine, journal) et sauvegardes + stockage.
+        SidebarEntry(.logs, icon: "stethoscope",
                      labelKey: L10n.Logs.logs,
                      shortLabelKey: L10n.Logs.logsShort, group: .health),
-        // Idem : l'entrée n'apparaissait autrefois qu'avec des éléments en
-        // quarantaine — cachant la page précisément quand on veut lancer
-        // l'analyse et la voir ne rien trouver.
-        SidebarEntry(.quarantine, icon: "tray.full.fill",
-                     labelKey: L10n.Main.quarantine, group: .health),
-        // I-T8 — une entrée pour les trois segments ; les pages plus rares
-        // suivent les neuf destinations pourvues d'un raccourci numérique.
         SidebarEntry(.backups, icon: "arrow.uturn.backward.circle.fill",
                      labelKey: L10n.ModInstall.manageBackups,
                      shortLabelKey: L10n.ModInstall.manageBackupsShort, group: .health),
-        SidebarEntry(.maintenance, icon: "internaldrive",
-                     labelKey: L10n.Maintenance.title, group: .health),
-
     ]
 
     public static func entries(in group: SidebarGroup) -> [SidebarEntry] {

@@ -3,7 +3,7 @@ import Foundation
 /// R5 — l'état des trois opérations qui tiennent le parc, lu sur leurs
 /// runners. La règle vit dans `ModSetOperations` (Core) ; ceci ne fait que
 /// la nourrir. Hors du fichier du ViewModel (règle F1-T2).
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     var modSetOperations: ModSetOperations {
         let pilot = self.pilot
         return ModSetOperations(

@@ -62,7 +62,7 @@ struct ModKeybindField: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
             .help(localization.L(L10n.Settings.configKeybindChange))
 
@@ -75,11 +75,11 @@ struct ModKeybindField: View {
                     combo = empty
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain).focusRing()
+                .buttonStyle(.plain)
                 .iconHelp(localization.L(L10n.Settings.configKeybindClear))
             }
         }

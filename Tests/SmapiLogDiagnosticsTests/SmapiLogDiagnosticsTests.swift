@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tests for `SmapiDiagnostics.parse` — patterns drawn from a real
 /// `SMAPI-latest.txt` (header, counts, "Skipped mods" block with reasons,

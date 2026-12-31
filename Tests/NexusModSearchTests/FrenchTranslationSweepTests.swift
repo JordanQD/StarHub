@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C5-T1 — le lien « requis par » et la vue d'ensemble des traductions FR.
 struct FrenchTranslationSweepTests {
@@ -86,11 +86,12 @@ struct FrenchTranslationSweepTests {
     // MARK: - Candidats
 
     @Test func candidatesAreTopLevelModsWithoutFrenchPlusInstalledHosts() {
+        let lang = TranslationTargetLanguage.currentResolved().smapiCode
         let mods = [
             mod("Sans fr", languages: ["en"], nexus: "12"),
             mod("En pause", languages: ["en"], enabled: false),
-            mod("Déjà fr", languages: ["en", "fr"]),
-            mod("Traduit par l'app", languages: ["en", "fr"], nexus: "0"),
+            mod("Déjà fr", languages: ["en", lang]),
+            mod("Traduit par l'app", languages: ["en", lang], nexus: "0"),
             mod("Sans i18n", languages: []),
             mod("Pack vide", languages: [], children: []),
             mod("Pack", languages: [], children: [mod("Composant", languages: ["en"])]),

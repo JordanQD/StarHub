@@ -4,7 +4,7 @@ import SwiftUI
 /// la cause, l'âge de la liste affichée s'il y en a une, et l'alternative —
 /// vérifier directement sur Nexus, au choix de l'utilisateur.
 struct UpdateCheckFailureBanner: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let error: String
     /// Une liste en cache est affichée dessous : dire qu'elle date d'avant.
@@ -24,7 +24,7 @@ struct UpdateCheckFailureBanner: View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
             Text(message)
                 .font(AppDesign.Font.caption)
-                .foregroundColor(AppDesign.Color.error.opacity(0.8))
+                .foregroundStyle(AppDesign.Color.error.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
             if pages > 0 {
                 if viewModel.hasNexusApiKey {
@@ -34,7 +34,7 @@ struct UpdateCheckFailureBanner: View {
                     .controlSize(.small)
                     Text(String(format: localization.L(L10n.Updates.nexusAlternativeHint), Int64(pages)))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     NexusAccessNote(message: localization.L(L10n.Updates.nexusAlternativeNoKey),
@@ -47,7 +47,7 @@ struct UpdateCheckFailureBanner: View {
 
 /// Les mods sans verdict de mise à jour et la raison par mod.
 struct UnverifiableModsSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Dépliée ou non, **hors de la vue** : la page est recréée à chaque
     /// retour (ouvrir la fiche d'un mod de la liste, puis revenir), et un
@@ -74,7 +74,7 @@ struct UnverifiableModsSection: View {
 /// la page Santé le dit. Onglet **Gestion**, où se saisit
 /// l'identifiant Nexus (2026-10-08).
 private struct UnverifiableRow: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let row: SmapiVerdicts.Unverifiable
 
@@ -97,8 +97,7 @@ private struct UnverifiableRow: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).focusRing()
-            .pointingHandCursor()
+            .buttonStyle(.plain)
             .help(localization.L(row.blocker.labelKey))
             .accessibilityHint(localization.L(L10n.Mods.openDetails))
         } else {

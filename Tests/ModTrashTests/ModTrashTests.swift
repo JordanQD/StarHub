@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X103-B — la corbeille des mods supprimés : nommage, dépôt, remise en
 /// désactivé, purge. Chaque règle ici est un engagement d'interface : la
@@ -376,7 +376,8 @@ struct ModTrashTests {
         let trash = ModTrash.root(gameDir: env.gameDir)
         try FileManager.default.createDirectory(atPath: path(env.mods, ".Alpha"),
                                                 withIntermediateDirectories: true)
-        try "x".write(toFile: path(env.mods, ".DS_Store"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(atPath: path(env.mods, "Dossier vide"),
+                                                withIntermediateDirectories: true)
 
         _ = ModTrash.trash(modsPath: env.mods, trashRoot: trash, stamp: ModTrash.makeStamp(),
                            items: [.init(physical: ".Alpha", logicalLeaf: "Alpha")])
@@ -435,7 +436,8 @@ struct ModTrashTests {
     /// rougisse.
     @Test func quarantaineDuReparateurCompte() throws {
         let env = try makeGame()
-        try "x".write(toFile: path(env.mods, ".DS_Store"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(
+            atPath: path(env.mods, "__MACOSX"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             atPath: path(env.mods, "Dossier vide"), withIntermediateDirectories: true)
 
@@ -492,7 +494,8 @@ struct ModTrashTests {
     /// relancement de l'app. Il ne compte pas comme une entrée.
     @Test func leRapportEstEcritDansSonTrashSansCompter() throws {
         let env = try makeGame()
-        try "x".write(toFile: path(env.mods, ".DS_Store"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(
+            atPath: path(env.mods, "__MACOSX"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             atPath: path(env.mods, "Dossier vide"), withIntermediateDirectories: true)
 
@@ -502,57 +505,46 @@ struct ModTrashTests {
             path(trash, ModFolderRepairer.reportFileName)))
         let saved = try JSONDecoder().decode([ModFolderRepairer.Item].self, from: data)
 
-        #expect(Set(saved.map(\.relativePath)) == [".DS_Store", "Dossier vide"])
+        #expect(Set(saved.map(\.relativePath)) == ["__MACOSX", "Dossier vide"])
         #expect(ModTrash.quarantineItemCount(gameDir: env.gameDir) == 2)
     }
 
-    /// Cas réel du 2026-10-09 : la passe profonde retire un `.DS_Store` de
-    /// l'intérieur d'un mod en pause, et `moveToTrash` recrée l'arborescence
-    /// parente. Ce qui a été écarté, ce sont les **feuilles** — pas le
-    /// squelette — et le mod reste complet dans `Mods/`. La raison se rattache
-    /// à l'entrée de tête par la première composante du chemin relatif.
     @Test func lesRaisonsSeRattachentALEntreeDeTete() throws {
         let env = try makeGame()
         try FileManager.default.createDirectory(
-            atPath: path(env.mods, ".ModX", "Objects"), withIntermediateDirectories: true)
+            atPath: path(env.mods, ".ModX", "Objects", "__MACOSX"), withIntermediateDirectories: true)
         try "{}".write(toFile: path(env.mods, ".ModX", "manifest.json"), atomically: true,
                        encoding: .utf8)
-        try "x".write(toFile: path(env.mods, ".ModX", "Objects", ".DS_Store"), atomically: true,
-                      encoding: .utf8)
 
         ModFolderRepairer().repairIfNeeded(gameDir: env.gameDir)
         let entries = ModTrash.quarantineEntries(gameDir: env.gameDir)
 
         #expect(entries.map(\.name) == [".ModX"])
-        #expect(entries.first?.removedItems == ["Objects/.DS_Store"])
+        #expect(entries.first?.removedItems == ["Objects/__MACOSX"])
         #expect(entries.first?.stillInMods == true)
         #expect(entries.first?.reasons.count == 1)
     }
 
-    /// Le contrat du compte tient : un `.DS_Store` mis en quarantaine est une
-    /// entrée, listée comme comptée — la liste et le badge ne divergent pas.
     @Test func laListeEtLeCompteNeDivergentPas() throws {
         let env = try makeGame()
-        try "x".write(toFile: path(env.mods, ".DS_Store"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(
+            atPath: path(env.mods, "__MACOSX"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             atPath: path(env.mods, "Dossier vide"), withIntermediateDirectories: true)
         ModFolderRepairer().repairIfNeeded(gameDir: env.gameDir)
 
         let entries = ModTrash.quarantineEntries(gameDir: env.gameDir)
 
-        #expect(Set(entries.map(\.name)) == [".DS_Store", "Dossier vide"])
+        #expect(Set(entries.map(\.name)) == ["__MACOSX", "Dossier vide"])
         #expect(entries.count == ModTrash.quarantineItemCount(gameDir: env.gameDir))
-        #expect(entries.first { $0.name == ".DS_Store" }?.removedItems == [])
         #expect(entries.first { $0.name == "Dossier vide" }?.stillInMods == false)
     }
 
-    /// Le Finder recrée `Mods/.DS_Store` presque aussitôt : un fichier mis en
-    /// quarantaine n'est pas « un mod toujours en place ». Seul un conteneur
-    /// (dossier non vide) dont le dossier existe encore dans `Mods/` l'est.
     @Test func unFichierRecreeNestPasUnModEnPlace() throws {
         let env = try makeGame()
-        try "x".write(toFile: path(env.mods, ".DS_Store"), atomically: true, encoding: .utf8)
-        ModFolderRepairer().repairIfNeeded(gameDir: env.gameDir)
+        let trashFolder = path(env.gameDir, "_Trash_20261009_202139")
+        try FileManager.default.createDirectory(atPath: trashFolder, withIntermediateDirectories: true)
+        try "x".write(toFile: path(trashFolder, ".DS_Store"), atomically: true, encoding: .utf8)
         try "x".write(toFile: path(env.mods, ".DS_Store"), atomically: true, encoding: .utf8)
 
         let entries = ModTrash.quarantineEntries(gameDir: env.gameDir)

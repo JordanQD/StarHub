@@ -5,11 +5,10 @@ struct ModConfigBackupsByMod: View {
     @ObservedObject var localization: LocalizationStore
     let groups: [ConfigBackupBrowser.ModGroup]
     @Binding var expanded: Set<String>
+    @Binding var selection: Set<String>
     let restore: (ModConfigBackup, ModConfigBackupItem) -> Void
     let compare: (ConfigBackupBrowser.Version) -> Void
     let showRecoverable: () -> Void
-
-    @State private var selection: Set<String> = []
 
     private struct Row: Identifiable {
         enum Kind {
@@ -51,56 +50,37 @@ struct ModConfigBackupsByMod: View {
                         Image(systemName: "doc.text")
                             .foregroundStyle(.secondary)
                             .frame(width: 16, alignment: .center)
-                        Text(version.backup.formattedDate)
+                        Text(version.item.files.first ?? "config.json")
                             .font(AppDesign.Font.body)
-                            .monospacedDigit()
                             .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                 }
             }
-            .width(min: 180, ideal: 260)
+            .width(min: 180, ideal: 250)
 
             TableColumn(localization.L(L10n.Mods.tableType)) { row in
                 switch row.kind {
                 case .group(let group):
-                    Text(subtitle(group))
-                        .font(AppDesign.Font.footnote)
+                    Text(String(format: localization.L(L10n.Maintenance.archivesVersions),
+                                Int64(group.versions.count), "").replacingOccurrences(of: " · ", with: ""))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .truncationMode(.tail)
                 case .version(let version):
-                    Text(version.item.files.joined(separator: ", "))
-                        .font(AppDesign.Font.monoIconXS)
+                    Text(String(format: localization.L(L10n.ModConfigBackups.filesCount),
+                                Int64(version.item.files.count)))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .truncationMode(.middle)
                 }
             }
-            .width(min: 140, ideal: 220)
+            .width(min: 100, ideal: 130)
 
-            TableColumn("") { row in
+            TableColumn(localization.L(L10n.Mods.detailUpdated)) { row in
                 if case .version(let version) = row.kind {
-                    HStack(spacing: 6) {
-                        Spacer(minLength: 0)
-                        if version.item.configOnly != nil {
-                            Button(localization.L(L10n.ModConfigBackups.compare)) {
-                                compare(version)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-
-                            Button(localization.L(L10n.ModConfigBackups.restoreVersion)) {
-                                restore(version.backup, version.item)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                        } else {
-                            Button(localization.L(L10n.ModConfigBackups.translationsOnly),
-                                   action: showRecoverable)
-                                .buttonStyle(.link)
-                                .font(AppDesign.Font.footnote)
-                        }
-                    }
+                    Text(version.backup.formattedDate)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
                 }
             }
             .width(min: 120, ideal: 150)
@@ -123,18 +103,27 @@ struct ModConfigBackupsByMod: View {
             if ids.count == 1, let id = ids.first {
                 if let version = versionById[id] {
                     if version.item.configOnly != nil {
-                        Button(localization.L(L10n.ModConfigBackups.compare)) { compare(version) }
-                        Button(localization.L(L10n.ModConfigBackups.restoreVersion)) {
+                        Button { compare(version) } label: {
+                            Label(localization.L(L10n.ModConfigBackups.compare), systemImage: "doc.text.magnifyingglass")
+                        }
+                        Button {
                             restore(version.backup, version.item)
+                        } label: {
+                            Label(localization.L(L10n.ModConfigBackups.restoreVersion), systemImage: "arrow.uturn.backward")
                         }
                     } else {
-                        Button(localization.L(L10n.ModConfigBackups.translationsOnly), action: showRecoverable)
+                        Button(action: showRecoverable) {
+                            Label(localization.L(L10n.ModConfigBackups.translationsOnly), systemImage: "globe")
+                        }
                     }
                 } else if id.hasPrefix("group:") {
                     let folder = String(id.dropFirst("group:".count))
                     let isOpen = expanded.contains(folder)
-                    Button(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand)) {
+                    Button {
                         if isOpen { expanded.remove(folder) } else { expanded.insert(folder) }
+                    } label: {
+                        Label(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand),
+                              systemImage: isOpen ? "chevron.up" : "chevron.down")
                     }
                 }
             }
@@ -147,6 +136,19 @@ struct ModConfigBackupsByMod: View {
                 compare(version)
             }
         }
+        .onKeyPress(.return) {
+            guard selection.count == 1, let id = selection.first else { return .ignored }
+            if id.hasPrefix("group:") {
+                let folder = String(id.dropFirst("group:".count))
+                if expanded.contains(folder) { expanded.remove(folder) } else { expanded.insert(folder) }
+                return .handled
+            } else if let version = versionById[id], version.item.configOnly != nil {
+                compare(version)
+                return .handled
+            }
+            return .ignored
+        }
+        .onExitCommand { selection = [] }
     }
 
     private func subtitle(_ group: ConfigBackupBrowser.ModGroup) -> String {

@@ -3,7 +3,7 @@ import Foundation
 
 // ContrastChecker.swift
 // Utilitaire de vérification de contraste WCAG 2.1 (niveau AA).
-// Vit dans StarHubTHCore pour être testable via SPM (utilise AppKit pour
+// Vit dans StarHubCore pour être testable via SPM (utilise AppKit pour
 // la résolution des couleurs système, disponible sur macOS).
 //
 // WCAG AA :

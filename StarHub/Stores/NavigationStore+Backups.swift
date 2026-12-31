@@ -11,9 +11,9 @@ extension NavigationStore {
         requestTab(.backups)
     }
 
-    /// L'Entretien : « Libérer de la place » et la corbeille des mods, depuis
-    /// Sauvegardes.
+    /// Stockage & entretien : désormais segment `.storage` de Sauvegardes.
     func openMaintenance() {
-        requestTab(.maintenance)
+        backupsSegment = .storage
+        requestTab(.backups)
     }
 }

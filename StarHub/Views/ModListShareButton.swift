@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ModListShareButton: View {
     let selected: [ModItem]
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {

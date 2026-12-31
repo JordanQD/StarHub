@@ -7,7 +7,7 @@ import SwiftUI
 /// Barre d'outils de « Sauvegardes du jeu » : ouvrir le dossier des parties,
 /// et en faire un zip là où l'utilisateur le choisit (`FolderArchiveSheet`).
 struct SavesDataActions: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var archive: FolderArchiveRequest?
 
@@ -27,7 +27,7 @@ struct SavesDataActions: View {
 
 /// Toolbar actions for Maintenance: archive `Mods/` or move disabled mods to trash.
 struct MaintenanceModActions: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var targets: [String] = []
     @State private var confirming = false

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Quand un mod arrive par Nexus (lien `nxm://` ou téléchargement intégré),
 /// l'app connaît son identifiant. Elle s'en servait puis le jetait : un mod

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce que la vitrine montre, et ce qu'elle écarte.
 ///

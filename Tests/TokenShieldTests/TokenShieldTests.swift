@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'enveloppe XML qui soustrait les marques du jeu à la traduction. Le seul
 /// contrat qui compte : `unwrap(wrap(s)) == s`, quoi que contienne `s`.

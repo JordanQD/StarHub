@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Où va un fichier de langue livré sans son dossier `i18n` (2026-09-24).
 struct LocaleFilePlacementTests {

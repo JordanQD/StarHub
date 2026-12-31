@@ -14,7 +14,7 @@ import SwiftUI
 /// des types C#), le texte ne dit donc pas « danger », il dit « voilà ce
 /// qui restera ».
 extension View {
-    func saveFingerprintPauseGate(vm: StarHubTHViewModel) -> some View {
+    func saveFingerprintPauseGate(vm: StarHubViewModel) -> some View {
         let store = vm.saveFingerprintPauseStore
         let localization = vm.localization
         return alert(

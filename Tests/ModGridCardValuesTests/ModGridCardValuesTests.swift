@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Valeurs affichées sur la carte d'un mod installé.
 struct ModGridCardValuesTests {
@@ -52,10 +52,11 @@ struct ModGridCardValuesTests {
     /// la rangée (`frenchSlot`, `ModListView.swift:1342` : `langs.contains("fr")`).
     /// Un pack hérite de l'union des langues de ses enfants (ViewModel:2748).
     @Test func frenchBadge() {
-        #expect(ModGridCardValues.card(mod: mod(languages: ["en", "fr"])).neutralBadge == "FR")
+        let target = TranslationTargetLanguage.currentResolved()
+        #expect(ModGridCardValues.card(mod: mod(languages: ["en", target.smapiCode])).neutralBadge == target.badgeLabel)
         #expect(ModGridCardValues.card(mod: mod(languages: ["en"])).neutralBadge == nil)
-        let pack = self.pack(children: [mod(languages: ["en", "fr"])])
-        #expect(ModGridCardValues.card(mod: pack).neutralBadge == "FR")
+        let pack = self.pack(children: [mod(languages: ["en", target.smapiCode])])
+        #expect(ModGridCardValues.card(mod: pack).neutralBadge == target.badgeLabel)
     }
 
     /// La vignette vient du cache Nexus déjà sur le disque (769 des 791

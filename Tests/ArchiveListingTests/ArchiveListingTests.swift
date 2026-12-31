@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'analyse d'une archive ne doit jamais se figer.
 ///
@@ -138,7 +138,15 @@ private final class Mutex<Value>: @unchecked Sendable {
         return archive
     }
 
-    @Test func anArchiveWithNonUTF8NamesStillExtractsWhole() throws {
+    private static var hasFallbackExtractor: Bool {
+        let candidates = ["/opt/homebrew/bin/7zz", "/opt/homebrew/bin/7z", "/opt/homebrew/bin/7za",
+                          "/opt/homebrew/bin/unar", "/usr/local/bin/7zz", "/usr/local/bin/7z",
+                          "/usr/local/bin/7za", "/usr/local/bin/unar"]
+        return candidates.contains { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+
+    @Test(.enabled(if: Self.hasFallbackExtractor))
+    func anArchiveWithNonUTF8NamesStillExtractsWhole() throws {
         let archive = try makeArchiveWithNonUTF8Name()
         let root = archive.deletingLastPathComponent()
         defer { try? FileManager.default.removeItem(at: root) }

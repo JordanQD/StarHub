@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le magasin d'archives Nexus (X103-C). Chaque test reçoit un dossier
 /// temporaire : rien n'écrit jamais dans le vrai Application Support — 582

@@ -9,7 +9,7 @@ import SwiftUI
 /// L'Accueil est l'écran d'arrivée : c'est là que ça doit se voir. Les cartes
 /// du Diagnostic et de Performances restent.
 struct InterruptedOperationsNotice: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Observée ici : la bissection publie en `ObservableObject`.
     @ObservedObject var bisection: BisectionRunner
@@ -17,26 +17,31 @@ struct InterruptedOperationsNotice: View {
     var body: some View {
         let awaiting = viewModel.modSetOperations.awaitingRestore
         if !awaiting.isEmpty {
-            StandardSection(title: localization.L(L10n.Interrupted.title),
-                            icon: ("exclamationmark.triangle.fill", AppDesign.Color.warning)) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(localization.L(L10n.Interrupted.body))
-                        .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(awaiting, id: \.self) { operation in
-                        SplitRow {
-                            Text(label(operation)).font(AppDesign.Font.body)
-                        } trailing: {
-                            Button(localization.L(L10n.Bisect.restore)) { restore(operation) }
-                                .buttonStyle(.borderedProminent).focusRing(cornerRadius: 5)
-                                .controlSize(.small)
-                                .disabled(isRestoring(operation))
-                        }
+            VStack(alignment: .leading, spacing: 10) {
+                Label(localization.L(L10n.Interrupted.title), systemImage: "exclamationmark.triangle.fill")
+                    .font(.headline)
+                    .foregroundStyle(AppDesign.Color.warning)
+                Text(localization.L(L10n.Interrupted.body))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(awaiting, id: \.self) { operation in
+                    SplitRow {
+                        Text(label(operation)).font(.body)
+                    } trailing: {
+                        Button(localization.L(L10n.Bisect.restore)) { restore(operation) }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                            .disabled(isRestoring(operation))
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(AppDesign.Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppDesign.Color.warning.opacity(0.08),
+                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(AppDesign.Color.warning.opacity(0.28), lineWidth: 0.75))
             .padding(.horizontal, 40)
             .padding(.top, 20)
         }

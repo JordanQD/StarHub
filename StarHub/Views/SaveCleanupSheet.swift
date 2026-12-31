@@ -24,52 +24,85 @@ struct SaveCleanupSheet: View {
     @State private var candidats: [String: [String]] = [:]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-            Text(localization.L(L10n.Saves.cleanupSheetTitle))
-                .font(AppDesign.Font.headline)
-                .lineLimit(2)
-            Text(localization.L(L10n.Saves.cleanupSheetIntro))
-                .font(AppDesign.Font.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            if gameRunning {
-                Label(localization.L(L10n.Saves.cleanupGameRunning),
-                      systemImage: "exclamationmark.triangle.fill")
-                    .font(AppDesign.Font.caption)
-                    .foregroundStyle(AppDesign.Color.warning)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Saves.cleanupSheetTitle))
+                    .font(.headline)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
             }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                    ForEach(candidats.keys.sorted(), id: \.self) { uid in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(uid)
-                                .font(AppDesign.Font.monoCaption)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            ForEach(candidats[uid] ?? [], id: \.self) { clé in
-                                Text(clé)
-                                    .font(AppDesign.Font.footnote)
-                                    .foregroundStyle(.secondary)
+            Form {
+                Section {
+                    Text(localization.L(L10n.Saves.cleanupSheetIntro))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if gameRunning {
+                        Label(localization.L(L10n.Saves.cleanupGameRunning),
+                              systemImage: "exclamationmark.triangle.fill")
+                            .font(.callout)
+                            .foregroundStyle(AppDesign.Color.warning)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                if !candidats.isEmpty {
+                    Section {
+                        ForEach(candidats.keys.sorted(), id: \.self) { uid in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(uid)
+                                    .font(.callout.monospaced())
                                     .lineLimit(1)
                                     .truncationMode(.middle)
+                                ForEach(candidats[uid] ?? [], id: \.self) { clé in
+                                    Text(clé)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
                             }
+                            .padding(.vertical, 2)
                         }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(minHeight: 120, maxHeight: 280)
 
+                if case .terminé(let supprimées, let laissées) = store.phase {
+                    Section {
+                        Label(String(format: localization.L(L10n.Saves.cleanupDone), supprimées),
+                              systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(AppDesign.Color.success)
+                        if laissées > 0 {
+                            Text(String(format: localization.L(L10n.Saves.cleanupKept), laissées))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                } else if case .échec(let raison) = store.phase {
+                    Section {
+                        Label(texte(raison), systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(AppDesign.Color.error)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .formStyle(.grouped)
+
+            Divider()
             footer
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
         }
-        .padding(AppDesign.Spacing.lg)
-        .frame(minWidth: 420, idealWidth: 480, minHeight: 280)
+        .frame(minWidth: 460, idealWidth: 520, minHeight: 340, idealHeight: 420)
         .task { await chargerCandidats() }
         .interactiveDismissDisabled(store.phase == .enCours)
-        // Échap ferme comme « Annuler » ou « Fermer », qui portent déjà
-        // Entrée ; jamais pendant l'écriture.
         .onExitCommand { if store.phase != .enCours { dismiss() } }
     }
 
@@ -80,48 +113,33 @@ struct SaveCleanupSheet: View {
             HStack {
                 Spacer()
                 Button(localization.L(L10n.Saves.cancel), role: .cancel) { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                    .keyboardShortcut(.cancelAction)
                 Button(localization.L(L10n.Saves.cleanupConfirm), role: .destructive) {
                     Task {
                         await store.nettoyer(save: save, mods: mods, verrou: verrou)
                         guard case .terminé(_, let laissées) = store.phase else { return }
                         onCleaned()
-                        // Tout est parti : la section dit le résultat. Des
-                        // clés laissées restent affichées, jamais tues.
                         if laissées == 0 { dismiss() }
                     }
                 }
+                .buttonStyle(.borderedProminent)
+                .tint(AppDesign.Color.error)
             }
         case .enCours:
             HStack(spacing: AppDesign.Spacing.sm) {
                 ProgressView().controlSize(.small)
                 Text(localization.L(L10n.Saves.cleanupWorking))
+                    .font(.callout)
                     .foregroundStyle(.secondary)
+                Spacer()
             }
-            .frame(maxWidth: .infinity)
-        case .terminé(let supprimées, let laissées):
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-                Text(String(format: localization.L(L10n.Saves.cleanupDone), supprimées))
-                if laissées > 0 {
-                    Text(String(format: localization.L(L10n.Saves.cleanupKept), laissées))
-                        .font(AppDesign.Font.caption)
-                        .foregroundStyle(.secondary)
-                }
+        case .terminé, .échec:
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Saves.cleanupClose)) { dismiss() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
             }
-            closeRow
-        case .échec(let raison):
-            Text(texte(raison))
-                .foregroundStyle(AppDesign.Color.error)
-                .fixedSize(horizontal: false, vertical: true)
-            closeRow
-        }
-    }
-
-    private var closeRow: some View {
-        HStack {
-            Spacer()
-            Button(localization.L(L10n.Saves.cleanupClose)) { dismiss() }
-                .keyboardShortcut(.defaultAction)
         }
     }
 

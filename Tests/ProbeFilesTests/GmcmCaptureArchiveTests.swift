@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La capture de la sonde est réécrite à chaque session et ne porte que les
 /// mods chargés : sans archive, mettre un mod en pause effaçait ses libellés

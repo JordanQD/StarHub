@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce que « Vider les mods désactivés » supprime — **définitivement**, pas à
 /// la corbeille.

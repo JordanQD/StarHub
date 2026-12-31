@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état du domaine Scan (cadrage §3, domaine 8). Ce qui se prouve ici :
 /// **toute pose du parc prévient les consommateurs** — y compris une pose

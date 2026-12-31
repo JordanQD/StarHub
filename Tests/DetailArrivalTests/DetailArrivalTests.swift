@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// N-03 / N-05 (audit UX 2026-10-16) : une porte qui désigne un problème du
 /// mod ouvre l'onglet du geste qui le règle ; une porte qui désigne le mod

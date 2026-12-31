@@ -6,7 +6,7 @@ import SwiftUI
 /// dans le parc. Le texte suit la sévérité mesurée : ce contenu dort, il
 /// n'est pas cassé (réinstaller le mod le récupère).
 struct SaveAbsentModsSection: View {
-    let vm: StarHubTHViewModel
+    let vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
 
@@ -62,10 +62,13 @@ struct SaveAbsentModsSection: View {
                 } label: {
                     Label(localization.L(L10n.Saves.cleanupButton), systemImage: "trash")
                 }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4)
+                .buttonStyle(.bordered)
+                .controlSize(.small)
             }
         } header: {
             Text(localization.L(L10n.Saves.absentModsTitle))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
         } footer: {
             if case .loaded(let entries) = store.state, !entries.isEmpty {
                 Text(localization.L(L10n.Saves.absentModsFooter))

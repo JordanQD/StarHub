@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-8 — « Réactiver ces mods » depuis une partie : dossiers de tête, packs
 /// entiers, dépendances requises en pause si le chaînage est actif.

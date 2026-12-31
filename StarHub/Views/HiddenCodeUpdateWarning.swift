@@ -7,7 +7,7 @@ import SwiftUI
 /// les liens comptent ici. Un citant livré dans la même archive est mis à
 /// jour avec sa cible, il n'est pas cité.
 struct HiddenCodeUpdateWarning: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let detectedMods: [DetectedMod]
 
@@ -40,7 +40,7 @@ struct HiddenCodeUpdateWarning: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(localization.L(L10n.HiddenCode.updateTitle), systemImage: "doc.text.magnifyingglass")
                     .font(AppDesign.Font.rowTitle(.semibold))
-                    .foregroundColor(.orange)
+                    .foregroundStyle(.orange)
                 ForEach(readers) { entry in
                     Text(String(format: localization.L(L10n.HiddenCode.updateLine),
                                 entry.targetName, entry.readerNames.joined(separator: ", ")))
@@ -49,7 +49,7 @@ struct HiddenCodeUpdateWarning: View {
                 }
                 Text(localization.L(L10n.HiddenCode.updateExplain))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)

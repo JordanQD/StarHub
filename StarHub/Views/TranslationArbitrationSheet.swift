@@ -11,7 +11,7 @@ import SwiftUI
 /// ouverte est abandonnée et nommée, jamais écrite sur l'ancien anglais.
 struct TranslationArbitrationSheet: View {
     let store: TranslationLotMergeStore
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Re-lecture des rangées d'un mod au moment d'écrire.
     let freshRows: (ModItem) async -> [TranslationCoverage.DiffRow]
@@ -26,43 +26,72 @@ struct TranslationArbitrationSheet: View {
     private var totalWritable: Int { store.reviews.reduce(0) { $0 + $1.writableCount } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(localization.L(L10n.Mods.translationLotMergeTitle))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    if result == nil {
+                        summary
+                    }
+                }
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
             if let result {
-                Text(result)
-                    .font(AppDesign.Font.caption)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    Label(result, systemImage: "checkmark.circle.fill")
+                        .font(.callout)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                }
+                .padding(AppDesign.Spacing.xl)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+                Divider()
                 HStack {
                     Spacer()
-                    Button(localization.L(L10n.Mods.translationBatchClose)) { onClose() }
+                    Button(localization.L(L10n.Main.close)) { onClose() }
+                        .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                 }
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
             } else {
-                Text(localization.L(L10n.Mods.translationLotMergeTitle))
-                    .font(.system(size: 15, weight: .semibold))
-                summary
                 List {
                     ForEach(store.reviews) { review in
                         ModSection(review: review, store: store, localization: localization)
                     }
                     refusalsSection
                 }
-                .listStyle(.inset)
+                .listStyle(.inset(alternatesRowBackgrounds: true))
+
+                Divider()
                 HStack {
                     Spacer()
-                    Button(localization.L(L10n.Mods.translationBatchCancel)) { onClose() }
+                    Button(localization.L(L10n.Saves.cancel)) { onClose() }
                         .keyboardShortcut(.cancelAction)
                     Button(String(format: localization.L(L10n.Mods.translationLotMergeWrite),
                                   Int64(totalWritable))) {
                         write()
                     }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent).focusRing()
+                    .buttonStyle(.borderedProminent)
                     .disabled(writing || totalWritable == 0)
                 }
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
             }
         }
-        .padding(20)
-        .frame(minWidth: 680, minHeight: 440)
+        .frame(minWidth: 640, idealWidth: 700, minHeight: 440, idealHeight: 500)
     }
 
     @ViewBuilder
@@ -85,8 +114,8 @@ struct TranslationArbitrationSheet: View {
             Label(String(format: localization.L(L10n.Mods.translationLotMergeUnfilled),
                          Int64(counts.3)), systemImage: "minus.circle")
         }
-        .font(AppDesign.Font.caption)
-        .foregroundColor(.secondary)
+        .font(.caption)
+        .foregroundStyle(.secondary)
         .help(localization.L(L10n.Mods.translationLotMergeLegend))
     }
 
@@ -98,14 +127,14 @@ struct TranslationArbitrationSheet: View {
                 ForEach(all, id: \.key) { entry in
                     Text("\(entry.key) — \(refusalMessage(entry.value))")
                         .font(AppDesign.Font.monoIconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 ForEach(store.unknownFolders, id: \.self) { folder in
                     Text("\(folder) — "
                          + String(format: localization.L(L10n.Mods.translationLotUnknownMod),
                                   folder))
                         .font(AppDesign.Font.monoIconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -184,10 +213,10 @@ private struct ModSection: View {
                             id: \.offset) { _, rejection in
                         Text(rejectionLabel(rejection))
                             .font(AppDesign.Font.monoIconXS)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                     if review.review.rejections.count > 20 {
-                        Text("…").font(AppDesign.Font.iconXS).foregroundColor(.secondary)
+                        Text("…").font(AppDesign.Font.iconXS).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -211,7 +240,7 @@ private struct ModSection: View {
             }
         }
         .font(AppDesign.Font.caption)
-        .foregroundColor(.secondary)
+        .foregroundStyle(.secondary)
     }
 
     private func countOf(_ disposition: TranslationLotMerge.Disposition) -> Int {
@@ -266,11 +295,11 @@ private struct DivergenceRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(proposal.key)
                         .font(AppDesign.Font.monoIconXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1).truncationMode(.middle)
                     Text(proposal.source)
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(2)
                     HStack(alignment: .top, spacing: 10) {
                         Text(proposal.currentFrench)
@@ -279,7 +308,7 @@ private struct DivergenceRow: View {
                             .lineLimit(3)
                         Text(proposal.incoming)
                             .font(AppDesign.Font.caption)
-                            .foregroundColor(.accentColor)
+                            .foregroundStyle(Color.accentColor)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(3)
                     }

@@ -7,16 +7,20 @@ private enum ModConfigBackupsConfirmation {
     case cleanup(String)
 }
 
-/// Finder-style expandable table view for managing mod configuration backups.
+/// Finder-style expandable table view for managing mod configuration backups,
+/// paired with a native right `.inspector` panel (MD-7).
 struct ModConfigBackupsView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var modFilter: String?
     @Binding var search: String
+    @Binding var showInspector: Bool
+    var createTrigger: Int = 0
 
     @State private var backups: [ModConfigBackup] = []
     @AppStorage("configBackupsByDate") private var byDate = false
     @State private var expandedMods: Set<String> = []
+    @State private var byModSelection: Set<String> = []
     @State private var comparing: ConfigBackupBrowser.Version?
 
     @State private var expandedBackupId: UUID?
@@ -70,7 +74,7 @@ struct ModConfigBackupsView: View {
     }
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
             if byDate ? shown.isEmpty : groups.isEmpty {
                 emptyState
             } else if byDate {
@@ -80,6 +84,7 @@ struct ModConfigBackupsView: View {
                     localization: localization,
                     groups: groups,
                     expanded: $expandedMods,
+                    selection: $byModSelection,
                     restore: { confirmation = .restore($0, [$1].compactMap(\.configOnly)) },
                     compare: { comparing = $0 },
                     showRecoverable: { vm.navigationStore.backupsSegment = .files }
@@ -90,30 +95,12 @@ struct ModConfigBackupsView: View {
             statusBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                Menu {
-                    Picker(localization.L(L10n.A11y.configBackupsGrouping), selection: $byDate) {
-                        Text(localization.L(L10n.ModConfigBackups.byMod)).tag(false)
-                        Text(localization.L(L10n.ModConfigBackups.byDate)).tag(true)
-                    }
-                    .pickerStyle(.inline)
-                } label: {
-                    Label(localization.L(byDate ? L10n.ModConfigBackups.byDate : L10n.ModConfigBackups.byMod),
-                          systemImage: "rectangle.3.group")
-                }
-                .help(localization.L(L10n.A11y.configBackupsGrouping))
-
-                Button(action: createBackup) {
-                    if isBusy {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label(localization.L(L10n.ModConfigBackups.createBackup), systemImage: "plus")
-                    }
-                }
-                .disabled(isBusy || createDisabledReason != nil)
-                .help(createDisabledReason ?? localization.L(L10n.ModConfigBackups.createBackup))
-            }
+        .inspector(isPresented: $showInspector) {
+            inspectorContent
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
+        }
+        .onChange(of: createTrigger) { _, newValue in
+            if newValue > 0 { createBackup() }
         }
         .onAppear { reload() }
         .sheet(item: $comparing) { version in
@@ -190,7 +177,6 @@ struct ModConfigBackupsView: View {
                 switch row.kind {
                 case .backup(let backup):
                     Text("\(String(format: localization.L(L10n.ModConfigBackups.filesCount), backup.totalFiles)) · \(backup.formattedSize)")
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -199,30 +185,13 @@ struct ModConfigBackupsView: View {
                         "\(item.files.joined(separator: ", ")) — \(String(format: localization.L(L10n.ModConfigBackups.partOfGroup), $0))"
                     } ?? item.files.joined(separator: ", ")
                     Text(subtitle)
-                        .font(AppDesign.Font.monoIconXS)
+                        .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
             }
-            .width(min: 160, ideal: 240)
-
-            TableColumn("") { row in
-                if case .backup(let backup) = row.kind {
-                    HStack {
-                        Spacer(minLength: 0)
-                        Button(role: .destructive) {
-                            askDelete(backup)
-                        } label: {
-                            Image(systemName: "trash")
-                                .foregroundStyle(AppDesign.Color.error)
-                        }
-                        .buttonStyle(.borderless)
-                        .help(localization.L(L10n.ModConfigBackups.deleteBackup))
-                    }
-                }
-            }
-            .width(min: 36, ideal: 44, max: 52)
+            .width(min: 160, ideal: 260)
         } rows: {
             ForEach(shown) { backup in
                 DisclosureTableRow(DateTableRow.backup(backup), isExpanded: Binding(
@@ -246,18 +215,33 @@ struct ModConfigBackupsView: View {
         .contextMenu(forSelectionType: String.self) { ids in
             if ids.count == 1, let id = ids.first, let backup = backupById[id] {
                 let isOpen = expandedBackupId == backup.id
-                Button(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand)) {
+                Button {
                     toggleExpand(backup)
+                } label: {
+                    Label(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand),
+                          systemImage: isOpen ? "chevron.up" : "chevron.down")
                 }
                 Divider()
-                Button(localization.L(L10n.ModConfigBackups.deleteBackup), role: .destructive) {
+                Button(role: .destructive) {
                     askDelete(backup)
+                } label: {
+                    Label(localization.L(L10n.ModConfigBackups.deleteBackup), systemImage: "trash")
                 }
             }
         } primaryAction: { ids in
             guard ids.count == 1, let id = ids.first, let backup = backupById[id] else { return }
             toggleExpand(backup)
         }
+        .onKeyPress(.return) {
+            guard dateSelection.count == 1, let id = dateSelection.first else { return .ignored }
+            if let backup = backupById[id] {
+                toggleExpand(backup)
+            } else {
+                showInspector = true
+            }
+            return .handled
+        }
+        .onExitCommand { dateSelection = [] }
     }
 
     // MARK: - Empty State & Status Bar
@@ -294,10 +278,186 @@ struct ModConfigBackupsView: View {
         }
     }
 
+    // MARK: - Native Right Inspector
+
+    private var selectedByModVersion: ConfigBackupBrowser.Version? {
+        guard !byDate, byModSelection.count == 1, let id = byModSelection.first, id.hasPrefix("ver:") else { return nil }
+        let uuid = String(id.dropFirst("ver:".count))
+        return groups.flatMap(\.versions).first { $0.id.uuidString == uuid }
+    }
+
+    private var selectedByModGroup: ConfigBackupBrowser.ModGroup? {
+        guard !byDate, byModSelection.count == 1, let id = byModSelection.first, id.hasPrefix("group:") else { return nil }
+        let folder = String(id.dropFirst("group:".count))
+        return groups.first { $0.id == folder }
+    }
+
+    private var selectedDateBackup: ModConfigBackup? {
+        guard byDate, dateSelection.count == 1, let id = dateSelection.first, id.hasPrefix("b:") else { return nil }
+        let uuid = String(id.dropFirst("b:".count))
+        return shown.first { $0.id.uuidString == uuid }
+    }
+
+    @ViewBuilder
+    private var inspectorContent: some View {
+        if let version = selectedByModVersion {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(version.item.modDisplayName)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text(String(format: localization.L(L10n.ModConfigBackups.filesCount),
+                                    Int64(version.item.files.count)))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(localization.L(L10n.Backups.segmentConfig))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.bottom, 6)
+
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.detailUpdated),
+                            value: version.backup.formattedDate
+                        )
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(String(format: localization.L(L10n.ModConfigBackups.filesCount),
+                                    Int64(version.item.files.count)))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.bottom, 2)
+
+                        ForEach(version.item.files, id: \.self) { file in
+                            Text(file)
+                                .font(.system(size: 12, design: .monospaced))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                }
+                .padding(AppDesign.Spacing.lg)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    Divider()
+                    HStack(spacing: AppDesign.Spacing.sm) {
+                        Spacer()
+                        if version.item.configOnly != nil {
+                            Button(localization.L(L10n.ModConfigBackups.compare)) {
+                                comparing = version
+                            }
+
+                            Button(localization.L(L10n.ModConfigBackups.restoreVersion)) {
+                                confirmation = .restore(version.backup, [version.item].compactMap(\.configOnly))
+                            }
+                            .buttonStyle(.borderedProminent)
+                        } else {
+                            Button(localization.L(L10n.ModConfigBackups.translationsOnly)) {
+                                vm.navigationStore.backupsSegment = .files
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+                    }
+                    .padding(.horizontal, AppDesign.Spacing.md)
+                    .padding(.vertical, AppDesign.Spacing.sm)
+                }
+                .background(.bar)
+            }
+        } else if let group = selectedByModGroup {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(group.displayName)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text(String(format: localization.L(L10n.Maintenance.archivesVersions),
+                                    Int64(group.versions.count), "").replacingOccurrences(of: " · ", with: ""))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(localization.L(L10n.Backups.segmentConfig))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.bottom, 6)
+
+                        if let latest = group.versions.first?.backup.formattedDate {
+                            FinderInspectorInfoRow(
+                                label: localization.L(L10n.Mods.detailUpdated),
+                                value: latest
+                            )
+                        }
+                    }
+                }
+                .padding(AppDesign.Spacing.lg)
+            }
+        } else if let backup = selectedDateBackup {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(backup.formattedDate)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text("\(String(format: localization.L(L10n.ModConfigBackups.filesCount), backup.totalFiles)) · \(backup.formattedSize)")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(localization.L(L10n.Backups.segmentConfig))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.bottom, 6)
+
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.detailUpdated),
+                            value: backup.formattedDate
+                        )
+                        Divider()
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.sortSize),
+                            value: backup.formattedSize
+                        )
+                    }
+                }
+                .padding(AppDesign.Spacing.lg)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    Divider()
+                    HStack(spacing: AppDesign.Spacing.sm) {
+                        Spacer()
+                        Button(localization.L(L10n.ModConfigBackups.deleteBackup), role: .destructive) {
+                            askDelete(backup)
+                        }
+                    }
+                    .padding(.horizontal, AppDesign.Spacing.md)
+                    .padding(.vertical, AppDesign.Spacing.sm)
+                }
+                .background(.bar)
+            }
+        } else {
+            ContentUnavailableView {
+                Label(localization.L(L10n.Backups.segmentConfig), systemImage: "archivebox")
+            } description: {
+                Text(localization.L(L10n.Backups.inspectorEmpty))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
     private var statusBar: some View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: AppDesign.Spacing.sm) {
+                if expandedBackup == nil { Spacer(minLength: 0) }
                 Text(byDate
                      ? String(format: localization.L(L10n.ModConfigBackups.headerCount), Int64(shown.count))
                      : String(format: localization.L(L10n.ModConfigBackups.modsCount), Int64(groups.count)))
@@ -311,7 +471,7 @@ struct ModConfigBackupsView: View {
                         Label(modFilter, systemImage: "xmark.circle.fill")
                     }
                     .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .controlSize(.small)
                     .help(localization.L(L10n.Backups.configFilterClear))
                 }
 
@@ -324,25 +484,25 @@ struct ModConfigBackupsView: View {
                         selectedItemIds = Set(items.filter { $0.configOnly != nil }.map(\.id))
                     }
                     .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .controlSize(.small)
 
                     Button(localization.L(L10n.ModConfigBackups.checkNone)) {
                         selectedItemIds = []
                     }
                     .buttonStyle(.bordered)
-                    .controlSize(.mini)
+                    .controlSize(.small)
 
                     Button(String(format: localization.L(L10n.ModConfigBackups.restoreCount), restorableCount)) {
                         let picked = items.filter { selectedItemIds.contains($0.id) }.compactMap(\.configOnly)
                         confirmation = .restore(activeBackup, picked)
                     }
                     .buttonStyle(.borderedProminent)
-                    .controlSize(.mini)
+                    .controlSize(.small)
                     .disabled(restorableCount == 0)
                 }
             }
             .padding(.horizontal, AppDesign.Spacing.xl)
-            .padding(.vertical, AppDesign.Spacing.xs)
+            .padding(.vertical, 6)
         }
         .background(.bar)
     }
@@ -468,9 +628,13 @@ struct ModConfigBackupsView: View {
                 DispatchQueue.main.async {
                     self.backups = fetched
                     self.isBusy = false
-                    model.alertStore.show(self.restoreReportMessage(report))
-                    model.log(self.restoreReportMessage(report),
-                              level: report.isComplete ? .info : .warning)
+                    let msg = self.restoreReportMessage(report)
+                    if report.isComplete {
+                        model.showToast(message: msg)
+                    } else {
+                        model.alertStore.show(msg)
+                    }
+                    model.log(msg, level: report.isComplete ? .info : .warning)
                     model.rescanKeybindsAfterConfigWrite()
                 }
             } catch {

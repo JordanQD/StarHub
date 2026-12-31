@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Flèches dans la liste des mods")
 struct ModListKeyStepTests {

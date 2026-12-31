@@ -5,7 +5,7 @@ import SwiftUI
 /// performance overlaps, and restorable dismissed pairs into collapsible
 /// `UpdateSectionDisclosure` groups with toolbar search and native empty states.
 struct ModConflictsTabContent: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var searchQuery: String = ""
     var onClearSearch: () -> Void = {}
@@ -83,18 +83,17 @@ struct ModConflictsTabContent: View {
         } else if !isSearching && !hasAnyVisibleItem && dismissedOverlapsRaw.isEmpty {
             emptyState
         } else {
-            BackToTopScrollView(localization) {
-                LazyVStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
-                    ModConflictSection(vm: vm,
-                                       localization: localization,
-                                       searchQuery: searchQuery)
-                    PerformanceOverlapSection(viewModel: vm,
-                                              localization: localization,
-                                              searchQuery: searchQuery)
-                }
-                .padding(AppDesign.Spacing.xl)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Form {
+                ModConflictSection(vm: vm,
+                                   localization: localization,
+                                   searchQuery: searchQuery)
+                PerformanceOverlapSection(viewModel: vm,
+                                          localization: localization,
+                                          searchQuery: searchQuery)
             }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(AppDesign.Color.windowBg)
             .optionalSwipeActionsContainer()
         }
     }
@@ -133,7 +132,7 @@ struct ModConflictsTabContent: View {
 
 /// Content Patcher, known, predicted, declared, and dismissed mod conflicts.
 struct ModConflictSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var searchQuery: String = ""
 
@@ -217,25 +216,44 @@ struct ModConflictSection: View {
 
     // MARK: - Body
 
+    private func collapsibleHeader(title: String,
+                                   icon: String,
+                                   tint: Color,
+                                   isExpanded: Binding<Bool>) -> some View {
+        Button {
+            withMotion(.snappy) { isExpanded.wrappedValue.toggle() }
+        } label: {
+            HStack(spacing: AppDesign.Spacing.xs) {
+                Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 12)
+                Image(systemName: icon)
+                    .foregroundStyle(tint)
+                Text(title)
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         let cpCount = betweenPacksConflicts.count + withinOnePackConflicts.count
         let noActiveConflicts = cpCount == 0 && declaredPairs.isEmpty && knownPairs.isEmpty && predictedPairs.isEmpty
 
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
+        Group {
             if !isSearching && noActiveConflicts {
                 statusBanner
             }
 
             if cpCount > 0 {
-                UpdateSectionDisclosure(title: "\(localization.L(L10n.Conflicts.title)) (\(cpCount))",
-                                        icon: AppDesign.Status.error.symbol,
-                                        iconTint: AppDesign.Color.error,
-                                        isExpanded: expandedBinding($cpExpanded)) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                let expanded = expandedBinding($cpExpanded)
+                Section {
+                    if expanded.wrappedValue {
                         ForEach(betweenPacksConflicts, id: \.self) { conflict in
                             betweenPacksRow(conflict)
-                                .padding(.vertical, AppDesign.Spacing.xs)
-                                .overlay(alignment: .bottom) { Divider() }
+                                .padding(.vertical, 2)
                                 .modifier(ConflictRowInteractions(
                                     folders: folders(conflict),
                                     displayName: displayName,
@@ -246,8 +264,7 @@ struct ModConflictSection: View {
                         }
                         ForEach(withinOnePackConflicts, id: \.self) { conflict in
                             withinOnePackRow(conflict)
-                                .padding(.vertical, AppDesign.Spacing.xs)
-                                .overlay(alignment: .bottom) { Divider() }
+                                .padding(.vertical, 2)
                                 .modifier(ConflictRowInteractions(
                                     folders: folders(conflict),
                                     displayName: displayName,
@@ -257,19 +274,21 @@ struct ModConflictSection: View {
                                 ))
                         }
                     }
+                } header: {
+                    collapsibleHeader(title: "\(localization.L(L10n.Conflicts.title)) (\(cpCount))",
+                                      icon: AppDesign.Status.error.symbol,
+                                      tint: AppDesign.Color.error,
+                                      isExpanded: expanded)
                 }
             }
 
             if !knownPairs.isEmpty {
-                UpdateSectionDisclosure(title: "\(localization.L(L10n.Conflicts.knownBadge)) (\(knownPairs.count))",
-                                        icon: "xmark.octagon.fill",
-                                        iconTint: AppDesign.Color.error,
-                                        isExpanded: expandedBinding($knownExpanded)) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                let expanded = expandedBinding($knownExpanded)
+                Section {
+                    if expanded.wrappedValue {
                         ForEach(knownPairs, id: \.self) { p in
                             knownRow(p)
-                                .padding(.vertical, AppDesign.Spacing.xs)
-                                .overlay(alignment: .bottom) { Divider() }
+                                .padding(.vertical, 2)
                                 .modifier(ConflictRowInteractions(
                                     folders: [p.first, p.second],
                                     displayName: displayName,
@@ -279,19 +298,21 @@ struct ModConflictSection: View {
                                 ))
                         }
                     }
+                } header: {
+                    collapsibleHeader(title: "\(localization.L(L10n.Conflicts.knownBadge)) (\(knownPairs.count))",
+                                      icon: "xmark.octagon.fill",
+                                      tint: AppDesign.Color.error,
+                                      isExpanded: expanded)
                 }
             }
 
             if !predictedPairs.isEmpty {
-                UpdateSectionDisclosure(title: "\(localization.L(L10n.Conflicts.predictedBadge)) (\(predictedPairs.count))",
-                                        icon: AppDesign.Status.warning.symbol,
-                                        iconTint: AppDesign.Color.warning,
-                                        isExpanded: expandedBinding($predictedExpanded)) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                let expanded = expandedBinding($predictedExpanded)
+                Section {
+                    if expanded.wrappedValue {
                         ForEach(predictedPairs, id: \.self) { p in
                             predictedRow(p)
-                                .padding(.vertical, AppDesign.Spacing.xs)
-                                .overlay(alignment: .bottom) { Divider() }
+                                .padding(.vertical, 2)
                                 .modifier(ConflictRowInteractions(
                                     folders: [p.first, p.second],
                                     displayName: displayName,
@@ -301,19 +322,21 @@ struct ModConflictSection: View {
                                 ))
                         }
                     }
+                } header: {
+                    collapsibleHeader(title: "\(localization.L(L10n.Conflicts.predictedBadge)) (\(predictedPairs.count))",
+                                      icon: AppDesign.Status.warning.symbol,
+                                      tint: AppDesign.Color.warning,
+                                      isExpanded: expanded)
                 }
             }
 
             if !declaredPairs.isEmpty {
-                UpdateSectionDisclosure(title: "\(localization.L(L10n.Conflicts.declaredByYou)) (\(declaredPairs.count))",
-                                        icon: "flag.fill",
-                                        iconTint: AppDesign.Color.info,
-                                        isExpanded: expandedBinding($declaredExpanded)) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                let expanded = expandedBinding($declaredExpanded)
+                Section {
+                    if expanded.wrappedValue {
                         ForEach(declaredPairs, id: \.self) { p in
                             declaredRow(p)
-                                .padding(.vertical, AppDesign.Spacing.xs)
-                                .overlay(alignment: .bottom) { Divider() }
+                                .padding(.vertical, 2)
                                 .modifier(ConflictRowInteractions(
                                     folders: [p.first, p.second],
                                     displayName: displayName,
@@ -323,32 +346,41 @@ struct ModConflictSection: View {
                                 ))
                         }
                     }
+                } header: {
+                    collapsibleHeader(title: "\(localization.L(L10n.Conflicts.declaredByYou)) (\(declaredPairs.count))",
+                                      icon: "flag.fill",
+                                      tint: AppDesign.Color.info,
+                                      isExpanded: expanded)
                 }
             }
 
             if !filteredDismissedPairs.isEmpty {
                 let dismissedTitle = String(format: localization.L(L10n.Conflicts.dismissedCount),
                                             filteredDismissedPairs.count)
-                UpdateSectionDisclosure(title: dismissedTitle,
-                                        icon: "eye.slash",
-                                        iconTint: .secondary,
-                                        isExpanded: expandedBinding($dismissedExpanded)) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                let expanded = expandedBinding($dismissedExpanded)
+                Section {
+                    if expanded.wrappedValue {
                         ForEach(filteredDismissedPairs, id: \.self) { p in
                             dismissedRow(p)
-                                .padding(.vertical, AppDesign.Spacing.xs)
-                                .overlay(alignment: .bottom) { Divider() }
+                                .padding(.vertical, 2)
                         }
                     }
+                } header: {
+                    collapsibleHeader(title: dismissedTitle,
+                                      icon: "eye.slash",
+                                      tint: .secondary,
+                                      isExpanded: expanded)
                 }
             }
 
             if !isSearching {
                 let orphanPairs = vm.modConflictVerdicts.orphans(among: installedMods.map(\.folderName))
                 if !orphanPairs.isEmpty {
-                    Text(String(format: localization.L(L10n.Conflicts.orphans), orphanPairs.count))
-                        .font(AppDesign.Font.footnote)
-                        .foregroundStyle(.secondary)
+                    Section {
+                        Text(String(format: localization.L(L10n.Conflicts.orphans), orphanPairs.count))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
@@ -366,16 +398,17 @@ struct ModConflictSection: View {
             }
         }()
 
-        HStack(spacing: AppDesign.Spacing.sm) {
-            Image(systemName: icon)
-                .foregroundStyle(tint)
-            Text(text)
-                .font(AppDesign.Font.body(.medium))
-            Spacer()
+        Section {
+            HStack(spacing: AppDesign.Spacing.md) {
+                Image(systemName: icon)
+                    .font(.system(size: 22))
+                    .foregroundStyle(tint)
+                Text(text)
+                    .font(.body.weight(.medium))
+                Spacer()
+            }
+            .padding(.vertical, 2)
         }
-        .padding(.horizontal, AppDesign.Spacing.md)
-        .padding(.vertical, AppDesign.Spacing.sm)
-        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: AppDesign.Radius.md))
     }
 
     // MARK: - Buttons & Badges

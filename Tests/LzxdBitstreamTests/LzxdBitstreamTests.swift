@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les fixtures de ce fichier suivent la sémantique **réelle** du flux XMem/LZX
 /// (mots de 16 bits little-endian lus MSB-first), vérifiée contre les tests de

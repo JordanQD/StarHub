@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les décisions de la reprise Nexus (B2-T10), extraites du ViewModel
 /// (2026-09-11) : ce qu'une page fait à l'état de la reprise

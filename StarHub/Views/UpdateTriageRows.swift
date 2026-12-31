@@ -57,7 +57,7 @@ struct UpdateTriageRows: View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: icon)
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(color)
+                .foregroundStyle(color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(text)
                     .font(AppDesign.Font.caption)
@@ -65,14 +65,14 @@ struct UpdateTriageRows: View {
                 ForEach(Array(paths.prefix(Self.shown).enumerated()), id: \.offset) { _, path in
                     Text(path)
                         .font(AppDesign.Font.monoFootnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 if paths.count > Self.shown {
                     Text(String(format: localization.L(L10n.UpdateTriage.moreFiles), paths.count - Self.shown))
                         .font(AppDesign.Font.monoFootnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)

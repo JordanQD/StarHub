@@ -146,7 +146,7 @@ struct MarkdownText: View {
 private struct LinkHandCursor: ViewModifier {
     let active: Bool
     func body(content: Content) -> some View {
-        if active { content.pointingHandCursor() } else { content }
+        if active { content } else { content }
     }
 }
 
@@ -158,7 +158,7 @@ private struct LinkHandCursor: ViewModifier {
 /// items inside a `ScrollView` thrashes layout instead of helping.
 struct DescriptionBlocksView: View {
     let blocks: [DescriptionBlock]
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -239,11 +239,11 @@ struct DescriptionBlocksView: View {
 struct SpoilerView: View {
     let title: String
     private let blocks: [DescriptionBlock]
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var isExpanded = false
 
-    init(title: String, content: String, vm: StarHubTHViewModel, localization: LocalizationStore) {
+    init(title: String, content: String, vm: StarHubViewModel, localization: LocalizationStore) {
         self.localization = localization
         self.title = title
         self.blocks = DescriptionBlockParser.parse(content)
@@ -263,13 +263,13 @@ struct SpoilerView: View {
                     Spacer()
                     Text(isExpanded ? localization.L(L10n.Mods.spoilerHide) : localization.L(L10n.Mods.spoilerShow))
                         .font(AppDesign.Font.footnote(.medium))
-                        .foregroundColor(.accentColor)
+                        .foregroundStyle(Color.accentColor)
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 .background(Color.primary.opacity(0.05))
                 .clipShape(RoundedRectangle(cornerRadius: 6))
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
 
             if isExpanded {
                 DescriptionBlocksView(blocks: blocks, vm: vm, localization: localization)

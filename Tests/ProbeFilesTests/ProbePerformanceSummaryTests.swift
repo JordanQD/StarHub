@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbePerformanceSummaryTests {
     @Test func singleSessionHasMeasurementsWithoutInventedComparison() throws {

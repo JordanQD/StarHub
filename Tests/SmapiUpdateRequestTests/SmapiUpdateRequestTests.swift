@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La requête porte toute la subtilité du modèle : ce qu'on **affirme**
 /// installé, et comment on nomme un mod dont l'auteur a oublié ses

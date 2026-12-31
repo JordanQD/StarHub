@@ -16,18 +16,12 @@ struct KeybindConfigButton: View {
     let action: () -> Void
 
     var body: some View {
-        // Évaluée une fois par ligne (ronde finale) : elle servait à la fois
-        // à `.help` et à `.accessibilityLabel`.
         let settingsLabel = localization.L(L10n.Settings.configModSettings)
         Button(action: action) {
             Image(systemName: "gearshape")
-                .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
-                .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
-                .contentShape(.rect)
         }
-        .buttonStyle(PlainButtonStyle()).focusRing()
-        .pointingHandCursor()
+        .buttonStyle(.bordered)
+        .controlSize(.small)
         .help(settingsLabel)
         .accessibilityLabel(settingsLabel)
         .accessibilityHint(localization.L(L10n.Settings.configModSettingsA11yHint))

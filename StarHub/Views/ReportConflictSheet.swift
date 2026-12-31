@@ -5,7 +5,7 @@ import SwiftUI
 /// ouverture (patron des brouillons) — `MainView` remet aussi les deux
 /// brouillons à l'ouverture du geste.
 struct ReportConflictSheet: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let modFolderName: String
     @Binding var target: String?
@@ -19,17 +19,32 @@ struct ReportConflictSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-            Text(localization.L(L10n.Conflicts.reportButton))
-                .font(.system(size: 15, weight: .bold))
-            Picker(localization.L(L10n.Conflicts.pickMod), selection: $target) {
-                Text("").tag(String?.none)
-                ForEach(candidates, id: \.folderName) { candidate in
-                    Text(candidate.name).tag(String?.some(candidate.folderName))
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Conflicts.reportButton))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            Form {
+                Section {
+                    Picker(localization.L(L10n.Conflicts.pickMod), selection: $target) {
+                        Text("—").tag(String?.none)
+                        ForEach(candidates, id: \.folderName) { candidate in
+                            Text(candidate.name).tag(String?.some(candidate.folderName))
+                        }
+                    }
+                    TextField(localization.L(L10n.Conflicts.notePlaceholder), text: $note)
                 }
             }
-            TextField(localization.L(L10n.Conflicts.notePlaceholder), text: $note)
-                .textFieldStyle(.roundedBorder)
+            .formStyle(.grouped)
+
+            Divider()
             HStack {
                 Spacer()
                 Button(localization.L(L10n.Saves.cancel)) { close() }
@@ -40,11 +55,14 @@ struct ReportConflictSheet: View {
                     }
                     close()
                 }
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
                 .disabled(target == nil)
             }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
-        .padding(20)
-        .frame(width: 380)
+        .frame(width: 440, height: 260)
     }
 }

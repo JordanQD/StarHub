@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Guide utilisateur — parseur")
 struct HelpGuideTests {
@@ -110,13 +110,13 @@ struct HelpLinkTests {
     @Test func unFichierDuDepotMeneAGitHub() throws {
         let url = try #require(URL(string: "README.md"))
         #expect(HelpLink.resolve(url, in: sections)
-                == .external(try #require(URL(string: "https://github.com/mrbabilo/StarHubFR/blob/main/README.md"))))
+                == .external(try #require(URL(string: "https://github.com/JordanQD/StarHub/blob/main/README.md"))))
     }
 
     @Test func lesReleasesMenentAGitHub() throws {
         let url = try #require(URL(string: "../../releases"))
         #expect(HelpLink.resolve(url, in: sections)
-                == .external(try #require(URL(string: "https://github.com/mrbabilo/StarHubFR/releases"))))
+                == .external(try #require(URL(string: "https://github.com/JordanQD/StarHub/releases"))))
     }
 
     @Test func uneURLAbsolueResteTelleQuelle() throws {

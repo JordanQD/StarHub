@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les lignes de mise à jour, et l'état des deux passes qui les produisent.
 ///

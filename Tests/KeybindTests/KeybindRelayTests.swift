@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les touches qu'un mod **rejoue** pour d'autres mods (Taum's Inventory
 /// Hotkeys, décompilé le 2026-11-02) : `Tabs[].Keybinds` porte les touches

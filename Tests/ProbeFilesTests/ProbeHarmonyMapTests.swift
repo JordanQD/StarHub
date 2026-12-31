@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeHarmonyMapTests {
     private func map() throws -> ProbeHarmonyMap {

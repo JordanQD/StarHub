@@ -248,9 +248,12 @@ enum HelpTopic {
         case .updates: return "updates"
         case .frenchTranslations: return "translate"
         case .profiles: return "profiles"
-        case .saves, .backups, .maintenance, .quarantine: return "recover"
-        case .systemAlerts: return alertsSegment == .keybinds ? "shortcuts" : "troubleshooting"
-        case .logs: return diagnosticsSegment == .performance ? "performance" : "troubleshooting"
+        case .saves, .backups: return "recover"
+        case .logs:
+            switch diagnosticsSegment {
+            case .keybinds: return "shortcuts"
+            case .health, .conflicts: return "troubleshooting"
+            }
         }
     }
 }

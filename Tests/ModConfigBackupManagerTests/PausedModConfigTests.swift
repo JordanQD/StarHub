@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **Presque toutes les configurations du parc appartiennent à des mods en
 /// pause.** Mesuré le 2026-09-04 : **527 des 593 `config.json`** vivent dans un

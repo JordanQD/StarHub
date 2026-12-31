@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les trois états d'un mod (la sonde, Profiler), lus dans la liste publiée
 /// par le scan. Casse pliée, composants de packs compris.

@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: - Row
 
 struct ModConfigBackupRow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let backup: ModConfigBackup
     /// Les éléments que la recherche laisse voir.
@@ -31,28 +31,26 @@ struct ModConfigBackupRow: View {
                     HStack(spacing: 10) {
                         Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
                             .font(AppDesign.Font.footnote(.bold))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(backup.formattedDate)
                                 .font(AppDesign.Font.body(.medium))
-                                .foregroundColor(.primary)
+                                .foregroundStyle(.primary)
                             Text("\(String(format: localization.L(L10n.ModConfigBackups.filesCount), backup.totalFiles)) · \(backup.formattedSize)")
                                 .font(AppDesign.Font.footnote)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
+                .buttonStyle(.plain)
 
                 Spacer()
 
                 Button(action: onDelete) {
                     Image(systemName: "trash")
-                        .foregroundColor(.red.opacity(0.8))
+                        .foregroundStyle(.red.opacity(0.8))
                 }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
+                .buttonStyle(.plain)
                 .iconHelp(localization.L(L10n.ModConfigBackups.deleteBackup))
             }
             .padding(.horizontal, 14)
@@ -68,12 +66,12 @@ struct ModConfigBackupRow: View {
                     HStack(spacing: AppDesign.Spacing.sm) {
                         Button(localization.L(L10n.ModConfigBackups.checkAll)) {
                             selectedItemIds = Set(items.filter { $0.configOnly != nil }.map(\.id))
-                        }.focusRing(cornerRadius: 5)
-                        Button(localization.L(L10n.ModConfigBackups.checkNone)) { selectedItemIds = [] }.focusRing(cornerRadius: 5)
+                        }
+                        Button(localization.L(L10n.ModConfigBackups.checkNone)) { selectedItemIds = [] }
                         Spacer()
                         Button(String(format: localization.L(L10n.ModConfigBackups.restoreCount), restorableCount),
                                action: onRestoreSelected)
-                            .buttonStyle(.borderedProminent).focusRing()
+                            .buttonStyle(.borderedProminent)
                             .disabled(restorableCount == 0)
                     }
                     .buttonStyle(.bordered).controlSize(.small)
@@ -93,7 +91,7 @@ struct ModConfigBackupRow: View {
                                 } ?? item.files.joined(separator: ", ")
                                 Text(subtitle)
                                     .font(AppDesign.Font.iconXS)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         .toggleStyle(.checkbox)
@@ -104,6 +102,8 @@ struct ModConfigBackupRow: View {
                 .padding(.vertical, 12)
             }
         }
-        .cardSurface(padding: 0)
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
+            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75))
     }
 }

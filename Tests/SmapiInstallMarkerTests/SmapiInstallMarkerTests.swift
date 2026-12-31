@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **X77 — le seul marqueur fiable de présence de SMAPI : `smapi-internal/`.**
 ///

@@ -14,7 +14,7 @@ struct ProfileDiagnosticsView: View {
         let other: ModProfile
     }
 
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let profile: ModProfile
     @Binding var isPresented: Bool

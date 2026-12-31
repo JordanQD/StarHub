@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le balayage de `Mods/` (REFACTORING §6, domaine Scan, tranche 1) :
 /// classification des entrées, lecture des manifestes, préfixe point,

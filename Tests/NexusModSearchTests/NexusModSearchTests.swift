@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct NexusModSearchTests {
     private func body(_ name: String, gameId: Int = 1303, tag: String? = nil,

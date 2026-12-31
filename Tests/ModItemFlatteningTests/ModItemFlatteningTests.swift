@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Déplier les packs était réécrit 22 fois dans 10 fichiers, sous des formes
 /// voisines. Une seule définition, et des tests sur les cas qui les faisaient

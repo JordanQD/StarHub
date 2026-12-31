@@ -12,7 +12,7 @@ struct UpdateAlreadyInstalledNote: View {
         if let text {
             Label(text, systemImage: "checkmark.seal")
                 .font(AppDesign.Font.footnote)
-                .foregroundColor(AppDesign.Color.info)
+                .foregroundStyle(AppDesign.Color.info)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

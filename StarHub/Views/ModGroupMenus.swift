@@ -4,7 +4,7 @@ import SwiftUI
 /// bandeau d'une section et la feuille du nom d'un groupe.
 struct ModGroupMoveMenu: View {
     let folders: [String]
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var listState: ModListState
 
@@ -29,7 +29,7 @@ struct ModGroupMoveMenu: View {
 /// groupe à soi, renommer, déplacer, supprimer.
 struct ModGroupHeaderMenu: View {
     let section: ModListSectionModel
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var listState: ModListState
     @State private var confirmDelete = false
@@ -59,7 +59,7 @@ struct ModGroupHeaderMenu: View {
         } label: {
             Image(systemName: "ellipsis.circle")
         }
-        .menuStyle(.borderlessButton).focusRing(cornerRadius: 4)
+        .menuStyle(.borderlessButton)
         .fixedSize()
         .help(localization.L(L10n.Mods.groupActions))
         .accessibilityLabel(localization.L(L10n.Mods.groupActions))
@@ -79,29 +79,53 @@ struct ModGroupHeaderMenu: View {
 /// reste ouverte.
 struct ModGroupNameSheet: View {
     let request: ModGroupNameRequest
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var error: ModGroupsState.NameError?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-            TextField(localization.L(L10n.Mods.groupName), text: $name)
-                .onSubmit(save)
-            if let error {
-                Text(localization.L(error == .empty ? L10n.Mods.groupNameEmpty : L10n.Mods.groupNameTaken))
-                    .font(AppDesign.Font.footnote).foregroundStyle(.red)
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Mods.groupName))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
             }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            Form {
+                Section {
+                    TextField(localization.L(L10n.Mods.groupName), text: $name)
+                        .onSubmit(save)
+                    if let error {
+                        Text(localization.L(error == .empty ? L10n.Mods.groupNameEmpty : L10n.Mods.groupNameTaken))
+                            .font(.footnote)
+                            .foregroundStyle(AppDesign.Color.error)
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+
+            Divider()
             HStack {
                 Spacer()
                 Button(localization.L(L10n.Saves.cancel), role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button(localization.L(L10n.Mods.groupSave), action: save).keyboardShortcut(.defaultAction)
+                Button(localization.L(L10n.Mods.groupSave), action: save)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
             }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
-        .padding(AppDesign.Spacing.lg)
-        .frame(minWidth: 320)
+        .frame(width: 400, height: 210)
         .onAppear { if case .rename(_, let current) = request { name = current } }
     }
 

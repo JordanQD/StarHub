@@ -16,7 +16,7 @@ import UniformTypeIdentifiers
 /// au clic, comme l'export du rapport de raccourcis : ~un millier de lignes
 /// d'opérations dictionnaires, et le panneau modal bloque de toute façon.
 struct ModlistReportMenu: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     private func collectEntries() -> [ModlistReport.Entry] {

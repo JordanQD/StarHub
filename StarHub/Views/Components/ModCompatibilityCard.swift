@@ -7,7 +7,7 @@ import SwiftUI
 /// Inconnu de smapi.io — deux tiers du parc — se dit en clair, sans coche.
 /// Un verdict qui demande une décision renvoie à Santé, où vivent ses liens.
 struct ModCompatibilityCard: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let live: ModItem
     /// La note de l'auteur, déjà extraite des blocs de la description.
@@ -25,37 +25,38 @@ struct ModCompatibilityCard: View {
         let verdict = verdict
         VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
             HStack(alignment: .center, spacing: AppDesign.Spacing.md) {
-                IconTile(icon: icon(verdict), tint: tint(verdict), size: 30)
+                Image(systemName: icon(verdict))
+                    .font(.title3)
+                    .foregroundStyle(tint(verdict))
+                    .frame(width: 26, alignment: .center)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(localization.L(L10n.ModCompat.cardTitle))
-                        .font(AppDesign.Font.headline(.semibold))
+                        .font(.headline)
                     Text(line(verdict))
-                        .font(AppDesign.Font.footnote)
+                        .font(.footnote)
                         .foregroundStyle(lineColor(verdict))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: AppDesign.Spacing.sm)
                 if case .attention = verdict {
                     Button(localization.L(L10n.ModCompat.seeHealth), action: onShowHealth)
-                        .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                        .buttonStyle(.bordered)
                         .controlSize(.small)
-                        .pointingHandCursor()
                 }
             }
-            // **Ce que l'auteur dit de la compatibilité** (30 % des fiches,
-            // médiane 359 caractères : pas de repli).
             if let note {
                 Divider()
                 Text(localization.L(L10n.Mods.compatibilityNote))
-                    .font(AppDesign.Font.caption(.semibold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 DescriptionBlocksView(blocks: note.blocks, vm: viewModel, localization: localization)
             }
         }
+        .padding(AppDesign.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
-            .stroke(tint(verdict).opacity(0.5), lineWidth: 1))
+            .strokeBorder(tint(verdict).opacity(0.45), lineWidth: 1))
     }
 
     private func line(_ verdict: Verdict) -> String {

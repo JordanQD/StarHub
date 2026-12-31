@@ -5,7 +5,6 @@ import SwiftUI
 private struct SaveTableEntry: Identifiable {
     var id: String { save.id }
     let save: SaveGameInfo
-    let children: [SaveTableEntry]
     let tag: String
     let dayText: String
     let dayOrdinal: Int
@@ -40,47 +39,64 @@ private struct SaveTableSort: SortComparator {
     }
 }
 
-// MARK: - SavesView
+private enum SavesConfirmation: Identifiable {
+    case deleteSaves([SaveGameInfo])
+    case restoreBackup(SaveBackup, parent: SaveGameInfo)
+    case deleteBackup(SaveBackup)
+
+    var id: String {
+        switch self {
+        case .deleteSaves(let saves):       return "del-saves-\(saves.map(\.id).joined(separator: ","))"
+        case .restoreBackup(let backup, _): return "restore-\(backup.id)"
+        case .deleteBackup(let backup):     return "del-backup-\(backup.id)"
+        }
+    }
+}
+
+// MARK: - SavesView (Flat Table + Native macOS Inspector)
 
 struct SavesView: View {
-    @Bindable var vm: StarHubTHViewModel
+    @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
+    @Binding var currentTab: SidebarDestination
+
+    @AppStorage("savesInspectorShown") private var showsInspector = true
     @State private var searchText = ""
     @State private var searchPresented = false
     @State private var selectedSaveIDs: Set<String> = []
-    @State private var expandedSaves: Set<String> = []
     @State private var tableSortOrder = [SaveTableSort(column: .lastPlayed, order: .reverse)]
-    @State private var saveToDelete: SaveGameInfo?
+    @State private var confirmation: SavesConfirmation?
     @State private var saveSizes: [String: Int64] = [:]
     @State private var diskAvailableBytes: Int64?
+    @State private var backupsBySave: [String: [SaveBackup]] = [:]
+    @State private var editingNoteBackup: SaveBackup?
+    @State private var noteRevision = 0
 
-    var filteredSaves: [SaveGameInfo] {
-        vm.saves.filter {
+    /// All playable saves flattened (copies & branches are independent saves).
+    private var allPlayableSaves: [SaveGameInfo] {
+        let base = flatten(vm.savesHierarchy)
+        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return base
+        }
+        return base.filter {
             $0.playerName.localizedCaseInsensitiveContains(searchText) ||
             $0.farmName.localizedCaseInsensitiveContains(searchText)
         }
     }
 
+    private var selectedSave: SaveGameInfo? {
+        guard selectedSaveIDs.count == 1, let id = selectedSaveIDs.first else { return nil }
+        return resolveSave(id: id)
+    }
+
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
             if vm.saves.isEmpty {
-                VStack(spacing: AppDesign.Spacing.lg) {
-                    Spacer()
-                    IconTile(icon: "folder.badge.questionmark", tint: AppDesign.Color.accent, size: 64)
-                    Text(localization.L(L10n.Saves.noSaves))
-                        .multilineTextAlignment(.center)
-                        .font(AppDesign.Font.body)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if vm.saveViewMode == .grid {
-                SavesGridView(
-                    vm: vm,
-                    localization: localization,
-                    saves: searchText.isEmpty ? vm.savesHierarchy.map(\.info) : filteredSaves,
-                    onDelete: { saveToDelete = $0 }
+                ContentUnavailableView(
+                    localization.L(L10n.Saves.noSaves),
+                    systemImage: "folder.badge.questionmark"
                 )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 savesTable
             }
@@ -91,7 +107,11 @@ struct SavesView: View {
                     .background(.bar)
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(AppDesign.Color.windowBg)
+        .inspector(isPresented: $showsInspector) {
+            saveInspector
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
+        }
         .navigationSubtitle(headerSummary ?? "")
         .searchable(text: $searchText, isPresented: $searchPresented,
                     placement: .toolbar, prompt: localization.L(L10n.Saves.searchPlaceholder))
@@ -105,55 +125,101 @@ struct SavesView: View {
             savesToolbar
         }
         .task(id: vm.saves.map(\.folderName)) {
-            await measureSaveSizes()
+            async let sizes: Void = measureSaveSizes()
+            async let backups: Void = reloadAllBackups()
+            _ = await (sizes, backups)
         }
+        .onAppear { consumePendingSaveFocus() }
+        .onChange(of: vm.navigationStore.pendingSaveFocus) { _, _ in consumePendingSaveFocus() }
         .sheet(item: $vm.saveToDuplicate) { save in
             DuplicateSaveSheet(vm: vm, localization: localization, save: save)
         }
-        .itemConfirmationDialog(
-            localization.L(L10n.Saves.confirmDeleteSave),
-            item: $saveToDelete
-        ) { save in
-            Button(localization.L(L10n.Saves.deleteSave), role: .destructive) {
-                Task { await vm.deleteSave(info: save) }
+        .sheet(item: $vm.backupToBranch) { backup in
+            BranchBackupSheet(vm: vm, localization: localization, backup: backup)
+        }
+        .sheet(item: $editingNoteBackup) { backup in
+            SaveBackupNoteSheet(
+                vm: vm,
+                localization: localization,
+                backup: backup,
+                onSaved: {
+                    noteRevision += 1
+                    vm.showToast(message: localization.L(L10n.Saves.noteSaved))
+                }
+            )
+        }
+        .alert(confirmationTitle,
+               isPresented: Binding(get: { confirmation != nil },
+                                    set: { if !$0 { confirmation = nil } }),
+               presenting: confirmation) { pending in
+            switch pending {
+            case .deleteSaves(let saves):
+                Button(localization.L(L10n.Saves.deleteSave), role: .destructive) {
+                    Task {
+                        for save in saves {
+                            await vm.deleteSave(info: save)
+                        }
+                        selectedSaveIDs.subtract(saves.map(\.id))
+                    }
+                }
+            case .restoreBackup(let backup, let parent):
+                Button(localization.L(L10n.Saves.restore), role: .destructive) {
+                    Task { await vm.restoreBackup(backup: backup, info: parent) }
+                }
+            case .deleteBackup(let backup):
+                Button(localization.L(L10n.Saves.deleteBackup), role: .destructive) {
+                    Task {
+                        if await vm.deleteBackup(backup) {
+                            await reloadAllBackups()
+                            vm.showToast(message: localization.L(L10n.Saves.backupDeleted))
+                        }
+                    }
+                }
             }
             Button(localization.L(L10n.Saves.cancel), role: .cancel) {}
-        } message: { _ in
-            Text(localization.L(L10n.Saves.confirmDeleteSaveMsg))
+        } message: { pending in
+            switch pending {
+            case .deleteSaves:
+                Text(localization.L(L10n.Saves.confirmDeleteSaveMsg))
+            case .restoreBackup:
+                Text(localization.L(vm.isGameRunning()
+                                    ? L10n.Saves.confirmRestoreMsgGameRunning
+                                    : L10n.Saves.confirmRestoreMsg))
+            case .deleteBackup:
+                Text(localization.L(L10n.Saves.confirmDeleteBackupMsg))
+            }
         }
     }
 
-    // MARK: - Native Sortable & Resizable Table (ModListView + Finder style)
+    // MARK: - Flat Native Table
 
     private var savesTable: some View {
-        let topEntries = sortedEntries(
-            searchText.isEmpty
-                ? vm.savesHierarchy.map(makeEntry)
-                : filteredSaves.map { makeLeafEntry($0) }
-        )
+        let entries = allPlayableSaves.map(makeEntry).sorted(using: tableSortOrder)
 
-        return Table(of: SaveTableEntry.self, selection: $selectedSaveIDs, sortOrder: $tableSortOrder) {
-            TableColumn(localization.L(L10n.Saves.characterName), sortUsing: SaveTableSort(column: .name)) { row in
+        return Table(entries, selection: $selectedSaveIDs, sortOrder: $tableSortOrder) {
+            TableColumn(localization.L(L10n.Saves.farmName), sortUsing: SaveTableSort(column: .farm)) { row in
                 HStack(spacing: 7) {
-                    SavePreviewAvatar(save: row.save, size: 20, vm: vm)
+                    Image(systemName: "leaf.fill")
+                        .foregroundStyle(.tint)
+                        .frame(width: 16, alignment: .center)
                     if !row.tag.isEmpty {
                         Text(row.tag)
                     }
-                    Text(row.save.playerName)
+                    Text(row.save.farmName)
                         .lineLimit(1)
                         .truncationMode(.middle)
-                        .help(row.save.playerName)
+                        .help(row.save.farmName)
                 }
             }
-            .width(min: 130, ideal: 210)
+            .width(min: 130, ideal: 190)
 
-            TableColumn(localization.L(L10n.Saves.farmName), sortUsing: SaveTableSort(column: .farm)) { row in
-                Text(row.save.farmName)
+            TableColumn(localization.L(L10n.Saves.characterName), sortUsing: SaveTableSort(column: .name)) { row in
+                Text(row.save.playerName)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                    .help(row.save.farmName)
+                    .help(row.save.playerName)
             }
-            .width(min: 90, ideal: 150)
+            .width(min: 100, ideal: 150)
 
             TableColumn(localization.L(L10n.Saves.colDay), sortUsing: SaveTableSort(column: .day)) { row in
                 Text(row.dayText)
@@ -161,101 +227,313 @@ struct SavesView: View {
                     .foregroundStyle(.secondary)
                     .help(row.dayText)
             }
-            .width(min: 110, ideal: 145)
+            .width(min: 105, ideal: 140)
 
             TableColumn(localization.L(L10n.Saves.money), sortUsing: SaveTableSort(column: .money)) { row in
                 Text(SaveRow.moneyText(row.save.money))
                     .monospacedDigit()
                     .lineLimit(1)
             }
-            .width(min: 75, ideal: 105)
+            .width(min: 70, ideal: 95)
 
             TableColumn(localization.L(L10n.Saves.totalMoneyEarned), sortUsing: SaveTableSort(column: .totalEarned)) { row in
                 Text(SaveRow.moneyText(row.save.totalMoneyEarned))
                     .monospacedDigit()
                     .lineLimit(1)
             }
-            .width(min: 85, ideal: 115)
+            .width(min: 80, ideal: 105)
 
             TableColumn(localization.L(L10n.Saves.sortLastPlayed), sortUsing: SaveTableSort(column: .lastPlayed)) { row in
                 Text(row.save.lastModified, format: .dateTime.year().month(.abbreviated).day())
                     .lineLimit(1)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
             .width(min: 95, ideal: 120)
-        } rows: {
-            tableSaveRows(topEntries)
         }
         .contextMenu(forSelectionType: String.self) { ids in
-            if ids.count == 1, let id = ids.first, let save = resolveSave(id: id) {
-                SaveActionItems(save: save, viewModel: vm, localization: localization) {
-                    saveToDelete = save
+            let targets = ids.compactMap(resolveSave(id:))
+            if targets.count == 1, let save = targets.first {
+                Button {
+                    createBackup(for: save)
+                } label: {
+                    Label(localization.L(L10n.Saves.backupLabel), systemImage: "plus.circle")
                 }
+                .disabled(vm.isSaveOperationRunning)
+
+                Divider()
+
+                Button { vm.saveToDuplicate = save } label: {
+                    Label(localization.L(L10n.Saves.duplicate), systemImage: "doc.on.doc")
+                }
+
+                Button { vm.openSaveInFinder(info: save) } label: {
+                    Label(localization.L(L10n.Saves.openFolder), systemImage: "folder")
+                }
+
+                Divider()
+
+                Button(role: .destructive) {
+                    confirmation = .deleteSaves([save])
+                } label: {
+                    Label(localization.L(L10n.Saves.deleteSave), systemImage: "trash")
+                }
+                .disabled(vm.isSaveOperationRunning)
+            } else if targets.count > 1 {
+                Button {
+                    createBackups(for: targets)
+                } label: {
+                    Label("\(localization.L(L10n.Saves.backupLabel)) (\(targets.count))", systemImage: "plus.circle")
+                }
+                .disabled(vm.isSaveOperationRunning)
+
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting(targets.map { $0.fileURL.deletingLastPathComponent() })
+                } label: {
+                    Label(localization.L(L10n.Saves.openFolder), systemImage: "folder")
+                }
+
+                Divider()
+
+                Button(role: .destructive) {
+                    confirmation = .deleteSaves(targets)
+                } label: {
+                    Label("\(localization.L(L10n.Saves.deleteSave)) (\(targets.count))", systemImage: "trash")
+                }
+                .disabled(vm.isSaveOperationRunning)
             }
-        } primaryAction: { ids in
-            if ids.count == 1, let id = ids.first, let save = resolveSave(id: id) {
-                vm.navigationStore.setEditingSave(save)
-            }
+        } primaryAction: { _ in
+            showsInspector = true
         }
         .onKeyPress(.return) {
-            guard selectedSaveIDs.count == 1,
-                  let id = selectedSaveIDs.first,
-                  let save = resolveSave(id: id) else { return .ignored }
-            vm.navigationStore.setEditingSave(save)
+            guard selectedSave != nil else { return .ignored }
+            showsInspector = true
             return .handled
         }
         .onExitCommand { selectedSaveIDs = [] }
     }
 
-    @TableRowBuilder<SaveTableEntry>
-    private func tableSaveRows(_ entries: [SaveTableEntry]) -> some TableRowContent<SaveTableEntry> {
-        ForEach(entries) { row in
-            if !row.children.isEmpty {
-                DisclosureTableRow(row, isExpanded: Binding(
-                    get: { expandedSaves.contains(row.id) },
-                    set: { expanded in
-                        if expanded { expandedSaves.insert(row.id) }
-                        else { expandedSaves.remove(row.id) }
+    // MARK: - Native Right Inspector
+
+    @ViewBuilder
+    private var saveInspector: some View {
+        let _ = noteRevision
+        if let save = selectedSave {
+            let backups = backupsBySave[save.folderName] ?? []
+            Form {
+                Section {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(save.farmName)
+                            .font(.headline)
+                            .lineLimit(1)
+                        Text("\(save.playerName) · \(formattedDay(save))")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
-                )) {
-                    ForEach(sortedEntries(row.children)) { child in
-                        TableRow(child)
+                    .padding(.vertical, 2)
+                }
+
+                Section {
+                    if backups.isEmpty {
+                        Text(localization.L(L10n.Saves.noBackups))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(backups) { backup in
+                            inspectorBackupRow(backup, parent: save)
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text(localization.L(L10n.Saves.timeline))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Button {
+                            createBackup(for: save)
+                        } label: {
+                            Image(systemName: "plus")
+                                .foregroundStyle(.primary)
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(vm.isSaveOperationRunning)
+                        .help(localization.L(L10n.Saves.backupLabel))
                     }
                 }
-            } else {
-                TableRow(row)
+
+                SavePausedFootprintSection(vm: vm, localization: localization, save: save, currentTab: $currentTab)
+                SaveAbsentModsSection(vm: vm, localization: localization, save: save)
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .id(save.folderName)
+        } else {
+            ContentUnavailableView {
+                Label(localization.L(L10n.Saves.saves), systemImage: "leaf")
+            } description: {
+                Text(localization.L(L10n.Saves.inspectorEmpty))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func inspectorBackupRow(_ backup: SaveBackup, parent: SaveGameInfo) -> some View {
+        let note = vm.getNote(for: backup.folderPath.lastPathComponent)
+        return LabeledContent {
+            HStack(spacing: AppDesign.Spacing.xs) {
+                Button(localization.L(L10n.Saves.restore)) {
+                    confirmation = .restoreBackup(backup, parent: parent)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(vm.isSaveOperationRunning)
+
+                Menu {
+                    Button {
+                        vm.backupToBranch = backup
+                    } label: {
+                        Label(localization.L(L10n.Saves.branch), systemImage: "arrow.triangle.branch")
+                    }
+
+                    Button {
+                        editingNoteBackup = backup
+                    } label: {
+                        Label(localization.L(L10n.Saves.editNoteHint), systemImage: "pencil")
+                    }
+
+                    Divider()
+
+                    Button(role: .destructive) {
+                        confirmation = .deleteBackup(backup)
+                    } label: {
+                        Label(localization.L(L10n.Saves.deleteBackup), systemImage: "trash")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .foregroundStyle(.secondary)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    if !note.tag.isEmpty {
+                        Text(note.tag)
+                    }
+                    Text(relativeLabel(for: backup.timestamp))
+                        .fontWeight(.medium)
+                        .lineLimit(1)
+                }
+                Text(backup.timestamp, format: .dateTime.year().month(.abbreviated).day().hour().minute())
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+                if !note.note.isEmpty {
+                    Text(note.note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+        }
+        .contextMenu {
+            Button(localization.L(L10n.Saves.restore)) {
+                confirmation = .restoreBackup(backup, parent: parent)
+            }
+            Button(localization.L(L10n.Saves.branch)) {
+                vm.backupToBranch = backup
+            }
+            Button(localization.L(L10n.Saves.editNoteHint)) {
+                editingNoteBackup = backup
+            }
+            Divider()
+            Button(localization.L(L10n.Saves.deleteBackup), role: .destructive) {
+                confirmation = .deleteBackup(backup)
             }
         }
     }
 
-    private func makeEntry(_ node: SaveNode) -> SaveTableEntry {
-        let save = node.info
-        return SaveTableEntry(
-            save: save,
-            children: node.children.map(makeEntry),
-            tag: vm.getNote(for: save.folderName).tag,
-            dayText: formattedDay(save),
-            dayOrdinal: dayOrdinal(save)
-        )
+    // MARK: - Actions & Data Loading
+
+    private func createBackup(for save: SaveGameInfo) {
+        Task {
+            if await vm.createBackup(info: save) {
+                await reloadAllBackups()
+                showsInspector = true
+                vm.showToast(message: localization.L(L10n.Saves.backupCreated))
+            }
+        }
     }
 
-    private func makeLeafEntry(_ save: SaveGameInfo) -> SaveTableEntry {
+    private func createBackups(for saves: [SaveGameInfo]) {
+        Task {
+            var created = 0
+            for save in saves {
+                if await vm.createBackup(info: save) {
+                    created += 1
+                }
+            }
+            if created > 0 {
+                await reloadAllBackups()
+                vm.showToast(message: localization.L(L10n.Saves.backupCreated))
+            }
+        }
+    }
+
+    private func reloadAllBackups() async {
+        let saves = flatten(vm.savesHierarchy)
+        let fetched = await Task.detached(priority: .utility) { () -> [String: [SaveBackup]] in
+            var map: [String: [SaveBackup]] = [:]
+            for save in saves {
+                let list = SaveManager.shared.listBackups(for: save)
+                if !list.isEmpty {
+                    map[save.folderName] = list
+                }
+            }
+            return map
+        }.value
+        backupsBySave = fetched
+    }
+
+    private func consumePendingSaveFocus() {
+        guard let folderName = vm.navigationStore.pendingSaveFocus else { return }
+        vm.navigationStore.pendingSaveFocus = nil
+        if let save = vm.saves.first(where: { $0.folderName == folderName }) {
+            selectedSaveIDs = [save.id]
+            showsInspector = true
+        }
+    }
+
+    // MARK: - Entry & Formatting Helpers
+
+    private func makeEntry(_ save: SaveGameInfo) -> SaveTableEntry {
         SaveTableEntry(
             save: save,
-            children: [],
             tag: vm.getNote(for: save.folderName).tag,
             dayText: formattedDay(save),
             dayOrdinal: dayOrdinal(save)
         )
-    }
-
-    private func sortedEntries(_ entries: [SaveTableEntry]) -> [SaveTableEntry] {
-        entries.sorted(using: tableSortOrder)
     }
 
     private func formattedDay(_ save: SaveGameInfo) -> String {
         String(format: localization.L(L10n.Saves.yearDayFormat),
                save.year, localization.L(save.seasonName), save.day)
+    }
+
+    private func relativeLabel(for date: Date) -> String {
+        let seconds = Date().timeIntervalSince(date)
+        if seconds < 60 {
+            return localization.L(L10n.Saves.relativeJustNow)
+        }
+        if seconds < 3600 {
+            return localization.plural(L10n.Saves.relativeMinutesAgo, Int(seconds / 60))
+        }
+        if seconds < 86400 {
+            return localization.plural(L10n.Saves.relativeHoursAgo, Int(seconds / 3600))
+        }
+        return localization.plural(L10n.Saves.relativeDaysAgo, Int(seconds / 86400))
     }
 
     private func dayOrdinal(_ save: SaveGameInfo) -> Int {
@@ -283,36 +561,18 @@ struct SavesView: View {
     @ToolbarContentBuilder
     private var savesToolbar: some ToolbarContent {
         ToolbarItemGroup {
-            Picker(localization.L(L10n.Saves.listViewHint), selection: $vm.saveViewMode) {
-                Image(systemName: "square.grid.2x2")
-                    .accessibilityLabel(localization.L(L10n.Saves.gridViewHint))
-                    .tag(SaveViewMode.grid)
-                Image(systemName: "list.bullet")
-                    .accessibilityLabel(localization.L(L10n.Saves.listViewHint))
-                    .tag(SaveViewMode.list)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .help(vm.saveViewMode == .list
-                  ? localization.L(L10n.Saves.listViewHint)
-                  : localization.L(L10n.Saves.gridViewHint))
-
-            if vm.saveViewMode == .grid {
-                Menu {
-                    Picker(localization.L(L10n.Saves.sortLastPlayed), selection: $vm.saveSortOption) {
-                        Label(localization.L(L10n.Saves.sortLastPlayed), systemImage: "clock")
-                            .tag(SaveSortOption.lastPlayed)
-                        Label(localization.L(L10n.Saves.sortName), systemImage: "a.square")
-                            .tag(SaveSortOption.name)
-                        Label(localization.L(L10n.Saves.sortMoney), systemImage: "dollarsign")
-                            .tag(SaveSortOption.money)
-                    }
-                    .pickerStyle(.inline)
+            if let selected = selectedSave {
+                Button {
+                    createBackup(for: selected)
                 } label: {
-                    Label(sortLabel, systemImage: "arrow.up.arrow.down")
+                    if vm.isSaveOperationRunning {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Label(localization.L(L10n.Saves.backupLabel), systemImage: "plus")
+                    }
                 }
-                .help(sortLabel)
+                .disabled(vm.isSaveOperationRunning)
+                .help(localization.L(L10n.Saves.backupLabel))
             }
 
             Menu {
@@ -331,7 +591,10 @@ struct SavesView: View {
             }
             .help(vm.saveFilterTag.isEmpty ? localization.L(L10n.Saves.filterTag) : vm.saveFilterTag)
 
-            Button(action: { vm.reloadSaves() }) {
+            Button {
+                vm.reloadSaves()
+                Task { await reloadAllBackups() }
+            } label: {
                 Label(localization.L(L10n.Saves.reloadHint), systemImage: "arrow.clockwise")
             }
             .help(localization.L(L10n.Saves.reloadHint))
@@ -342,16 +605,30 @@ struct SavesView: View {
         if #available(macOS 26.0, *) {
             DefaultToolbarItem(kind: .search, placement: .automatic)
         }
+
+        ToolbarItem(placement: .automatic) {
+            Button {
+                showsInspector.toggle()
+            } label: {
+                Label(localization.L(L10n.Saves.inspectorToggle), systemImage: "sidebar.trailing")
+            }
+            .help(localization.L(L10n.Saves.inspectorToggle))
+        }
     }
 
     // MARK: - Status Bar & Helpers
 
-    private var visibleSaves: [SaveGameInfo] {
-        searchText.isEmpty ? flatten(vm.savesHierarchy) : filteredSaves
+    private var confirmationTitle: String {
+        switch confirmation {
+        case .deleteSaves:   return localization.L(L10n.Saves.confirmDeleteSave)
+        case .restoreBackup: return localization.L(L10n.Saves.confirmRestore)
+        case .deleteBackup:  return localization.L(L10n.Saves.confirmDeleteBackup)
+        case nil:            return ""
+        }
     }
 
     private var savesStatusBar: some View {
-        let all = visibleSaves
+        let all = allPlayableSaves
         let selected = all.filter { selectedSaveIDs.contains($0.id) }
         let count = selected.isEmpty
             ? localization.plural(L10n.Mods.statusItems, all.count)
@@ -371,9 +648,10 @@ struct SavesView: View {
             Text(status)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .monospacedDigit()
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, AppDesign.Spacing.sm)
-                .padding(.vertical, AppDesign.Spacing.xs)
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, 5)
                 .frame(maxWidth: .infinity)
         }
     }
@@ -411,21 +689,84 @@ struct SavesView: View {
     }
 
     private var headerSummary: String? {
-        let farms = vm.savesHierarchy.map(\.info)
+        let farms = allPlayableSaves
         guard let last = farms.max(by: { $0.lastModified < $1.lastModified }) else { return nil }
         return String(format: localization.L(L10n.Saves.headerSummary),
                       Int64(farms.count), last.playerName, last.farmName)
     }
+}
 
-    private var displayedCount: Int {
-        searchText.isEmpty ? vm.savesHierarchy.count : filteredSaves.count
+// MARK: - Native Backup Note Sheet
+
+private struct SaveBackupNoteSheet: View {
+    var vm: StarHubViewModel
+    @ObservedObject var localization: LocalizationStore
+    let backup: SaveBackup
+    let onSaved: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var noteTag: String
+    @State private var noteText: String
+
+    private static let availableTags = ["", "⭐", "🏆", "🧪", "❤️", "💎", "📅"]
+
+    init(vm: StarHubViewModel, localization: LocalizationStore, backup: SaveBackup, onSaved: @escaping () -> Void) {
+        self.vm = vm
+        self.localization = localization
+        self.backup = backup
+        self.onSaved = onSaved
+        let existing = vm.getNote(for: backup.folderPath.lastPathComponent)
+        _noteTag = State(initialValue: existing.tag)
+        _noteText = State(initialValue: existing.note)
     }
 
-    private var sortLabel: String {
-        switch vm.saveSortOption {
-        case .lastPlayed: return localization.L(L10n.Saves.sortLastPlayed)
-        case .name: return localization.L(L10n.Saves.sortName)
-        case .money: return localization.L(L10n.Saves.sortMoney)
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Saves.editNoteHint))
+                    .font(.headline)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            Form {
+                Picker(localization.L(L10n.Saves.tag), selection: $noteTag) {
+                    ForEach(Self.availableTags, id: \.self) { tag in
+                        Text(tag.isEmpty ? "—" : tag).tag(tag)
+                    }
+                }
+                TextField(localization.L(L10n.Saves.noteLabel), text: $noteText,
+                          prompt: Text(localization.L(L10n.Saves.saveNote)))
+                    .onSubmit(save)
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+
+            Divider()
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Saves.cancel)) {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+
+                Button(localization.L(L10n.Profiles.save), action: save)
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
+        .frame(width: 420, height: 220)
+    }
+
+    private func save() {
+        vm.setNote(for: backup.folderPath.lastPathComponent, tag: noteTag, note: noteText)
+        onSaved()
+        dismiss()
     }
 }

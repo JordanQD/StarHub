@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeAnalysisTests {
     private var probe: ProbeInventoryEntry { ProbeInventoryEntry(modId: "mrbabilo.StarHubFR.Probe", version: "1", configSha: "aa") }

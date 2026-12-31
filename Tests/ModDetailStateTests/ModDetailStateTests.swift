@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les transitions d'état de la fiche de mod (REFACTORING §6, domaine
 /// Détail de mod) : cache instantané ou repli local, puis rafraîchissement

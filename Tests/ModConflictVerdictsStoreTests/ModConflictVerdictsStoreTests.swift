@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// ⚠️ Ces tests ne doivent **jamais** toucher
 /// `~/Library/Application Support/StarHubTH/mod_conflicts.json` : c'est le

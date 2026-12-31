@@ -1,7 +1,7 @@
 import Dispatch
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **A0 — une session d'édition, une lecture.** L'état d'édition d'une partie
 /// (formulaire, sac, note) vit dans `SaveEditSession`, gardée par
@@ -66,7 +66,7 @@ import Testing
         session?.draft.money = "1"
         session?.inventory[0].stack = 4
         navigation.saveSegment = .history
-        navigation.saveSegment = .details
+        navigation.saveSegment = .mods
         #expect(navigation.editSession === session)
         #expect(navigation.editSession?.changeCount == 2)
     }

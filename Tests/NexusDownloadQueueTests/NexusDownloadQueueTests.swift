@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// File FIFO des téléchargements Nexus. Le contrat testé ici est celui du
 /// ViewModel : un clic répété ne duplique pas (il rafraîchit la clé), deux

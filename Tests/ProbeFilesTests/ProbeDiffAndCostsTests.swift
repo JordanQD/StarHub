@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeDiffAndCostsTests {
     private func entry(_ id: String, version: String, sha: String? = nil) -> ProbeInventoryEntry {

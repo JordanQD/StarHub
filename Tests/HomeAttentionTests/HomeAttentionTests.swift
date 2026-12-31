@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct HomeAttentionTests {
 
@@ -43,8 +43,8 @@ struct HomeAttentionTests {
         // ré-associer à la main ce que le modèle sait déjà.
         let counters = HomeAttention.counters(updates: 1, alerts: 1, quarantined: 1, mods: 1)
         #expect(counters.first { $0.kind == .updates }?.tab == .updates)
-        #expect(counters.first { $0.kind == .alerts }?.tab == .systemAlerts)
-        #expect(counters.first { $0.kind == .quarantine }?.tab == .quarantine)
+        #expect(counters.first { $0.kind == .alerts }?.tab == .logs)
+        #expect(counters.first { $0.kind == .quarantine }?.tab == .logs)
         #expect(counters.first { $0.kind == .library }?.tab == .mods)
     }
 
@@ -70,7 +70,7 @@ struct HomeAttentionTests {
         // ⚠ Ce que ce modèle encode est le mode **demandé**, pas celui qui
         // partira : `launchGame()` ne lance vraiment le binaire vanilla que si
         // `StardewValley-original` existe dans le dossier du jeu — sinon il
-        // retombe sur la branche SMAPI (StarHubTHViewModel.swift:3460).
+        // retombe sur la branche SMAPI (StarHubViewModel.swift:3460).
         // L'accueil actuel affiche déjà le profil sans vérifier ce fichier :
         // on reproduit l'existant, on ne l'aggrave pas. Réconcilier les deux
         // demanderait d'exposer l'existence du binaire au ViewModel — une

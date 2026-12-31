@@ -16,7 +16,7 @@ enum AppWindowID {
 /// fait rien bouger à l'écran. Réouverture idempotente : `openWindow` sur une
 /// fenêtre déjà ouverte l'amène au premier plan et le contenu se remplace.
 struct InstallReportWindow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// `dismissWindow`, pas `dismiss` : sur une racine de scène, `dismiss`
     /// n'est pas garanti de viser la fenêtre, et il échouerait sans bruit —
@@ -53,7 +53,7 @@ struct InstallReportWindow: View {
 }
 
 private struct ReportContent: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let report: InstallReport
 
@@ -72,7 +72,7 @@ private struct ReportContent: View {
                         HStack(spacing: 6) {
                             Image(systemName: "checkmark")
                                 .font(AppDesign.Font.footnote(.bold))
-                                .foregroundColor(.green)
+                                .foregroundStyle(.green)
                             Text(name)
                                 .font(AppDesign.Font.body)
                                 .lineLimit(1)
@@ -147,7 +147,7 @@ private struct ReportContent: View {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 28))
-                    .foregroundColor(.green)
+                    .foregroundStyle(.green)
                 Text(localization.L(summary.modsUpdated > 0
                           ? L10n.InstallReport.titleUpdate
                           : L10n.InstallReport.titleInstall))
@@ -156,7 +156,7 @@ private struct ReportContent: View {
             if !summaryParts.isEmpty {
                 Text(summaryParts.joined(separator: " · "))
                     .font(AppDesign.Font.body)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     // Le pire cas FR fait ~1 100 px pour une fenêtre large de
                     // 520 : sans ceci la ligne se tronque, et ce sont les
                     // fragments de fin — les données du mod, A1-T7 — qui
@@ -179,13 +179,13 @@ private struct ReportContent: View {
                     // canal SANS discard : fichier original de l'utilisateur.
                     vm.queueNextDropArchive()
                 }
-                .buttonStyle(.borderedProminent).focusRing()
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
             } else {
                 Button(localization.L(L10n.InstallReport.done)) {
                     vm.dismissInstallReport()
                 }
-                .buttonStyle(.borderedProminent).focusRing(cornerRadius: 8)
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction) // I-T5 : Entrée conclut le bilan
                 .controlSize(.large)
             }
@@ -218,7 +218,7 @@ private struct PreservedRow: View {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "arrow.uturn.backward.circle")
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.green)
+                        .foregroundStyle(.green)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: localization.L(L10n.InstallReport.dataRestoredRow),
                                     outcome.modFolder, outcome.restored))
@@ -229,7 +229,7 @@ private struct PreservedRow: View {
                         ForEach(Array(shownPaths.enumerated()), id: \.offset) { _, name in
                             Text(name)
                                 .font(AppDesign.Font.monoFootnote)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
@@ -241,7 +241,7 @@ private struct PreservedRow: View {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "archivebox")
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.orange)
+                        .foregroundStyle(.orange)
                     Text(String(format: localization.L(L10n.InstallReport.dataSkippedRow),
                                 outcome.modFolder, outcome.skipped))
                         .font(AppDesign.Font.caption)
@@ -253,7 +253,7 @@ private struct PreservedRow: View {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.orange)
+                        .foregroundStyle(.orange)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: localization.L(L10n.InstallReport.dataFailedRow),
                                     outcome.modFolder, outcome.failed.count))
@@ -262,7 +262,7 @@ private struct PreservedRow: View {
                         ForEach(Array(shownFailures.enumerated()), id: \.offset) { _, name in
                             Text(name)
                                 .font(AppDesign.Font.monoFootnote)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                         }
@@ -283,7 +283,7 @@ private struct PreservedRow: View {
 }
 
 private struct DeltaRow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let delta: ModUpdateKeyDelta
 
@@ -296,14 +296,14 @@ private struct DeltaRow: View {
                     .truncationMode(.middle)
                 Text(parts.joined(separator: " · "))
                     .font(AppDesign.Font.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             Spacer()
             Button(localization.L(L10n.Mods.updateDeltaOpenDetail)) {
                 vm.openReportDetail(for: delta.folderName, door: .installReport)
             }
-            .buttonStyle(.link).focusRing(cornerRadius: 4)
+            .buttonStyle(.link)
             .font(AppDesign.Font.caption)
         }
     }

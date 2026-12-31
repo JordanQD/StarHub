@@ -6,19 +6,19 @@ import SwiftUI
 @MainActor
 enum ModEndorsement {
     /// L'identifiant Nexus du mod, si une clé permet d'agir dessus.
-    static func actionableId(_ mod: ModItem, viewModel: StarHubTHViewModel) -> Int? {
+    static func actionableId(_ mod: ModItem, viewModel: StarHubViewModel) -> Int? {
         guard viewModel.hasNexusApiKey, let id = Int(viewModel.resolvedNexusModId(for: mod)), id > 0 else { return nil }
         return id
     }
 
-    static func isEndorsed(_ mod: ModItem, viewModel: StarHubTHViewModel) -> Bool {
+    static func isEndorsed(_ mod: ModItem, viewModel: StarHubViewModel) -> Bool {
         guard let id = Int(viewModel.resolvedNexusModId(for: mod)) else { return false }
         return viewModel.endorsementStore.statuses[id] == .endorsed
     }
 
     /// Approuve ou retire. `reportRefusal` : la liste n'a pas de place pour
     /// le refus, il part en fenêtre ; la fiche l'affiche sous sa barre.
-    static func toggle(_ mod: ModItem, viewModel: StarHubTHViewModel, localization: LocalizationStore,
+    static func toggle(_ mod: ModItem, viewModel: StarHubViewModel, localization: LocalizationStore,
                        reportRefusal: Bool) {
         guard let id = actionableId(mod, viewModel: viewModel) else { return }
         let version = mod.version.isEmpty ? (mod.components.first?.version ?? "") : mod.version
@@ -47,7 +47,7 @@ enum ModEndorsement {
 /// fait qu'afficher.
 struct ModEndorseButton: View {
     let mod: ModItem
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -71,11 +71,11 @@ struct ModEndorseButton: View {
                     .fixedSize()
                 }
                 .font(AppDesign.Font.footnote.monospacedDigit())
-                .foregroundColor(endorsed ? AppDesign.Color.info : .secondary)
+                .foregroundStyle(endorsed ? AppDesign.Color.info : .secondary)
                 .frame(minHeight: 18)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).focusRing()
+            .buttonStyle(.plain)
             .disabled(actionable == nil || actionable.map { viewModel.endorsementStore.inFlight.contains($0) } == true)
             .help(helpText(count: count, endorsed: endorsed, actionable: actionable != nil))
             .accessibilityLabel(helpText(count: count, endorsed: endorsed, actionable: actionable != nil))

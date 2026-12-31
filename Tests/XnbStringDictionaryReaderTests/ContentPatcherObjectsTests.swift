@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La lecture d'un pack Content Patcher (B6-D1) : `EditData` des deux tables
 /// d'objets, `Load` de PNG, `Include`, jetons simples — et leur rassemblement

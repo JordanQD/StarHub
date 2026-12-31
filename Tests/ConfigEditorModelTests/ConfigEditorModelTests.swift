@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La logique que l'éditeur de config visuel pose sur un `ConfigJSONTree`
 /// (**C4-T5**) : aplatir l'arbre en options affichables, et réinjecter la

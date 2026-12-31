@@ -11,27 +11,47 @@ struct AppChangelogView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageHeader(icon: "doc.text.fill", title: localization.L(L10n.Main.appChangelog),
-                       subtitle: String(format: localization.L(L10n.Main.changelogInstalled), appVersion)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(localization.L(L10n.Main.appChangelog))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text(String(format: localization.L(L10n.Main.changelogInstalled), appVersion))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            if let failure {
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Main.appChangelog), systemImage: AppDesign.Status.warning.symbol)
+                } description: {
+                    Text(failure)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Form {
+                    ForEach(releases, id: \.version) { release in
+                        ChangelogReleaseSection(release: release, localization: localization)
+                    }
+                }
+                .formStyle(.grouped)
+            }
+
+            Divider()
+            HStack {
+                Spacer()
                 Button(localization.L(L10n.Main.close)) { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
-                .padding(.horizontal, AppDesign.Spacing.xl)
-                .padding(.vertical, AppDesign.Spacing.md)
-            Divider()
-            BackToTopScrollView(localization) {
-                VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
-                    if let failure {
-                        StateCard(icon: AppDesign.Status.warning.symbol, text: failure, actionTitle: nil) {}
-                    }
-                    ForEach(releases, id: \.version) { ChangelogReleaseCard(release: $0, localization: localization) }
-                }
-                .padding(AppDesign.Spacing.xl)
-                .frame(maxWidth: .infinity)
-            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
         .frame(width: 600, height: 480)
-        .background(AppDesign.Color.windowBg)
         .onAppear { loadChangelog() }
     }
 
@@ -57,24 +77,12 @@ struct AppChangelogView: View {
     }
 }
 
-/// Une version : son numéro et sa date, puis chaque groupe sous sa pastille.
-private struct ChangelogReleaseCard: View {
+private struct ChangelogReleaseSection: View {
     let release: ChangelogExcerpt.Release
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-            HStack(spacing: AppDesign.Spacing.sm) {
-                IconTile(icon: release.isUnreleased ? "hammer.fill" : "shippingbox.fill",
-                         tint: release.isUnreleased ? AppDesign.Color.warning : AppDesign.Color.accent, size: 30)
-                Text(release.isUnreleased ? localization.L(L10n.Main.changelogUnreleased) : release.version)
-                    .font(AppDesign.Font.headline(.bold))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                if let date = release.date {
-                    Text(date).font(AppDesign.Font.footnote).foregroundStyle(.secondary).monospacedDigit()
-                }
-            }
+        Section {
             ForEach(Array(release.groups.enumerated()), id: \.offset) { _, group in
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
                     if group.kind != .other { chip(group.kind) }
@@ -85,16 +93,23 @@ private struct ChangelogReleaseCard: View {
                                 .accessibilityHidden(true)
                             Text((try? AttributedString(markdown: entry, options: .init(
                                 interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(entry))
-                                .font(AppDesign.Font.body)
+                                .font(.body)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
+                .padding(.vertical, 2)
+            }
+            .textSelection(.enabled)
+        } header: {
+            HStack {
+                Text(release.isUnreleased ? localization.L(L10n.Main.changelogUnreleased) : release.version)
+                Spacer()
+                if let date = release.date {
+                    Text(date).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
             }
         }
-        .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface(padding: AppDesign.Spacing.lg)
     }
 
     private func chip(_ kind: ChangelogExcerpt.Group.Kind) -> some View {

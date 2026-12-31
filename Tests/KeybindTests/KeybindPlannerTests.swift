@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct KeybindPlannerTests {
     private func tree(_ pairs: [(String, String)]) -> ConfigJSONTree.Value {

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le champ `Version` d'un manifest existe sous deux formes, et l'app en
 /// avait deux lectures divergentes : le scan les gérait toutes les deux, la

@@ -3,7 +3,7 @@ import SwiftUI
 /// Finder-style table for files lost during mod updates that can still be
 /// recovered from installation backups.
 struct RecoverableFilesView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var search: String
 
@@ -87,18 +87,6 @@ struct RecoverableFilesView: View {
             statusBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button {
-                    viewModel.scanRecoverableFiles()
-                    viewModel.buildMaintenanceReport()
-                } label: {
-                    Label(localization.L(L10n.ModInstall.refreshBackups), systemImage: "arrow.clockwise")
-                }
-                .disabled(viewModel.isScanningRecoverableFiles)
-                .help(localization.L(L10n.ModInstall.refreshBackups))
-            }
-        }
         .onAppear {
             if viewModel.recoverableFiles.isEmpty { viewModel.scanRecoverableFiles() }
             viewModel.buildMaintenanceReport()
@@ -245,6 +233,7 @@ struct RecoverableFilesView: View {
             VStack(spacing: 0) {
                 Divider()
                 HStack(spacing: AppDesign.Spacing.sm) {
+                    Spacer(minLength: 0)
                     Text(String(format: localization.L(L10n.ModConfigBackups.filesCount), filteredRows.count))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -255,13 +244,13 @@ struct RecoverableFilesView: View {
                             Label(modFilter, systemImage: "xmark.circle.fill")
                         }
                         .buttonStyle(.bordered)
-                        .controlSize(.mini)
+                        .controlSize(.small)
                         .help(localization.L(L10n.Recovery.showAll))
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
                 .padding(.horizontal, AppDesign.Spacing.xl)
-                .padding(.vertical, AppDesign.Spacing.xs)
+                .padding(.vertical, 6)
             }
             .background(.bar)
         }
@@ -271,31 +260,44 @@ struct RecoverableFilesView: View {
         VStack(spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(file.modName).font(AppDesign.Font.headline)
+                    Text(file.modName)
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                     Text(file.relativePath)
-                        .font(AppDesign.Font.monoFootnote)
+                        .font(.system(size: 11, design: .monospaced))
                         .foregroundStyle(.secondary)
                 }
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+
+            Divider()
+
+            ScrollView {
+                Text(previewText)
+                    .font(.system(size: 12, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(AppDesign.Spacing.lg)
+            }
+            .background(Color(nsColor: .textBackgroundColor))
+
+            Divider()
+
+            HStack {
                 Spacer()
                 Button(localization.L(L10n.Main.close)) {
                     previewing = nil
                 }
                 .keyboardShortcut(.cancelAction)
             }
-            .padding(AppDesign.Spacing.lg)
-
-            Divider()
-
-            ScrollView {
-                Text(previewText)
-                    .font(AppDesign.Font.monoFootnote)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(AppDesign.Spacing.lg)
-            }
-            .background(Color(nsColor: .textBackgroundColor))
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
-        .frame(minWidth: 520, minHeight: 360)
+        .frame(minWidth: 540, idealWidth: 620, minHeight: 380, idealHeight: 460)
     }
 
     // MARK: - Helpers

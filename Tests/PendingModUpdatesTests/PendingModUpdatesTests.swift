@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// I-T13 — quel mod s'allume pour quelle mise à jour.
 struct PendingModUpdatesTests {

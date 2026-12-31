@@ -1,51 +1,41 @@
 import SwiftUI
 
-/// Le bandeau « mise à jour disponible » de la fiche d'un mod (I-T13), sous
-/// celui des anomalies (ordre de gravité, I-T16).
-///
-/// Même index que la pastille de la liste et le badge de la barre latérale.
-/// Une ligne Nexus porte les gestes de la page Mises à jour
-/// (`NexusUpdateActions`, le même composant) ; une entrée du relevé SMAPI
-/// n'a qu'un lien smapi.io, comme sur cette page.
+/// Rounded macOS callout banner shown on `ModDetailView` when an update is available.
 struct ModUpdateBanner: View {
     let pending: PendingModUpdates.Pending
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
-        HStack(spacing: AppDesign.Spacing.sm) {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        HStack(spacing: AppDesign.Spacing.md) {
             Label(String(format: localization.L(L10n.Updates.availableVersion), pending.availableVersion),
                   systemImage: "arrow.up.circle.fill")
-                .font(AppDesign.Font.caption(.medium))
-                .foregroundColor(.blue)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color.accentColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
+
             switch pending.source {
             case .nexus(let uniqueId):
-                // La ligne d'origine, pour ses gestes ; introuvable si la
-                // liste vient de changer — le bandeau disparaît au rendu suivant.
                 if let update = vm.nexusUpdates.first(where: { $0.uniqueId == uniqueId }) {
                     NexusUpdateActions(update: update, vm: vm, localization: localization)
                         .controlSize(.small)
-                        .layoutPriority(1) // les gestes d'abord, la version se replie
+                        .layoutPriority(1)
                 }
             case .smapi(let url):
-                AdaptiveLabels {
-                    Button {
-                        if let link = URL(string: url) { NSWorkspace.shared.open(link) }
-                    } label: {
-                        Label(localization.L(L10n.Updates.openSmapiPage), systemImage: "arrow.up.forward.square")
-                    }
-                    .controlSize(.small)
-                    .help(localization.L(L10n.Updates.openSmapiPage))
+                Button {
+                    if let link = URL(string: url) { NSWorkspace.shared.open(link) }
+                } label: {
+                    Label(localization.L(L10n.Updates.openSmapiPage), systemImage: "arrow.up.forward.square")
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 .layoutPriority(1)
             }
         }
-        .frame(maxWidth: 700)
-        .padding(.horizontal, 24)
-        .padding(.vertical, AppDesign.Spacing.sm)
-        .frame(maxWidth: .infinity)
-        .background(Color.blue.opacity(AppDesign.Opacity.light))
-        .overlay(alignment: .bottom) { Divider() }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color.accentColor.opacity(0.10), in: shape)
+        .overlay(shape.strokeBorder(Color.accentColor.opacity(0.22), lineWidth: 0.5))
     }
 }

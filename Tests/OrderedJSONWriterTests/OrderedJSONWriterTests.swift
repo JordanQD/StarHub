@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'ordre des clés est l'invariant fil rouge du hub : un auteur range son
 /// fichier par scène, par personnage, par ordre d'apparition. Le réécrire trié

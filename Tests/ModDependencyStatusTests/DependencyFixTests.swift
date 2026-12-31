@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R9 — le geste proposé pour une dépendance requise non satisfaite.
 @Suite struct DependencyFixTests {

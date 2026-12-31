@@ -73,7 +73,7 @@ public enum LogNoise {
     ///
     /// Les consommateurs ne la traitent **pas** de la même façon, et c'est le
     /// point à connaître :
-    /// - `StarHubTHViewModel.recordErrorHistory` passe chaque imputation par
+    /// - `StarHubViewModel.recordErrorHistory` passe chaque imputation par
     ///   `resolveModFolder(forLoggedName:)` — rien de fantôme n'est donc
     ///   **persisté** dans l'historique par mod ;
     /// - `LogsView` lui fait confiance telle quelle : la pastille cliquable

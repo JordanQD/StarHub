@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X63 — installer un mod **neuf** ne doit pas effacer le dossier d'un autre.
 ///

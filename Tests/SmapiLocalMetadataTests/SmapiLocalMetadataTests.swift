@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A2-T5 — le filet local `smapi-internal/metadata.json` (volet compat de
 /// `ModData`) : parse JSONC, clause de version **obligatoire**. Fixture =

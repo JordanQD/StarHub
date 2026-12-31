@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état de la couverture française **par profil** (B3-T4) : les résumés
 /// publiés, la passe de mesure, et le cache qui survit à la session.

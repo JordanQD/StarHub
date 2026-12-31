@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// N-09 S9 — les conseils de la Santé et leur geste. Le traducteur rend la
 /// clé : le texte d'un conseil y désigne sa famille.

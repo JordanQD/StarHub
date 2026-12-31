@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct BenchmarkSnapshotTests {
     private func tempDir() throws -> URL {

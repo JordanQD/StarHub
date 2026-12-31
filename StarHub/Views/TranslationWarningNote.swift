@@ -21,10 +21,10 @@ struct TranslationWarningNote: View {
                 Text(localization.L(L10n.Mods.translationEditorWarnings) + "  "
                      + TranslationMismatchText.grouped(shown, localization))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Text(localization.L(L10n.Mods.translationEditorWarningsHint))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
     }

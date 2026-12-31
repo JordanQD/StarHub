@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P5-9 — une pastille par profil, la plus grave d'abord.
 struct ProfileAnomalyTests {

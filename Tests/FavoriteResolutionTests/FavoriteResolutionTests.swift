@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct FavoriteResolutionTests {
     private func mod(_ folder: String, id: String, enabled: Bool = true) -> ModItem {

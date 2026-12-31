@@ -10,7 +10,7 @@ struct HandWhenEnabled: ViewModifier {
     let enabled: Bool
 
     func body(content: Content) -> some View {
-        if enabled { content.pointingHandCursor() } else { content }
+        if enabled { content } else { content }
     }
 }
 

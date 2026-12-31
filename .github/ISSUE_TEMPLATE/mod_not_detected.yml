@@ -1,11 +1,11 @@
 name: Mod non détecté · Mod not detected
-description: Un mod présent dans Mods/ n'apparaît pas dans StarHubFR, ou avec un mauvais nom, une mauvaise version ou une mauvaise mise à jour.
+description: Un mod présent dans Mods/ n'apparaît pas dans StarHub, ou avec un mauvais nom, une mauvaise version ou une mauvaise mise à jour.
 labels: ["bug", "detection"]
 body:
   - type: markdown
     attributes:
       value: |
-        StarHubFR reconnaît un mod à son `manifest.json`. Le contenu de ce fichier règle la plupart des cas.
+        StarHub reconnaît un mod à son `manifest.json`. Le contenu de ce fichier règle la plupart des cas.
         Un mod en pause est un dossier dont le nom commence par un point (`.X`) : il est normal qu'il soit grisé.
   - type: input
     id: mod-name
@@ -28,7 +28,7 @@ body:
   - type: textarea
     id: actual-behavior
     attributes:
-      label: Ce que StarHubFR affiche · What StarHubFR shows
+      label: Ce que StarHub affiche · What StarHub shows
       description: Mod absent, nom ou version faux, mise à jour proposée à tort, autre.
     validations:
       required: true
@@ -47,8 +47,8 @@ body:
   - type: input
     id: starhubfr-version
     attributes:
-      label: Version de StarHubFR
-      description: En bas des Réglages, ou menu StarHubFR › À propos.
+      label: Version de StarHub
+      description: En bas des Réglages, ou menu StarHub › À propos.
       placeholder: "v1.66.0"
     validations:
       required: true

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le `ConfigSchema` d'un `content.json` de Content Patcher (**C4-T4**).
 ///

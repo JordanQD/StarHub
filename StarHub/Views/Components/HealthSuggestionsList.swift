@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Actionable suggestions derived from `SmapiDiagnostics`.
 struct HealthSuggestionsList: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let suggestions: [HealthSuggestion]
     let showBlock: (String) -> Void

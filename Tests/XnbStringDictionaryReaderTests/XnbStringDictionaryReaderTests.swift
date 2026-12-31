@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Fixtures XNB construites en mémoire — aucune donnée du jeu dans le dépôt.
 ///

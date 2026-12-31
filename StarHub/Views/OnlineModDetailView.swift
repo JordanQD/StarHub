@@ -5,7 +5,7 @@ import SwiftUI
 /// locally, it seamlessly delegates to `ModDetailView` so local management
 /// controls and tabs are immediately available.
 struct OnlineModDetailView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let hit: NexusModSearch.Hit
     @Binding var sidebarVisibility: NavigationSplitViewVisibility

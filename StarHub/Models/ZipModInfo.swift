@@ -18,7 +18,7 @@ struct ModManifest {
     /// Parses the first valid Nexus mod id from a manifest's `UpdateKeys`
     /// array. Centralized here (and exposed publicly) so every call site
     /// (manifest parsing in `ZipModInfo`, on-the-fly scan in
-    /// `StarHubTHViewModel`, future repair flows) shares one implementation.
+    /// `StarHubViewModel`, future repair flows) shares one implementation.
     ///
     /// Accepts the SMAPI/Nexus conventions:
     ///   - `nexus:191`          → id "191"

@@ -1,5 +1,5 @@
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 enum PerformanceFixture {
     static func minute(index: Int, session: String = "A", location: String = "Farm",

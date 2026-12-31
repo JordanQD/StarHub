@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X138 — PureBinarySave charge `<partie>.bin` dès qu'il existe, sans
 /// regarder le XML. Ce que l'app écrit dans le XML doit donc écarter ce

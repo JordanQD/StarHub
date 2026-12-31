@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Native grouped `Form` section for kept Nexus archives, grouped by mod.
+/// Native grouped `Form` section for kept Nexus archives, grouped by mod,
+/// following macOS HIG (clean section header, `LabeledContent` rows, standard buttons).
 struct MaintenanceArchivesSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let keepNexusArchives: Bool
     let onPurgeAll: () -> Void
@@ -22,28 +23,19 @@ struct MaintenanceArchivesSection: View {
                     ForEach(NexusArchiveGroups.group(vm.nexusArchives)) { group in
                         groupRow(group)
                     }
-                }
-            } header: {
-                HStack(spacing: AppDesign.Spacing.sm) {
-                    Text(localization.L(L10n.Maintenance.archivesTitle))
-                    Spacer()
-                    if !vm.nexusArchives.isEmpty {
+
+                    LabeledContent {
+                        Button(localization.L(L10n.Maintenance.archivesPurge), role: .destructive, action: onPurgeAll)
+                            .buttonStyle(.bordered)
+                    } label: {
                         Text(String(format: localization.L(L10n.Maintenance.archivesCount),
                                     vm.nexusArchives.count,
                                     SharedFormatters.bytes(vm.nexusArchives.reduce(0) { $0 + $1.byteSize })))
-                            .font(AppDesign.Font.footnote)
                             .foregroundStyle(.secondary)
-                            .textCase(nil)
-
-                        Button(role: .destructive, action: onPurgeAll) {
-                            Label(localization.L(L10n.Maintenance.archivesPurge), systemImage: "trash")
-                        }
-                        .buttonStyle(.borderless)
-                        .controlSize(.small)
-                        .foregroundStyle(AppDesign.Color.error)
-                        .textCase(nil)
                     }
                 }
+            } header: {
+                Text(localization.L(L10n.Maintenance.archivesTitle))
             }
         }
     }
@@ -52,50 +44,53 @@ struct MaintenanceArchivesSection: View {
         let installed = group.entries.first.flatMap { vm.scanStore.mods.mod(withUniqueId: $0.uniqueId) }
         return DisclosureGroup {
             ForEach(group.entries) { entry in
-                HStack(spacing: AppDesign.Spacing.sm) {
+                LabeledContent {
+                    HStack(spacing: AppDesign.Spacing.sm) {
+                        Button(localization.L(L10n.Maintenance.archivesReinstall)) {
+                            vm.reinstallFromArchive(entry)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+
+                        Button(localization.L(L10n.Maintenance.archivesDelete), role: .destructive) {
+                            onDelete(entry)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+                } label: {
                     Text("\(entry.version) · \(SharedFormatters.bytes(entry.byteSize)) · "
                          + entry.timestamp.formatted(date: .abbreviated, time: .omitted))
-                        .font(AppDesign.Font.monoIconXS)
+                        .font(AppDesign.Font.monoCaption)
                         .foregroundStyle(.secondary)
-                    Spacer()
-                    Button {
-                        vm.reinstallFromArchive(entry)
-                    } label: {
-                        Label(localization.L(L10n.Maintenance.archivesReinstall), systemImage: "arrow.clockwise")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-
-                    Button(role: .destructive) {
-                        onDelete(entry)
-                    } label: {
-                        Image(systemName: "trash")
-                            .foregroundStyle(AppDesign.Color.error)
-                    }
-                    .buttonStyle(.borderless)
-                    .help(localization.L(L10n.Maintenance.archivesDelete))
                 }
-                .padding(.vertical, 2)
             }
         } label: {
-            HStack(spacing: AppDesign.Spacing.sm) {
-                Text(group.modName)
-                    .font(AppDesign.Font.body(.medium))
-                if let installed {
-                    Button {
-                        vm.navigationStore.openModDetail(folderName: installed.folderName, door: .nexusUpdate)
-                    } label: {
-                        Image(systemName: "arrow.up.right.square")
-                    }
-                    .buttonStyle(.borderless)
-                    .help(localization.L(L10n.Health.actionOpenMod))
-                }
-                Spacer()
+            LabeledContent {
                 if group.entries.count > 1 {
                     Text(String(format: localization.L(L10n.Maintenance.archivesVersions),
                                 Int64(group.entries.count), SharedFormatters.bytes(group.totalBytes)))
                         .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
+                } else if let first = group.entries.first {
+                    Text(SharedFormatters.bytes(first.byteSize))
+                        .font(AppDesign.Font.footnote)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+            } label: {
+                HStack(spacing: AppDesign.Spacing.sm) {
+                    Text(group.modName)
+                        .font(AppDesign.Font.body(.medium))
+                    if let installed {
+                        Button {
+                            vm.navigationStore.openModDetail(folderName: installed.folderName, door: .nexusUpdate)
+                        } label: {
+                            Image(systemName: AppDesign.openDetailSymbol)
+                        }
+                        .buttonStyle(.borderless)
+                        .help(localization.L(L10n.Health.actionOpenMod))
+                    }
                 }
             }
         }

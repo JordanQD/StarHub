@@ -6,7 +6,7 @@ import Foundation
 ///
 /// `@MainActor` : la fonction lit l’état du ViewModel.
 @MainActor
-func anomalyReasons(_ anomaly: ModAnomaly, vm: StarHubTHViewModel) -> String {
+func anomalyReasons(_ anomaly: ModAnomaly, vm: StarHubViewModel) -> String {
     var lines: [String] = []
     if anomaly.isUnloadable { lines.append(vm.localization.L(L10n.Mods.anomalyUnloadable)) }
     if anomaly.hasDependencyIssue { lines.append(vm.localization.L(L10n.Mods.anomalyDependency)) }

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce que le parc sait d'une traduction posée : y en a-t-il une, et en
 /// existe-t-il une version plus récente.

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// F6-T3 — les alertes du volet santé (`smapiErrors`) passent par le même
 /// lecteur d'en-tête que les Journaux, plus par un second scanner du

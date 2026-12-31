@@ -4,7 +4,7 @@ import SwiftUI
 /// l'Accueil. Les tuiles comptent ; ces lignes **nomment** et conduisent.
 /// Le choix et l'ordre des lignes vivent dans `HomeAgenda` (Core, testé).
 struct HomeAgendaSections: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 
@@ -64,8 +64,8 @@ struct HomeAgendaSections: View {
 
     /// La liste des alertes, pas l'onglet mémorisé (comme la tuile).
     private func openAlerts() {
-        viewModel.navigationStore.alertsSegment = .alerts
-        currentTab = .systemAlerts
+        viewModel.navigationStore.diagnosticsSegment = .health
+        currentTab = .logs
     }
 
     // MARK: - Récemment installés
@@ -98,8 +98,11 @@ struct HomeAgendaSections: View {
                 .font(AppDesign.Font.headline)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) { rows() }
+                .padding(AppDesign.Spacing.xs)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .cardSurface(padding: AppDesign.Spacing.xs)
+                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75))
         }
     }
 
@@ -151,7 +154,7 @@ private struct HomeAgendaRow: View {
             .padding(.vertical, AppDesign.Spacing.sm)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain).focusRing()
+        .buttonStyle(.plain)
         .help(subtitle.map { title + "\n" + $0 } ?? title)
         .accessibilityElement(children: .combine)
     }

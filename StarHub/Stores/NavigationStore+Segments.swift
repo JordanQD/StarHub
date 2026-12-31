@@ -3,25 +3,33 @@ import Foundation
 // Les segments des pages à onglets, sortis de `NavigationStore.swift`
 // (plafond de 400 lignes) pour y loger le canal d'aperçu de profil (N-12).
 
-/// Les trois onglets de la page « Alertes système ».
+/// Données de la modale de notes de version (page Mises à jour).
+struct ReleaseNotesModalItem: Identifiable, Equatable, Sendable {
+    let id: String
+    let title: String
+    let version: String
+    let notes: String
+}
+
+/// Les sous-onglets de Conflits & Raccourcis dans le Diagnostic.
 enum AlertsSegment: CaseIterable, Sendable {
     case alerts, keybinds, conflicts
 }
 
-/// Les trois segments de la page « Sauvegardes des mods » (I-T8).
+/// Les quatre segments de la page « Sauvegardes & Stockage ».
 enum BackupsSegment: CaseIterable, Sendable {
-    case install, config, files
+    case install, config, files, storage
 }
 
-/// Les onglets de « Diagnostic & Performances » (D4-T4 §3a). « Performances »
-/// arrive avec l'avant / après (plan 4) : pas d'onglet vide avant.
+/// Les trois onglets plats du « Diagnostic » (Santé & Alertes · Conflits · Raccourcis).
 enum DiagnosticsSegment: CaseIterable, Sendable {
-    case health, journal, performance
+    case health, conflicts, keybinds
 }
 
-/// R6 — les segments de la page d'une partie (A2 : « Coffres »).
+/// R6 — les segments de la page d'une partie (mode lecteur + sauvegardes).
+/// TODO(cleanup): SaveEditSession & SaveChest models retained pending Core cleanup.
 enum SaveSegment: CaseIterable, Sendable {
-    case details, chests, mods, history
+    case mods, history
 }
 
 extension NavigationStore {
@@ -46,7 +54,7 @@ extension NavigationStore {
         guard let folderName = pendingSaveFocus else { return }
         pendingSaveFocus = nil
         if let save = saves.first(where: { $0.folderName == folderName }) {
-            openSave(save, segment: .details)
+            openSave(save, segment: .mods)
         }
     }
 }

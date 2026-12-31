@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La passe de couverture coûte ~13 s de lecture disque sur le parc de
 /// référence, et `mods` est republié à chaque mise en pause, chaque

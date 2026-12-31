@@ -36,7 +36,7 @@ enum ModTrash {
     /// `_Trash_` : la quarantaine du réparateur vit aussi dans le dossier du
     /// jeu, et « Vider la quarantaine » envoie au Mac tout `_Trash_*` qu'il
     /// y trouve.
-    static let rootFolderName = "_StarHubFR_Corbeille"
+    static let rootFolderName = "_StarHub_Trash"
 
     static func root(gameDir: String) -> String {
         (gameDir as NSString).appendingPathComponent(rootFolderName)
@@ -48,7 +48,7 @@ enum ModTrash {
     /// l'événement est à nous — c'est aussi lui qui désigne ce que la
     /// migration sort de `Mods/`. Un dossier `_Trash_*` sans marqueur n'est
     /// pas à nous.
-    static let eventMarker = ".starhubfr-user-trash"
+    static let eventMarker = ".starhub-user-trash"
 
     /// Pose le marqueur. Appelé **avant** le déplacement du mod : si le
     /// disque refuse cette écriture, aucun mod n'a encore bougé.

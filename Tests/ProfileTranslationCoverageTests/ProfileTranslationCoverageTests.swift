@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 private func makeMod(_ uniqueId: String, name: String,
                      folderName: String? = nil) -> ModItem {

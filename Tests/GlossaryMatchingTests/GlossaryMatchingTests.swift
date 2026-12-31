@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 8 du plan P2b — matching whole-word case-sensitive avec réclamation
 /// de plage (le terme le plus spécifique gagne ses caractères).

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsAppInfoSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {

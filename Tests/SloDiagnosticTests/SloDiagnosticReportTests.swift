@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct SloDiagnosticReportTests {
     private func minute(_ at: String, location: String? = "Farm", inactive: Int = 0,

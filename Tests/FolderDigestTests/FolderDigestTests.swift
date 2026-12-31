@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'empreinte d'un dossier de mod. Elle sert à décider qu'une sauvegarde
 /// n'apprend rien de plus qu'une autre — donc à en **supprimer** une. Elle

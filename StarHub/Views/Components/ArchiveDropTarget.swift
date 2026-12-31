@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// (`pendingDropQueue`) et même tri aux octets que le dépôt dans la feuille ;
 /// la feuille reste le point de décision, rien ne s'installe sans elle.
 struct ArchiveDropTarget: ViewModifier {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var isTargeted = false
 
@@ -47,7 +47,7 @@ struct ArchiveDropTarget: ViewModifier {
 }
 
 extension View {
-    func archiveDropTarget(viewModel: StarHubTHViewModel, localization: LocalizationStore) -> some View {
+    func archiveDropTarget(viewModel: StarHubViewModel, localization: LocalizationStore) -> some View {
         modifier(ArchiveDropTarget(viewModel: viewModel, localization: localization))
     }
 }

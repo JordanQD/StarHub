@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @AppStorage(UDKey.settingsGroup) private var group = SettingsGroup.game
@@ -287,7 +287,7 @@ struct SettingsView: View {
 }
 
 private struct NexusQuotaRow: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {

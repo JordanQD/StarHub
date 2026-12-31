@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R3 — snooze d'updates Nexus. Un mod snoozé quitte la liste « updates »
 /// sans être masqué dans l'inventaire ; l'entrée **expire toute seule**,

@@ -17,7 +17,7 @@ import SwiftUI
 /// intitulés de groupe en gris, lignes d'une seule ligne, identité du compte
 /// au pied de la colonne plutôt qu'en tête.
 struct SidebarNavGroups: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
 
@@ -37,15 +37,12 @@ struct SidebarNavGroups: View {
         case .updates:
             // P5-6b : les mods actifs seulement (décision de l'auteur).
             return vm.pendingUpdateCounts.active
-        case .systemAlerts:
+        case .logs:
             return vm.systemAlertCount
-        case .quarantine:
-            return vm.maintenanceStore.quarantineItemCount
         case .frenchTranslations:
             // P5-10 : mods actifs, mises à jour et traductions confirmées.
             return vm.frenchTranslationBadgeCount
-        case .home, .mods, .discover, .profiles, .saves,
-             .backups, .maintenance, .logs:
+        case .home, .mods, .discover, .profiles, .saves, .backups:
             return 0
         }
     }

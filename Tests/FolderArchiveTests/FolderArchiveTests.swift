@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les lignes viennent de `/usr/bin/zip -r -db -dc` réellement lancé le
 /// 2026-10-15 (macOS 26, Zip 3.0) : comptes « fait/reste », octets en unités

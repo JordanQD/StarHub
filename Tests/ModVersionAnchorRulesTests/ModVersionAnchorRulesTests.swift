@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ces règles décident quand l'app a le droit d'affirmer une version. Chacune
 /// verrouille une manière précise de se tromper, toutes rencontrées :

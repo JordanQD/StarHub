@@ -6,7 +6,7 @@ import SwiftUI
 /// déjà — traduction posée (volet a), pack suivi (volet b, avec sa pause
 /// annoncée), packs du parc ciblant le même mod (advisory c).
 struct TranslationReplaceDialog: ViewModifier {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     private var dialogMessage: String {

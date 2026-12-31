@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'oracle du service en ligne : le **vrai** DeepL, pas un stub.
 ///

@@ -190,8 +190,7 @@ public enum I18nOutline {
     private static func sectionTitle(_ raw: String) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        let decoration = CharacterSet(charactersIn: "-*=_#~/ ")
-        guard trimmed.rangeOfCharacter(from: decoration.inverted) != nil else { return nil }
+        guard trimmed.contains(where: { $0.isLetter || $0.isNumber }) else { return nil }
         return trimmed
     }
 

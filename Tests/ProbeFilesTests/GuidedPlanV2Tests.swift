@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 — `guided-plan.json` v2 : champs de pilotage `AutoPilot` et `Warp`,
 /// tolérants dans les deux sens (spec §5 : vieille sonde + plan v2 = protocole

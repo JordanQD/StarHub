@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X12 — la liste des mods que « Je l'ai déjà » a fait taire.
 ///

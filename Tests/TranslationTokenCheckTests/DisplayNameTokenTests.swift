@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// `%DISPLAY_NAME` et `%PRESERVED_DISPLAY_NAME` : deux substitutions du jeu
 /// 1.6 (chaînes relevées dans `Stardew Valley.dll`), en majuscules — la liste

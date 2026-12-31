@@ -1,7 +1,7 @@
 import Testing
 import AppKit
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // ContrastCheckerTests.swift
 // Tests du vérificateur de contraste WCAG. Confirme que l'implémentation

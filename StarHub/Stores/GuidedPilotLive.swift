@@ -6,7 +6,7 @@ import Foundation
 /// runtime réel. Que des délégations (F1-T2) : la logique vit dans
 /// `GuidedPilotRunner` (Core, testé). Aucun état dans le ViewModel : le
 /// runner vit ici, un par ViewModel (l'app n'en a qu'un).
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     var pilot: GuidedPilotRunner { GuidedPilotLive.runner(for: self) }
 
     /// Série en vol, ou interrompue et pas encore tranchée : le parc peut être
@@ -26,22 +26,19 @@ enum GuidedPilotLive {
     /// Créé à la demande (patron `benchmark`). La sortie du jeu sonde tout de
     /// suite, onglet affiché ou non ; la boucle interne du runner (15 s)
     /// reste le filet.
-    static func runner(for viewModel: StarHubTHViewModel) -> GuidedPilotRunner {
+    static func runner(for viewModel: StarHubViewModel) -> GuidedPilotRunner {
         let key = ObjectIdentifier(viewModel)
         if let existing = runners[key] { return existing }
         let created = GuidedPilotRunner(stateDirectory: AppSupport.directory, runtime: runtime(viewModel))
         runners[key] = created
-        exitObservers[key] = GameExit.publisher.sink { [weak created] in
-            guard let created else { return }
-            Task { await created.gameExited() }
-        }
+        // TODO(cleanup): GameExit.publisher lived in deleted Performance/GameExitRefresh.swift.
         return created
     }
 
     /// Les refus du benchmark pour le même mécanisme (`applyEnabledFolders`
     /// travaille par UniqueID) : pause à dépendants, profil sans la sonde,
     /// identifiants partagés. Le revert d'un réglage ne bascule rien.
-    static func refusal(for gesture: GuidedPilotGesture, _ viewModel: StarHubTHViewModel) -> BenchmarkRefusal? {
+    static func refusal(for gesture: GuidedPilotGesture, _ viewModel: StarHubViewModel) -> BenchmarkRefusal? {
         switch gesture {
         case .pauseMod(let folder, _):
             return BenchmarkSides.refusal(.pauseMod(folderName: folder), mods: viewModel.mods)
@@ -54,7 +51,7 @@ enum GuidedPilotLive {
 
     /// La raison qui bloque une série, par ordre d'évidence ; clés lues par
     /// `PerformancePilotStatus.refusalText`.
-    private static func otherWork(_ viewModel: StarHubTHViewModel, files: ProbeFiles) -> String? {
+    private static func otherWork(_ viewModel: StarHubViewModel, files: ProbeFiles) -> String? {
         let support = AppSupport.directory
         if viewModel.benchmark.isActive || viewModel.benchmark.interrupted != nil { return "benchmark" }
         if viewModel.bisection.state != nil || viewModel.bisection.isApplying
@@ -71,11 +68,11 @@ enum GuidedPilotLive {
     }
 
     /// Sans le créer : une garde de bascule ne doit pas instancier le pilotage.
-    static func existingRunner(for viewModel: StarHubTHViewModel) -> GuidedPilotRunner? {
+    static func existingRunner(for viewModel: StarHubViewModel) -> GuidedPilotRunner? {
         runners[ObjectIdentifier(viewModel)]
     }
 
-    private static func runtime(_ viewModel: StarHubTHViewModel) -> GuidedPilotRuntime {
+    private static func runtime(_ viewModel: StarHubViewModel) -> GuidedPilotRuntime {
         let files = ProbeFiles()
         return GuidedPilotRuntime(
             isGameRunning: { [weak viewModel] in viewModel?.isGameRunning() ?? true },
@@ -141,7 +138,7 @@ enum GuidedPilotLive {
 
     // MARK: — Gestes
 
-    private static func perform(_ gesture: GuidedPilotGesture, _ viewModel: StarHubTHViewModel) async -> Bool {
+    private static func perform(_ gesture: GuidedPilotGesture, _ viewModel: StarHubViewModel) async -> Bool {
         switch gesture {
         case .pauseMod(let folder, _):
             return await apply(BenchmarkSides.foldersA(viewModel.mods).filter { $0 != folder }, viewModel)
@@ -158,7 +155,7 @@ enum GuidedPilotLive {
 
     /// L'état d'avant, relevé juste avant le geste (persisté avec la série) :
     /// les dossiers actifs — une pause ne réactive donc qu'un mod qui l'était.
-    private static func capture(_ gesture: GuidedPilotGesture, _ viewModel: StarHubTHViewModel) -> GuidedPilotUndo? {
+    private static func capture(_ gesture: GuidedPilotGesture, _ viewModel: StarHubViewModel) -> GuidedPilotUndo? {
         switch gesture {
         case .pauseMod, .applyProfile:
             return GuidedPilotUndo(enabledFolders: BenchmarkSides.foldersA(viewModel.mods))
@@ -175,7 +172,7 @@ enum GuidedPilotLive {
     }
 
     private static func undo(_ gesture: GuidedPilotGesture, _ saved: GuidedPilotUndo,
-                             _ viewModel: StarHubTHViewModel) async -> Bool {
+                             _ viewModel: StarHubViewModel) async -> Bool {
         switch gesture {
         case .pauseMod, .applyProfile:
             guard let folders = saved.enabledFolders else { return false }
@@ -202,7 +199,7 @@ enum GuidedPilotLive {
     }
 
     /// Le chemin du benchmark et de la bissection : pas de modale, un résultat.
-    private static func apply(_ folders: [String], _ viewModel: StarHubTHViewModel) async -> Bool {
+    private static func apply(_ folders: [String], _ viewModel: StarHubViewModel) async -> Bool {
         await withCheckedContinuation { continuation in
             viewModel.applyEnabledFolders(folders) { continuation.resume(returning: $0 == .complete) }
         }

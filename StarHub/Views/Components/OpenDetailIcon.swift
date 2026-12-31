@@ -15,7 +15,7 @@ struct ActionIcon: View {
     var body: some View {
         Image(systemName: symbol)
             .font(AppDesign.Font.footnote)
-            .foregroundColor(.accentColor)
+            .foregroundStyle(Color.accentColor)
             .frame(width: 20, height: 20)
             .contentShape(.rect)
             .accessibilityHidden(true)

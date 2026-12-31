@@ -4,7 +4,7 @@ import Foundation
 /// ViewModel (règle F1-T2 : le god-object ne grossit pas). L'état publié
 /// reste sur le VM (`pendingTranslationInstall`), muté ici via
 /// `storePendingTranslation`.
-extension StarHubTHViewModel {
+extension StarHubViewModel {
 
     /// Le conflit que la garde voit pour ce dépôt (identité entrante = la
     /// même sonde que le dépôt, `DepositIdentity.resolve`).

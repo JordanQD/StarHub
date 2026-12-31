@@ -10,7 +10,7 @@ enum NexusModStatsRefresher {
     private static let refreshedAtKey = UDKey.nexusStatsRefreshedAt
     private static var attempted = false
 
-    static func refreshIfDue(viewModel: StarHubTHViewModel, checker: NexusUpdateChecker = .shared) {
+    static func refreshIfDue(viewModel: StarHubViewModel, checker: NexusUpdateChecker = .shared) {
         let last = UserDefaults.standard.object(forKey: refreshedAtKey) as? Date
         guard !attempted, NexusModStats.isDue(lastRefresh: last) else { return }
         attempted = true

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La boucle VDF de `fetchSteamUser` vivait en ligne dans le ViewModel, sans
 /// aucun test. Le vrai `loginusers.vdf` est indenté, multi-comptes, et la

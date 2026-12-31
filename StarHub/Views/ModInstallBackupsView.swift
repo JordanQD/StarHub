@@ -41,11 +41,13 @@ private struct InstallBackupTableRow: Identifiable {
     }
 }
 
-/// Finder-style expandable table view for managing mod installation backups.
+/// Finder-style expandable table view for managing mod installation backups,
+/// paired with a native right `.inspector` panel (MD-7).
 struct ModInstallBackupsView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var search: String
+    @Binding var showInspector: Bool
 
     @State private var backups: [ModInstallBackup] = []
     @State private var hasLoaded = false
@@ -59,6 +61,18 @@ struct ModInstallBackupsView: View {
     ]
 
     private let backupManager = ModInstallBackupManager.shared
+
+    private var selectedBackup: ModInstallBackup? {
+        guard selection.count == 1, let id = selection.first, id.hasPrefix("backup:") else { return nil }
+        let uuid = String(id.dropFirst("backup:".count))
+        return backups.first { $0.id.uuidString == uuid }
+    }
+
+    private var selectedGroup: BackupBrowser.ModGroup? {
+        guard selection.count == 1, let id = selection.first, id.hasPrefix("group:") else { return nil }
+        let groupId = String(id.dropFirst("group:".count))
+        return groups.first { $0.id == groupId }
+    }
 
     private var activeSort: BackupBrowser.Sort {
         guard let first = sortOrder.first else { return .mostRecent }
@@ -119,13 +133,9 @@ struct ModInstallBackupsView: View {
             statusBar
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button(action: loadBackups) {
-                    Label(localization.L(L10n.ModInstall.refreshBackups), systemImage: "arrow.clockwise")
-                }
-                .help(localization.L(L10n.ModInstall.refreshBackups))
-            }
+        .inspector(isPresented: $showInspector) {
+            inspectorContent
+                .inspectorColumnWidth(min: 280, ideal: 300, max: 380)
         }
         .task {
             let manager = backupManager
@@ -193,12 +203,6 @@ struct ModInstallBackupsView: View {
                         Text("v\(backup.modMetadata.version)")
                             .font(AppDesign.Font.body(.medium))
                             .monospacedDigit()
-                        if !backup.modMetadata.author.isEmpty {
-                            Text("· \(backup.modMetadata.author)")
-                                .font(AppDesign.Font.footnote)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
                     }
                     .help(backup.originalFolderName)
                 }
@@ -212,12 +216,10 @@ struct ModInstallBackupsView: View {
                          ? localization.L(L10n.ModInstall.backupsGroupSingle)
                          : String(format: localization.L(L10n.ModInstall.backupsGroupSummary),
                                   Int64(group.backups.count), Int64(group.versions.count)))
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 case .backup(let backup):
                     Text(reasonText(for: backup.reason))
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -228,52 +230,17 @@ struct ModInstallBackupsView: View {
                 switch row.kind {
                 case .group(let group):
                     Text(group.backups.first?.formattedDate ?? "")
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 case .backup(let backup):
                     Text(backup.formattedDate)
-                        .font(AppDesign.Font.footnote)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
             }
             .width(min: 110, ideal: 145)
-
-            TableColumn("") { row in
-                if case .backup(let backup) = row.kind {
-                    if busyBackupId == backup.id {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    } else {
-                        HStack(spacing: 4) {
-                            Spacer(minLength: 0)
-                            Button {
-                                confirmation = .restore(backup)
-                            } label: {
-                                Image(systemName: "arrow.uturn.backward")
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(busyBackupId != nil)
-                            .help(localization.L(L10n.ModInstall.restoreBackup))
-
-                            Button(role: .destructive) {
-                                askDelete(backup)
-                            } label: {
-                                Image(systemName: "trash")
-                                    .foregroundStyle(AppDesign.Color.error)
-                            }
-                            .buttonStyle(.borderless)
-                            .disabled(busyBackupId != nil)
-                            .help(localization.L(L10n.ModInstall.deleteBackup))
-                        }
-                    }
-                }
-            }
-            .width(min: 60, ideal: 68, max: 76)
         } rows: {
             ForEach(shown) { group in
                 DisclosureTableRow(InstallBackupTableRow.group(group), isExpanded: Binding(
@@ -292,27 +259,189 @@ struct ModInstallBackupsView: View {
         .contextMenu(forSelectionType: String.self) { ids in
             if ids.count == 1, let id = ids.first {
                 if let backup = backupById[id] {
-                    Button(localization.L(L10n.ModInstall.restoreBackup)) {
+                    Button {
                         confirmation = .restore(backup)
+                    } label: {
+                        Label(localization.L(L10n.ModInstall.restoreBackup), systemImage: "arrow.uturn.backward")
+                    }
+                    Button {
+                        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: backup.backupPath)])
+                    } label: {
+                        Label(localization.L(L10n.ModInstall.revealInFinder), systemImage: "folder")
                     }
                     Divider()
-                    Button(localization.L(L10n.ModInstall.deleteBackup), role: .destructive) {
+                    Button(role: .destructive) {
                         askDelete(backup)
+                    } label: {
+                        Label(localization.L(L10n.ModInstall.deleteBackup), systemImage: "trash")
                     }
                 } else if id.hasPrefix("group:") {
                     let groupId = String(id.dropFirst("group:".count))
                     let isOpen = expandedGroups.contains(groupId)
-                    Button(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand)) {
+                    Button {
                         if isOpen { expandedGroups.remove(groupId) }
                         else { expandedGroups.insert(groupId) }
+                    } label: {
+                        Label(localization.L(isOpen ? L10n.Main.collapse : L10n.Main.expand),
+                              systemImage: isOpen ? "chevron.up" : "chevron.down")
                     }
                 }
             }
         } primaryAction: { ids in
-            guard ids.count == 1, let id = ids.first, id.hasPrefix("group:") else { return }
-            let groupId = String(id.dropFirst("group:".count))
-            if expandedGroups.contains(groupId) { expandedGroups.remove(groupId) }
-            else { expandedGroups.insert(groupId) }
+            guard ids.count == 1, let id = ids.first else { return }
+            if id.hasPrefix("group:") {
+                let groupId = String(id.dropFirst("group:".count))
+                if expandedGroups.contains(groupId) { expandedGroups.remove(groupId) }
+                else { expandedGroups.insert(groupId) }
+            } else {
+                showInspector = true
+            }
+        }
+        .onKeyPress(.return) {
+            guard selection.count == 1, let id = selection.first else { return .ignored }
+            if id.hasPrefix("group:") {
+                let groupId = String(id.dropFirst("group:".count))
+                if expandedGroups.contains(groupId) { expandedGroups.remove(groupId) }
+                else { expandedGroups.insert(groupId) }
+            } else {
+                showInspector = true
+            }
+            return .handled
+        }
+        .onExitCommand { selection = [] }
+    }
+
+    // MARK: - Native Right Inspector (Finder Style)
+
+    @ViewBuilder
+    private var inspectorContent: some View {
+        if let backup = selectedBackup {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(backup.modMetadata.name)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text("v\(backup.modMetadata.version) · \(reasonText(for: backup.reason))")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(localization.L(L10n.Backups.segmentInstall))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.bottom, 6)
+
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.sortVersion),
+                            value: "v\(backup.modMetadata.version)"
+                        )
+                        if !backup.modMetadata.author.isEmpty {
+                            Divider()
+                            FinderInspectorInfoRow(
+                                label: localization.L(L10n.Mods.sortAuthor),
+                                value: backup.modMetadata.author
+                            )
+                        }
+                        Divider()
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.tableType),
+                            value: reasonText(for: backup.reason)
+                        )
+                        Divider()
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.detailUpdated),
+                            value: backup.formattedDate
+                        )
+                    }
+                }
+                .padding(AppDesign.Spacing.lg)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    Divider()
+                    HStack(spacing: AppDesign.Spacing.sm) {
+                        Button {
+                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: backup.backupPath)])
+                        } label: {
+                            Image(systemName: "folder")
+                        }
+                        .help(localization.L(L10n.ModInstall.revealInFinder))
+
+                        Button(role: .destructive) {
+                            askDelete(backup)
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .disabled(busyBackupId != nil)
+                        .help(localization.L(L10n.ModInstall.deleteBackup))
+
+                        Spacer()
+
+                        Button {
+                            confirmation = .restore(backup)
+                        } label: {
+                            if busyBackupId == backup.id {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Text(localization.L(L10n.ModInstall.restoreBackup))
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(busyBackupId != nil)
+                    }
+                    .padding(.horizontal, AppDesign.Spacing.md)
+                    .padding(.vertical, AppDesign.Spacing.sm)
+                }
+                .background(.bar)
+            }
+        } else if let group = selectedGroup {
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(group.displayName)
+                            .font(.title3.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text(group.backups.count == 1
+                             ? localization.L(L10n.ModInstall.backupsGroupSingle)
+                             : String(format: localization.L(L10n.ModInstall.backupsGroupSummary),
+                                      Int64(group.backups.count), Int64(group.versions.count)))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(localization.L(L10n.Backups.segmentInstall))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .padding(.bottom, 6)
+
+                        FinderInspectorInfoRow(
+                            label: localization.L(L10n.Mods.tableType),
+                            value: group.backups.count == 1
+                                ? localization.L(L10n.ModInstall.backupsGroupSingle)
+                                : String(format: localization.L(L10n.ModInstall.backupsGroupSummary),
+                                         Int64(group.backups.count), Int64(group.versions.count))
+                        )
+                        if let latest = group.backups.first?.formattedDate {
+                            Divider()
+                            FinderInspectorInfoRow(
+                                label: localization.L(L10n.Mods.detailUpdated),
+                                value: latest
+                            )
+                        }
+                    }
+                }
+                .padding(AppDesign.Spacing.lg)
+            }
+        } else {
+            ContentUnavailableView {
+                Label(localization.L(L10n.Backups.segmentInstall), systemImage: "clock.arrow.circlepath")
+            } description: {
+                Text(localization.L(L10n.Backups.inspectorEmpty))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -322,6 +451,7 @@ struct ModInstallBackupsView: View {
         VStack(spacing: 0) {
             Divider()
             HStack(spacing: AppDesign.Spacing.sm) {
+                Spacer(minLength: 0)
                 let count = hasLoaded
                     ? String(format: localization.L(L10n.ModInstall.backupsModsCount),
                              Int64(groups.count), Int64(backups.count))
@@ -329,18 +459,12 @@ struct ModInstallBackupsView: View {
                 Text(count)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .monospacedDigit()
                     .lineLimit(1)
-
-                Spacer()
-
-                Button(localization.L(L10n.Maintenance.backupsTrashLink)) {
-                    vm.navigationStore.openMaintenance()
-                }
-                .buttonStyle(.link)
-                .font(.caption)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, AppDesign.Spacing.xl)
-            .padding(.vertical, AppDesign.Spacing.xs)
+            .padding(.vertical, 5)
         }
         .background(.bar)
     }

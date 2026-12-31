@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Une mise à jour proposée déjà présente sur le disque sous un autre
 /// identifiant — les deux cas réels du 2026-10-03.

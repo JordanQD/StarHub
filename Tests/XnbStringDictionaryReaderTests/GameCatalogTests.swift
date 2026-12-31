@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le catalogue des objets du jeu (B4) : noms traduits, repli sur le fichier
 /// de base puis sur `Name`, table des gros objets à part. Dictionnaires

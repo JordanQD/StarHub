@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Préservation des fichiers utilisateur (`config.json` + `i18n/*.json`) lors
 /// d'une mise à jour « avec backup » : les traductions communautaires
@@ -16,7 +16,7 @@ import Testing
     @discardableResult
     private func makeModWithTranslations() throws -> URL {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHPreserveTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubPreserveTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         try #"{"EnableFeatures":true}"#.data(using: .utf8)!
             .write(to: root.appendingPathComponent("config.json"))
@@ -59,7 +59,7 @@ import Testing
         // La recherche récursive doit retrouver le fichier avec son chemin
         // relatif complet, pas l'aplatir.
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHPreserveTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubPreserveTests-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let deep = root.appendingPathComponent("Sub", isDirectory: true)
             .appendingPathComponent("i18n", isDirectory: true)
@@ -93,7 +93,7 @@ import Testing
         let installer = ModZipInstaller()
         let source = try makeModWithTranslations()
         let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHPreserveDest-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubPreserveDest-\(UUID().uuidString)", isDirectory: true)
         defer {
             try? FileManager.default.removeItem(at: source)
             try? FileManager.default.removeItem(at: dest)
@@ -136,7 +136,7 @@ import Testing
         let installer = ModZipInstaller()
         let source = try makeModWithTranslations()
         let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHPreserveDest-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubPreserveDest-\(UUID().uuidString)", isDirectory: true)
         defer {
             try? FileManager.default.removeItem(at: source)
             try? FileManager.default.removeItem(at: dest)

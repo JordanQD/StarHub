@@ -50,7 +50,7 @@ public enum ModGridCardValues {
     /// représente honnêtement la carte.
     ///
     /// Un en-tête de pack est fabriqué avec `nexusModId: ""`
-    /// (`StarHubTHViewModel.swift:2738`) : sans règle, une carte de pack
+    /// (`StarHubViewModel.swift:2738`) : sans règle, une carte de pack
     /// n'aurait jamais d'image. Prendre celui du **premier enfant qui en a
     /// un** — ce que fait `resolvedNexusModId` pour la fiche, où l'utilisateur
     /// a demandé ce pack-là — donnerait en revanche à un pack **à plat** (des

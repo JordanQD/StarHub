@@ -5,7 +5,7 @@ import SwiftUI
 /// montée sous une fiche ou l'éditeur de config, où ⌘O restait sans effet et
 /// où la feuille surgissait à la fermeture de la fiche (X155).
 struct InstallRequestConsumer: ViewModifier {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var currentTab: SidebarDestination
     /// Faux si une autre feuille occupe la fenêtre : deux `.sheet` simultanés

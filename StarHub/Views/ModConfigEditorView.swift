@@ -18,7 +18,7 @@ class ConfigTreeNode: Identifiable {
 }
 
 struct ModConfigEditorView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     
@@ -80,7 +80,7 @@ struct ModConfigEditorView: View {
 
     private let initialTab: Int
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, mod: ModItem,
+    init(vm: StarHubViewModel, localization: LocalizationStore, mod: ModItem,
          initialTab: Int = 0, focusKeyPath: [String]? = nil) {
         self.localization = localization
         self.vm = vm
@@ -271,7 +271,7 @@ struct ModConfigEditorView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     if saveConfig() {
-                        navigation.setEditingModConfig(nil)
+                        navigation.requestHistoryStep(.back)
                     }
                 } label: {
                     Text(localization.L(L10n.Saves.saveChanges))
@@ -300,7 +300,7 @@ struct ModConfigEditorView: View {
                                     set: { if !$0 { blockedWrite = nil } })) {
             Button(localization.L(L10n.Settings.configOverwriteAnyway), role: .destructive) {
                 blockedWrite = nil
-                if writeConfig() { navigation.setEditingModConfig(nil) }
+                if writeConfig() { navigation.requestHistoryStep(.back) }
             }
             Button(localization.L(L10n.ModInstall.cancel), role: .cancel) { blockedWrite = nil }
         } message: {
@@ -548,7 +548,7 @@ struct ModConfigEditorView: View {
             // Sans cette ligne, un second enregistrement dans la même session
             // se croirait en conflit avec sa propre écriture.
             loadedFromDisk = configText
-            vm.showModal(message: localization.L(L10n.Settings.configSaved))
+            vm.showToast(message: localization.L(L10n.Settings.configSaved))
             return true
         } catch {
             vm.showModal(message: String(format: localization.L(L10n.Settings.configSaveError), error.localizedDescription))
@@ -600,7 +600,7 @@ struct ModConfigEditorView: View {
     private func loadBackedUp(_ url: URL, date: String) {
         let model = vm
         do { loadIntoEditor(try String(contentsOf: url, encoding: .utf8))
-            model.showModal(message: String(format: localization.L(L10n.Settings.configRestoredFromBackup), date))
+            model.showToast(message: String(format: localization.L(L10n.Settings.configRestoredFromBackup), date))
         } catch { model.showModal(message: String(format: localization.L(L10n.Settings.configLoadFailed), error.localizedDescription)) }
     }
 
@@ -617,7 +617,7 @@ struct ModConfigEditorView: View {
         if FileManager.default.fileExists(atPath: backupPath) {
             do {
                 loadIntoEditor(try String(contentsOfFile: backupPath, encoding: .utf8))
-                vm.showModal(message: localization.L(L10n.Settings.configRestoredBak))
+                vm.showToast(message: localization.L(L10n.Settings.configRestoredBak))
                 return
             } catch {
                 // Consigné, pas avalé : l'échec fait retomber sur le sélecteur
@@ -636,7 +636,7 @@ struct ModConfigEditorView: View {
         if panel.runModal() == .OK, let url = panel.url {
             do {
                 loadIntoEditor(try String(contentsOf: url, encoding: .utf8))
-                vm.showModal(message: String(format: localization.L(L10n.Settings.configLoadedFrom), url.lastPathComponent))
+                vm.showToast(message: String(format: localization.L(L10n.Settings.configLoadedFrom), url.lastPathComponent))
             } catch {
                 vm.showModal(message: String(format: localization.L(L10n.Settings.configLoadFailed), error.localizedDescription))
             }
@@ -733,11 +733,11 @@ struct ModConfigEditorView: View {
                 HStack(spacing: 6) {
                     Text(row.label)
                         .font(AppDesign.Font.body)
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                     if row.defaultControl != nil {
                         Text(localization.L(L10n.Settings.configModified))
                             .font(AppDesign.Font.iconXS(.medium))
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
                             .background(Color.orange.opacity(0.12))
@@ -754,7 +754,7 @@ struct ModConfigEditorView: View {
                 if let description = row.description {
                     Text(description)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // C4-T10 suite — l'annotation « lié à » (reproduction MCM) :
@@ -769,10 +769,10 @@ struct ModConfigEditorView: View {
                     HStack(alignment: .top, spacing: 4) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                         Text(conflictNote)
                             .font(AppDesign.Font.footnote)
-                            .foregroundColor(.orange)
+                            .foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

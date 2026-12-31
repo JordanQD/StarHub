@@ -2,7 +2,7 @@ import Foundation
 
 /// I-T21 lot 2 — le magasin des groupes, un par ViewModel, sans état stocké
 /// dans le ViewModel (F1-T2, patron `GuidedPilotLive`).
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     var groups: ModGroupStore { ModGroupLive.store(for: self) }
 }
 
@@ -10,7 +10,7 @@ extension StarHubTHViewModel {
 enum ModGroupLive {
     @MainActor private static var stores: [ObjectIdentifier: ModGroupStore] = [:]
 
-    static func store(for viewModel: StarHubTHViewModel) -> ModGroupStore {
+    static func store(for viewModel: StarHubViewModel) -> ModGroupStore {
         let key = ObjectIdentifier(viewModel)
         if let existing = stores[key] { return existing }
         // Le magasin naît souvent pendant le rendu de la liste : le journal,

@@ -1,193 +1,109 @@
-# AGENTS.md — StarHubFR (fork de StarHubTH)
+# AGENTS.md — StarHub
 
-> **LIRE OBLIGATOIREMENT avant toute modification de ce projet.**
-> **Source unique** des consignes pour tous agents : `CLAUDE.md` l'importe (`@AGENTS.md`), garde seulement le propre à Claude Code. Procédures → skills (`.claude/skills/`, copiés dans `.agents/skills/`) ; détail et pourquoi des règles → `docs/agents/` (index `docs/agents/README.md`, renvoi dans chaque section).
-
----
-
-## 1. Identité du projet
-
-- **StarHub** — gestionnaire mods Stardew Valley macOS (SwiftUI, macOS 14+), fork de **StarHubTH** (AppleBoiy). Source `StarHub/`, bundle `StarHub.app`, ID `com.mrbabilo.StarHubFR` (ancien `com.appleboiy.StarHubTH` lu en secours). Données : `~/Library/Application Support/StarHubFR/`. UI `en`, `fr` et `zh-Hans`. Détail : `docs/agents/README.md`.
-
-**Avant toucher mods, SMAPI, Nexus, profils, sauvegardes ou fichiers traduction : lire `docs/DOMAINE.md`.**
-
-## 1 bis. Sources à consulter — au-delà de ce fichier
-
-- `docs/DOMAINE.md` — vocabulaire métier (≠ sens upstream).
-- `docs/ROADMAP.md` — ce qui **reste** ; cases en retard : vérifier `git log`. Identifiant absent = livré → `docs/roadmap-archive.md`.
-- `docs/SOURCES.md` — obligatoire avant client réseau ou parseur de format externe.
-- `docs/REFACTORING.md` — plan refacto ViewModel (§5.1) ; état en retard : `git log`.
-- `docs/archive/kilo-plans/` — pourquoi des choix, jamais consigne. `docs/superpowers/` — specs récentes, gitignorées.
-- Texte complet : `docs/agents/README.md`.
+> **修改本项目前必读。**
+> 定位：**轻量、原生、严格遵循 macOS Apple HIG 的星露谷物语（Stardew Valley）玩家向 Mod 管理器**。
+> 设计原则：**给用户最简单的内容，把复杂度留给开发者。**
 
 ---
 
-## 2. Build & test — COMMANDES EXACTES
+## 1. 项目概览
+
+- **应用**：`StarHub.app`（SwiftUI，macOS 14+），源码在 `StarHub/`。
+- **Bundle ID**：`com.jordanqd.StarHub`（旧版 `com.mrbabilo.StarHubFR` / `com.appleboiy.StarHubTH` 仅作 Keychain 与 UserDefaults 兼容迁移兜底）。
+- **底层历史命名说明**：代码内部仅保留极少数兼容迁移兜底（如 `KeychainSecret` / `DefaultsMigration` / `AppSupport.legacyFolderName` 及待清理的 `companion/StarHubFR.Probe`），核心模块与类型已统一为 `StarHubCore`、`StarHubViewModel`、`StarHubApp`。
+- **界面语言**：简体中文（`zh-Hans`）、英文（`en`）、法文（`fr`），默认以中文体验与 Apple HIG 原生表达为准。
+
+### 文档目录（`docs/`）
+- `docs/ROADMAP.md` — 当前中文产品边界与 HIG 重构路线图（唯一待办源）。
+- `docs/CLEANUP_TODO.md` — 已砍掉功能（性能探针/基准测试、存档编辑器、应用内日志视图）残留的底层 Core 代码清理清单。
+- `docs/ARCHITECTURE.md` — 应用架构总览。
+- `docs/DOMAINE.md` — 星露谷 Mod / SMAPI / Nexus / 存档领域术语说明。
+- `docs/SOURCES.md` — 外部数据源与解析契约（修改网络请求或外部格式解析器前必读）。
+- `docs/SIGNING.md` — macOS 签名与公证说明。
+- `docs/UPSTREAM_SYNC.md` — 上游同步记录。
+- `docs/archive/` — 历史归档与上游审计文档（仅供查阅历史背景，不作为当前指令）。
+
+---
+
+## 2. 构建、测试与运行
 
 ```bash
+# 快速编译（日常 UI 迭代默认只需跑这一条）
 xcodebuild -project StarHub.xcodeproj -scheme StarHub build
-swift scripts/check-localizations.swift
-./run_tests.sh                           # = DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
-python3 check_standards.py --report      # cliquet conventions Swift
-python3 check_sources.py --offline       # cliquet sources externes (agent : --offline)
+
+# 里程碑 / 合并前完整校验
+./run_tests.sh                           # 等价于 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+python3 check_standards.py --report      # Swift 代码规范棘轮检查
+python3 check_sources.py --offline       # 外部源契约检查（改动 API/URL/请求头时运行）
 ```
 
-- **Toujours `python3`**, jamais `python` (absent du PATH).
-- **`DEVELOPER_DIR` obligatoire** pour tests ; `no such module 'Testing'` ou `StateMacro could not be found` = Command Line Tools, pas régression.
-- `swift build` = Core seulement, ne remplace pas `xcodebuild`. Sans `swift test` → skill `build-app`. CI GitHub (Swift 6.0) = juge.
-- Cliquets : échec seulement si compteur **augmente** ; `--update` explicite, visible au diff, **jamais pour faire taire** ; écart de `check_sources.py` ≠ échec : l'expliquer (skill `check-sources`).
-- Détail : `docs/agents/build-et-cliquets.md` (échec inattendu, avant toucher un cliquet).
-
-### Règle absolue
-**Ne jamais lancer l'app ni prendre de capture depuis un agent.** Vérif GUI déléguée à l'humain ; agents valident par build + tests.
+- **迭代效率**：日常 UI/交互微调只需跑 `xcodebuild` 验证编译通过即可，无需每次都跑耗时的全量 SPM 单测；里程碑提交或合入 `main` 前再跑 `./run_tests.sh`。
+- **拉起应用**：构建成功后可直接通过 `open` 拉起 DerivedData 中的 `StarHub.app` 供用户验收。
+- **环境注意**：始终使用 `python3`；跑 SPM 测试必须通过 `./run_tests.sh`（显式指定 `DEVELOPER_DIR`），避免误用 Command Line Tools 导致 `Testing` / Macro 报错。
 
 ---
 
-## 3. Localisation — RÈGLES STRICTES
+## 3. 本地化规范（String Catalog + Apple HIG）
 
-- **Source de vérité** : les trois fichiers `assets/*.lproj/Localizable.strings`, compilés par Xcode.
-- **Parité obligatoire** : les trois catalogues ont **exactement les mêmes clés** (build valide). Clés via `L10n.swift` (`static let`) ; clé absente → clé brute, pas crash.
-- **Français naturel, pas calqué sur anglais** (libellés, aide, README, CHANGELOG, notes) ; vocabulaire déjà affiché gardé sauf demande ; relire avant release → `docs/agents/redaction-git-release.md`, skill `localization`.
-
----
-
-## 4. Conventions de code — PIÈGES CRITIQUES
-
-### 4.0 Traps détaillés — rappel par sujet (cavemem)
-Rappeler bloc **AVANT** toucher domaine : `caveman mem recall "starhubfr traps <sujet>"` — `swiftui` (SwiftUI/AppKit), `process` (Process, Pipe, fichiers), `concurrence` (caches, threads), `parsing` (manifestes, i18n, Nexus, smapi.io), `build` (release, tests, cliquets), `ui` (listes, sidebar, toggles), `sonde` (parc, HUD, mesure guidée). Hit compact ; `caveman mem recover <handle>` rend original octet pour octet.
-
-### 4.1 Toggle de mods = préfixe point (DEPUIS juillet 2026)
-- Mod désactivé = `Mods/.CJBCheats` (SMAPI ignore dossiers pointés) ; toggle = **rename atomique même-parent**.
-- **`ModItem.folderName` LOGIQUE** (jamais de point : clé registre, profils, timestamps, backups) ; **tout chemin disque** via `physicalFolderName`.
-- `Mods_disabled/` = legacy seulement (migration one-shot + avertissement).
-
-### 4.2 Parsing de manifest.json
-- **Jamais `.allowFragments`** (manifest = objet JSON) ; `.json5Allowed` ; stripper `/* ... */` avant : `rawString.replacingOccurrences(of: "/\\*[\\s\\S]*?\\*/", with: "", options: .regularExpression)`.
-
-### 4.3 UserDefaults — clés centralisées
-- **Toutes clés dans `UDKey.swift`**, jamais littérale ; clé de migration one-shot **retirée à version N+1**.
-
-### 4.4 Appels réseau Nexus
-- **Tous via `NexusRequestBuilder.makeRequest(...)`** (`apiBase`, `gameDomain`, `appName`, headers) ; requêtes **sérielles** (rate limit).
-
-### 4.5 Parsing des uniqueIds SMAPI
-- `Author.ModName` via `Extensions/SmapiUniqueId.swift` (`.smapiModName`, `.smapiAuthor`).
-
-### 4.6 Concurrency / DispatchQueue
-- **`weak self` obligatoire** dans closure passée à `DispatchQueue.global().async`.
-- ViewModel + stores = `@MainActor @Observable` : **pas de `@Published`** ; mutations d'état observé **toujours sur main thread** (cinq `ObservableObject` restants : `docs/agents/README.md`).
-- **Méthode `@MainActor` appelée depuis fil de fond tue l'app** (vérif à l'exécution, invisible au gate et aux tests).
-- Structure partagée entre scans (cache manifests, registre) sous `NSLock` dédié : `scanMods()` concurrent avec lui-même (crash confirmé → `docs/agents/architecture.md`).
-
-### 4.7 `Process()` (sous-processus)
-- Toujours locale `en_US_POSIX` (parsing indépendant de la langue système).
-
-### 4.8 Force-unwrap
-- **Interdit dans `CodeEditorView`**, à éviter partout : `guard let` / `if let`.
-
-### 4.9 Symlink `/tmp` → `/private/tmp` (PIÈGE macOS)
-- `FileManager.enumerator` rend chemins **résolus** : `resolvingSymlinksInPath()` sur `fileURL.path` avant `replacingOccurrences(of: resolvedRoot)`, sinon `private/.X/...`.
-
-### 4.10 `findExistingMod` — group-aware
-- Chercher aussi dans `children` des packs (en-têtes à `uniqueId` vide).
+- **唯一数据源**：`assets/Localizable.xcstrings`（Xcode String Catalog）。不要创建或维护旧的 `assets/*.lproj/Localizable.strings`。
+- **代码引用**：所有文案 key 统一在 `StarHub/Localization/L10n.swift` 中以 `static let` 声明，运行时通过 `localization.L(...)` 读取。
+- **三语同步**：新增或修改任何界面文案时，必须在 `assets/Localizable.xcstrings` 中同步补齐 `zh-Hans`、`en`、`fr` 三种语言。
+- **HIG 文案准则**：
+  - 顶栏分段控件（Segmented Control）保持极短：中文优先 2–3 字（如 `概览 | 冲突 | 快捷键`、`安装备份 | 配置`），英文 1 词，**禁止在分段标签里塞 `(N)` 动态计数**。
+  - 中文与英文均遵循 Apple macOS 系统术语习惯，自然简洁，避免机翻腔与冗长副标题。
 
 ---
 
-## 5. Architecture — points sensibles
+## 4. 核心工程避坑规则（防崩溃 / 防丢数据）
 
-Détail : `docs/agents/architecture.md` (avant toucher VM, scan, registre, cache, install, backups) ; carte : `docs/ARCHITECTURE.md`.
+修改核心逻辑时必须遵守以下经过实锤验证的底线：
 
-### 5.1 `StarHubTHViewModel` = god-object
-- Règle F1-T2 : fonctionnalité neuve dans son store (`Stores/`) ou type pur (`Models/`), jamais VM (taille verrouillée par cliquet).
-
-### 5.2 Registre des mods installés
-- `Stores/InstalledModRegistryStore.swift` ; secours `installedModRegistryBackup` = **mêmes octets** (pas génération précédente).
-
-### 5.3 Cache de manifests (DEPUIS juillet 2026)
-- `ModScanner.manifestCache` sous `manifestCacheLock` ; hit = mtime identique.
-
-### 5.4 Scanner — énumération à deux niveaux
-- Niveau 1 sans `skipsHiddenFiles`, niveau 2 avec ; `relativePath` relatif au **physicalRoot**.
-
-### 5.5 Drag-and-drop install
-- **Garder toujours** `config.json` et `fr.json` d'un mod existant (seule exception : X136). Nouveau mod → désactivé ; update d'un activé → reste activé.
-
-### 5.6 Backups
-- Managers install et config **distincts** ; `restoreBackup` restaure en **désactivé**.
-
----
-
-## 6. UI — contraintes fixes
-
-- **Sidebar** : pas de barre de recherche. « Mod Updates » **toujours visible** (badge caché si 0).
-- **Pages de liste** (`ModListView`, `LogsView`) : `VStack(spacing: 0)` — header fixe + Divider + ScrollView + footer fixe. La liste des mods défile en continu.
-- Bouton textuel lisible à 560 pt **ou** icône seule + infobulle, jamais tronqué (`AdaptiveLabels`) ; rangée trop large → `SplitRow`, `WrapHStack`.
-- Détail (segments, mesure des libellés, splash `NSPanel` et ses deux pièges AppKit) : `docs/agents/ui.md`.
+1. **模组启停与磁盘路径**：
+   - 停用模组通过同父目录原子重命名加点号前缀实现（如 `Mods/.CJBCheats`，SMAPI 会自动忽略）。
+   - `ModItem.folderName` 是**逻辑名**（永不带点，用于注册表、方案、备份键）；**任何实际磁盘路径读写**必须使用 `physicalFolderName`。
+2. **并发与主线程安全**：
+   - ViewModel 与 Stores 均为 `@MainActor @Observable`（不使用 `@Published`），状态变更必须在主线程；**严禁在后台线程调用 `@MainActor` 方法**（仅运行时崩溃）。
+   - `DispatchQueue.global().async` 闭包必须使用 `[weak self]`。
+   - 扫描器共享缓存（`ModScanner.manifestCache` 等）必须受专用 `NSLock` 保护，防止 `scanMods()` 重入崩溃。
+3. **文件与解析安全**：
+   - 解析 `manifest.json` 必须使用 `.json5Allowed`（禁止 `.allowFragments`），且解析前先剥离 `/* ... */` 注释。
+   - macOS `/tmp` → `/private/tmp` 软链陷阱：使用 `FileManager.enumerator` 做路径前缀裁剪前，必须先调用 `resolvingSymlinksInPath()`。
+   - 调用子进程 `Process()` 始终设置 `en_US_POSIX` locale，避免系统语言影响输出解析。
+   - 查找已有模组（`findExistingMod`）必须感知合集包并同时检查 `children`；`CodeEditorView` 中禁止强制解包。
+4. **网络与存储约束**：
+   - 所有 Nexus API 请求必须经由 `NexusRequestBuilder.makeRequest(...)` 且保持串行，遵守限流。
+   - 所有 `UserDefaults` 键统一定义在 `StarHub/App/UDKey.swift`，禁止散落硬编码字符串。
+   - **禁止继续膨胀 `StarHubViewModel`**：新功能与新状态必须放入独立 `Stores/` 或纯 `Models/` 类型。
+   - 更新/覆盖已有模组时必须保留用户原有的 `config.json` 与翻译文件；从安装备份恢复后的模组默认处于停用状态。
 
 ---
 
-## 7. Git & release
+## 5. UI 与 Apple HIG 设计规范
 
-- Travailler sur `main`. **Pousser uniquement sur demande explicite** ; fetch + rebase avant (autres sessions poussent).
-- Commits conventional (`feat:`, `fix:`, `chore:`, `docs:`), trailer nommant **modèle ayant réellement écrit** : `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>` (ou Sonnet, Haiku… selon modèle actif) ; GLM : `Co-Authored-By: GLM 5.3 <noreply@z.ai>`. Vérifier modèle actif (GLM via `glm.sh` affiche `sonnet`/`opus`).
-- `CHANGELOG.md` : Keep a Changelog ; `[Unreleased]` **intégrée à la prochaine release, jamais supprimée**.
-- Release → skill `release`. Détail signature et release : `docs/agents/redaction-git-release.md`.
+本项目追求**原生 macOS 应用质感**（参考 App Store、Finder、系统设置、Xcode），所有新界面与重构必须遵守：
+
+- **优先使用系统原生容器与控件**：
+  - 设置、概览、诊断、存储维护、详情表单统一使用 `Form().formStyle(.grouped)` + `LabeledContent` + `.toggleStyle(.switch)`。
+  - 高密度数据浏览（模组、存档、方案、备份）统一使用原生 `Table`（支持列头排序、右键菜单、双点击/回车进入详情），不再维护冗余的网格卡片视图。
+  - 空状态统一使用原生 `ContentUnavailableView`，弹窗使用原生 `.sheet` / `.confirmationDialog` / `.alert`（保证父窗口原生失活变暗与 `Esc` 关闭）。
+- **克制自定义样式**：
+  - 禁止新增 `BackToTopScrollView`、`PageHeader`、`StandardSection`、`IconTile`、`StateCard`、`.cardSurface()` 等历史自定义外壳；逐步清理存量遗留（见 `ROADMAP.md` `CL-2`）。
+  - 避免滥用 `.pointingHandCursor()`（仅真正超链接使用）和软弃用的 `.foregroundColor()`（统一用 `.foregroundStyle()`）。
+  - 横向滚动条在外接鼠标下若需隐藏，必须显式使用 `.scrollIndicators(.never)`。
+- **导航与顶栏密度**：
+  - 侧边栏保持精简，不放搜索栏；返回按钮（`<`）仅在二级详情页出现。
+  - 顶栏 `.principal` 分段控件不超过 3 项，低频工具收进 `…` 菜单或按需 Sheet，窄窗口合理使用 `.visibilityPriority`。
+  - 顶栏新增图标不要滥用 `.prominentToolbarAction()` 蓝色实心高亮。
+- **本地原生参考库**：设计 macOS Toolbar、Sidebar、Table、Inspector、Settings 或 AppKit 桥接前，可参考 `/Users/jordan_qd/Developer/SwiftUI`（`Cork`、`CodeEdit`、`CotEditor`、`UTM`、`Swift-Craft-Launcher`）。
 
 ---
 
-## 8. Résumé — checklist avant de valider un changement
+## 6. 开发者上下文与推荐 Skills
 
-1. [ ] Le schéma Xcode StarHub compile et `swift scripts/check-localizations.swift` passe.
-2. [ ] `./run_tests.sh` passe.
-3. [ ] Touché un catalogue de l’interface : parité + messages cohérents.
-4. [ ] Chemin disque de mod : `physicalFolderName`.
-5. [ ] Réseau : via `NexusRequestBuilder`.
-6. [ ] Asynchrone : `weak self`, mutations sur main, aucune `@MainActor` depuis fil de fond.
-7. [ ] Nouvelle fonctionnalité : store ou type pur (F1-T2).
-8. [ ] Manifest : pas de `.allowFragments`, strip commentaires.
-9. [ ] Énumération : symlinks résolus avant comparaison.
-10. [ ] Touché URL, chemin d'API, en-tête ou constante de contrat externe : `python3 check_sources.py --offline`, **expliquer** l'écart.
-11. [ ] CHANGELOG à jour si visible par l'utilisateur.
-12. [ ] Pas de lancement d'app ni capture.
-
-<!-- caveman-begin -->
-Respond terse like smart caveman. All technical substance stay. Only fluff die.
-
-Rules:
-- Drop: articles (a/an/the), filler (just/really/basically), pleasantries, hedging
-- Fragments OK. Short synonyms. Technical terms exact. Code unchanged.
-- Pattern: [thing] [action] [reason]. [next step].
-- Not: "Sure! I'd be happy to help you with that."
-- Yes: "Bug in auth middleware. Fix:"
-
-Switch level: /caveman lite|full|ultra|wenyan-lite|wenyan-full|wenyan-ultra
-Stop: "stop caveman" or "normal mode"
-
-Auto-Clarity: drop caveman for security warnings, irreversible actions, user confused. Resume after.
-
-Boundaries: code/commits/PRs written normal.
-<!-- caveman-end -->
-
-
-## Mémoire agent (mise à jour : 2026-11-14)
-
-Contexte global, valable pour tous les projets de David :
-
-- OpenCode est l'agent principal : MCP globaux actifs — context7, deepwiki, chrome-devtools, notion, browse, crawl4ai (14 novembre 2026 : playwright désactivé, doublon de chrome-devtools et browse ; github désactivé, gh CLI connecté en remplacement). Claude Code : 4 MCP (caveman, chrome-devtools, leann-server, rea ; caveman-cloud retiré le 14 novembre 2026) et 12 plugins (plugin playwright désactivé). 25 skills globaux dans ~/.agents/skills (copie dans ~/.claude/skills ; usage dans ce projet : section « Skills à utiliser »). Les conventions de ce projet priment sur les skills génériques.
-- Préférences : travail en français ; recommandations vérifiées (installations, étoiles, réputation de la source, scans de sécurité) avant d'installer un outil ; jamais de secret en clair dans les fichiers de config (variables d'environnement uniquement, syntaxe {env:VAR}) ; diagnostic de la cause avant de corriger.
-- GitHub : compte mrbabilo. Clones locaux : /Volumes/BABILODONNEES/GitHub.
-- Mémoire complète : page Notion « Mémoire agent — OpenCode (David) » — https://app.notion.com/p/4149fa0959e381cd944dfe54e3838b9d
-
-### Ce projet
-- Gestionnaire de mods Stardew Valley (Swift, Swift Package Manager, cible StarHubTHCore, macOS 14+ — cohérent avec Info.plist LSMinimumSystemVersion). 6 suites de tests SPM.
-- Copie locale de StarHubFR (dépôt public github.com/mrbabilo/StarHubFR) — garder les deux noms en tête lors des échanges.
-
-## Skills à utiliser
-
-Noms des skills : OpenCode les lit dans `~/.agents/skills`. Claude Code les voit dans `~/.claude/skills`, sauf `brainstorming`, `writing-plans`, `test-driven-development` et `systematic-debugging`, qu'il appelle `superpowers:<nom>`. « Claude Code seul » marque un skill de plugin absent d'OpenCode. Les règles de ce fichier priment sur celles d'un skill.
-
-- Méthode : `brainstorming` avant une fonction nouvelle, `writing-plans` avant un chantier en plusieurs étapes, `systematic-debugging` avant de corriger un bug, `test-driven-development` pour le code couvert par des tests.
-- Skills du dépôt (`.claude/skills/`, copiés dans `.agents/skills/`) : `build-app` (vérifier un changement Swift, gate scindé), `localization` (ajouter ou modifier un texte affiché), `release` (couper une version), `audit-code` (audit du code fichier par fichier), `audit-ux` (audit ou refonte UX/UI), `caveman-learn` (réduire le coût en jetons d'un agent).
-- `check-sources` : tout changement d'une source externe (API appelée, dump téléchargé, code repris), avec le cliquet `check_sources.py`.
-- `swift-expert` : ingénierie Swift (concurrence, SPM, tests).
-- `swiftui-design-skill` : esthétique des vues SwiftUI, dans les contraintes de la section 6.
+- **工作语言**：简体中文沟通；代码注释与提交信息清晰准确即可。
+- **仓库**：本地路径 `/Users/jordan_qd/Developer/StarHub`，当前重构分支按需开发，仅在明确要求时 `git push`。
+- **推荐按需使用的 Skills**：
+  - **UI / Apple HIG 设计与审查**：`apple-design`、`swiftui-pro`、`xcode-official-skills`、`swiftui-patterns`、`liquid-glass`、`view-refactor`
+  - **macOS AppKit / 窗口与构建调试**：`appkit-interop`、`window-management`、`build-run-debug`、`signing-entitlements`、`packaging-notarization`
+  - **Swift 工程与测试**：`swift-concurrency-pro`、`swift-testing-pro`、`test-triage`
+  - **GitHub 协作**：`github`（通过 `gh` CLI）

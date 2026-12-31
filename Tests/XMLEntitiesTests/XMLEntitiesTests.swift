@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Échappement XML des valeurs de sauvegarde : sans lui, « D&D Farm » produit
 /// un XML invalide et la save disparaît au prochain scan. Audit 2026-08-05,

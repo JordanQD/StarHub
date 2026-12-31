@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct SloDiagnosticSourcesTests {
     private let launch = Date(timeIntervalSince1970: 1_000)

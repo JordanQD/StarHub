@@ -1,10 +1,10 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Locks the contract of `ModManifest.parseNexusId(fromUpdateKeys:)`, the
 /// shared helper used by both `ZipModInfo.init` (zip analysis) and
-/// `StarHubTHViewModel.parseModFolder` (live mod scan). Before this helper
+/// `StarHubViewModel.parseModFolder` (live mod scan). Before this helper
 /// existed the same parsing was duplicated in both places; these tests
 /// guarantee future changes only need to be made once.
 struct ParseNexusIdTests {

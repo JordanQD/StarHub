@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "StarHubTHCore",
+    name: "StarHubCore",
     platforms: [.macOS(.v14)], // matches Info.plist's LSMinimumSystemVersion
     products: [
-        .library(name: "StarHubTHCore", targets: ["StarHubTHCore"]),
+        .library(name: "StarHubCore", targets: ["StarHubCore"]),
     ],
     targets: [
         .target(
-            name: "StarHubTHCore",
+            name: "StarHubCore",
             path: "StarHub",
             sources: [
                 "Models/ModItem.swift",
@@ -503,975 +503,975 @@ let package = Package(
         ),
         .testTarget(
             name: "PureBinarySaveTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/PureBinarySaveTests"
         ),
         .testTarget(
             name: "ModProblemKindsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModProblemKindsTests"
         ),
         .testTarget(
             name: "OnboardingStepTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/OnboardingStepTests"
         ),
         .testTarget(
             name: "SmapiBlacklistTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiBlacklistTests"
         ),
         .testTarget(
             name: "ChangelogExcerptTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ChangelogExcerptTests"
         ),
         .testTarget(
             name: "SaveFingerprintTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SaveFingerprintTests"
         ),
         .testTarget(
             name: "PreservedModDataTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/PreservedModDataTests"
         ),
         .testTarget(
             name: "UpdateTriageTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/UpdateTriageTests",
             exclude: ["Fixtures", "make_triage_fixtures.py"]
         ),
         .testTarget(
             name: "LocalizationStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LocalizationStoreTests"
         ),
         .testTarget(
             name: "AlertStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/AlertStoreTests"
         ),
         .testTarget(
             name: "NavigationStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NavigationStoreTests"
         ),
         .testTarget(
             name: "ScanStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ScanStoreTests"
         ),
         .testTarget(
             name: "ModScannerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModScannerTests"
         ),
         .testTarget(
             name: "ManifestRepairTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestRepairTests"
         ),
         .testTarget(
             name: "DependencyIndexTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DependencyIndexTests"
         ),
         .testTarget(
             name: "TogglePlanTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TogglePlanTests"
         ),
         .testTarget(
             name: "ModDetailStateTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModDetailStateTests"
         ),
         .testTarget(
             name: "ModDetailRefreshTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModDetailRefreshTests"
         ),
         .testTarget(
             name: "NexusModIdentityTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusModIdentityTests"
         ),
         .testTarget(
             name: "NexusMetadataStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusMetadataStoreTests"
         ),
         .testTarget(
             name: "DisabledModsMigrationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DisabledModsMigrationTests"
         ),
         .testTarget(
             name: "FrenchCoveragePassTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/FrenchCoveragePassTests"
         ),
         .testTarget(
             name: "TranslationTargetTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationTargetTests"
         ),
         .testTarget(
             name: "TranslationBatchRunTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationBatchRunTests"
         ),
         .testTarget(
             name: "DepositIdentityTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DepositIdentityTests"
         ),
         .testTarget(
             name: "TranslationPresenceTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationPresenceTests"
         ),
         .testTarget(
             name: "ModListScopingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModListScopingTests"
         ),
         .testTarget(
             name: "InstalledModRegistryStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/InstalledModRegistryStoreTests"
         ),
         .testTarget(
             name: "ProfileApplyJournalTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileApplyJournalTests"
         ),
         .testTarget(
             name: "ProfileActivationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileActivationTests"
         ),
         .testTarget(
             name: "ProfileConfigCaptureTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileConfigCaptureTests"
         ),
         .testTarget(
             name: "ProfileRecoveryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileRecoveryTests"
         ),
         .testTarget(
             name: "ModRootResolverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModRootResolverTests"
         ),
         .testTarget(
             name: "DiscoveryScopingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DiscoveryScopingTests"
         ),
         .testTarget(
             name: "DisabledModsCleanupTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DisabledModsCleanupTests"
         ),
         .testTarget(
             name: "GameLaunchGateTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GameLaunchGateTests"
         ),
         .testTarget(
             name: "ModUpdateSnoozerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModUpdateSnoozerTests"
         ),
         .testTarget(
             name: "ModFolderCollisionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModFolderCollisionTests"
         ),
         .testTarget(
             name: "AffirmedUpdatesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/AffirmedUpdatesTests"
         ),
         .testTarget(
             name: "TranslationWaiverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationWaiverTests"
         ),
         .testTarget(
             name: "ModCatalogTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModCatalogTests"
         ),
         .testTarget(
             name: "TranslationFileStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationFileStoreTests"
         ),
         .testTarget(
             name: "TranslationDocumentTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationDocumentTests"
         ),
         .testTarget(
             name: "TranslationComponentResolverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationComponentResolverTests"
         ),
         .testTarget(
             name: "TranslationTokenCheckTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationTokenCheckTests"
         ),
         .testTarget(
             name: "OrderedJSONWriterTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/OrderedJSONWriterTests"
         ),
         .testTarget(
             name: "KeybindTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/KeybindTests"
         ),
         .testTarget(
             name: "HelpGuideTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/HelpGuideTests"
         ),
         .testTarget(
             name: "ModConfigBackupManagerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModConfigBackupManagerTests"
         ),
         .testTarget(
             name: "ModInstallBackupManagerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModInstallBackupManagerTests"
         ),
         .testTarget(
             name: "ModZipInstallerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModZipInstallerTests"
         ),
         .testTarget(
             name: "UpdateKeySnapshotTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/UpdateKeySnapshotTests"
         ),
         .testTarget(
             name: "UpdateKeyDeltaTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/UpdateKeyDeltaTests"
         ),
         .testTarget(
             name: "KeyRenameMatcherTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/KeyRenameMatcherTests"
         ),
         .testTarget(
             name: "ModUpdateKeyDeltaStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModUpdateKeyDeltaStoreTests"
         ),
         .testTarget(
             name: "RenameReportTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/RenameReportTests"
         ),
         .testTarget(
             name: "LastUpdateAgeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LastUpdateAgeTests"
         ),
         .testTarget(
             name: "ProfileNotesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileNotesTests"
         ),
         .testTarget(
             name: "I18nOutlineTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/I18nOutlineTests"
         ),
         .testTarget(
             name: "I18nDecodingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/I18nDecodingTests"
         ),
         .testTarget(
             name: "TranslationTokenTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationTokenTests"
         ),
         .testTarget(
             name: "TranslationBackupTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationBackupTests"
         ),
         .testTarget(
             name: "DroppedContentTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DroppedContentTests"
         ),
         .testTarget(
             name: "SmapiInstallerLimitsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiInstallerLimitsTests"
         ),
         .testTarget(
             name: "SmapiInstallerInvocationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiInstallerInvocationTests"
         ),
 
         .testTarget(
             name: "ChildProcessEnvironmentTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ChildProcessEnvironmentTests"
         ),
         .testTarget(
             name: "SmapiInstallMarkerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiInstallMarkerTests"
         ),
         .testTarget(
             name: "ModFolderRepairerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModFolderRepairerTests"
         ),
         .testTarget(
             name: "SaveManagerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SaveManagerTests"
         ),
         .testTarget(
             name: "NexusDownloadTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusDownloadTests"
         ),
         .testTarget(
             name: "NexusDownloadQueueTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusDownloadQueueTests"
         ),
         .testTarget(
             name: "NexusRateLimitTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusRateLimitTests"
         ),
         .testTarget(
             name: "ManifestlessInstallerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestlessInstallerTests"
         ),
         .testTarget(
             name: "NexusArchiveNameTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusArchiveNameTests"
         ),
         .testTarget(
             name: "ManifestlessArchiveTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestlessArchiveTests"
         ),
         .testTarget(
             name: "InstalledTranslationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/InstalledTranslationTests"
         ),
         .testTarget(
             name: "NexusModSearchTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusModSearchTests"
         ),
         .testTarget(
             name: "NexusAccountTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusAccountTests"
         ),
         .testTarget(
             name: "NexusQuotaTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusQuotaTests"
         ),
         .testTarget(
             name: "ParseNexusIdTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ParseNexusIdTests"
         ),
         .testTarget(
             name: "ManifestVersionPatcherTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestVersionPatcherTests"
         ),
         .testTarget(
             name: "ModTagTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModTagTests"
         ),
         .testTarget(
             name: "DescriptionBlockTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DescriptionBlockTests"
         ),
         .testTarget(
             name: "CompatibilityNoteTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/CompatibilityNoteTests"
         ),
         .testTarget(
             name: "ContentPatcherConflictsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ContentPatcherConflictsTests"
         ),
         .testTarget(
             name: "ModConflictVerdictsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModConflictVerdictsTests"
         ),
         .testTarget(
             name: "PerformanceOverlapTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/PerformanceOverlapTests"
         ),
         .testTarget(
             name: "BenchmarkTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BenchmarkTests"
         ),
         .testTarget(
             name: "ProbeFilesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProbeFilesTests",
             exclude: ["Fixtures", "make_fixtures.py", "make_gmcm_fixture.py", "make_impact_fixture.py", "make_texture_fixture.py"]
         ),
         .testTarget(
             name: "ModGridCardValuesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModGridCardValuesTests"
         ),
         .testTarget(
             name: "CompatibilityResolutionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/CompatibilityResolutionTests"
         ),
         .testTarget(
             name: "KeyboardShortcutCatalogTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/KeyboardShortcutCatalogTests"
         ),
         .testTarget(
             name: "ModListKeyStepTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModListKeyStepTests"
         ),
         .testTarget(
             name: "ModDetailPagerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModDetailPagerTests"
         ),
         .testTarget(
             name: "UpdateCheckPolicyTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/UpdateCheckPolicyTests"
         ),
         .testTarget(
             name: "AppReleaseCheckTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/AppReleaseCheckTests"
         ),
         .testTarget(
             name: "InstallReportTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/InstallReportTests"
         ),
         .testTarget(
             name: "ModConflictVerdictsStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModConflictVerdictsStoreTests"
         ),
         .testTarget(
             name: "ModDependencyParserTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModDependencyParserTests"
         ),
         .testTarget(
             name: "DependencyTreeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DependencyTreeTests"
         ),
         .testTarget(
             name: "SmapiLogDiagnosticsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiLogDiagnosticsTests"
         ),
         .testTarget(
             name: "TranslationDiffCacheTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationDiffCacheTests"
         ),
         .testTarget(
             name: "NavigationHistoryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NavigationHistoryTests"
         ),
         .testTarget(
             name: "DetailArrivalTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DetailArrivalTests"
         ),
         .testTarget(
             name: "TabChangePlanTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TabChangePlanTests"
         ),
         .testTarget(
             name: "NexusDownloadStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusDownloadStoreTests"
         ),
         .testTarget(
             name: "NexusAccountStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusAccountStoreTests"
         ),
         .testTarget(
             name: "ModUpdateStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModUpdateStoreTests"
         ),
         .testTarget(
             name: "ProfileTranslationStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileTranslationStoreTests"
         ),
         .testTarget(
             name: "TranslationHubStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationHubStoreTests"
         ),
         .testTarget(
             name: "ProfileStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileStoreTests"
         ),
         .testTarget(
             name: "MaintenanceStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/MaintenanceStoreTests"
         ),
         .testTarget(
             name: "DiscoveryStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DiscoveryStoreTests"
         ),
         .testTarget(
             name: "ErrorHistoryStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ErrorHistoryStoreTests"
         ),
         .testTarget(
             name: "SmapiHealthStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiHealthStoreTests"
         ),
         .testTarget(
             name: "LogStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LogStoreTests"
         ),
         .testTarget(
             name: "SmapiHealthFoldTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiHealthFoldTests"
         ),
         .testTarget(
             name: "ModFolderTraversalTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModFolderTraversalTests"
         ),
         .testTarget(
             name: "ModPresenceTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModPresenceTests"
         ),
         .testTarget(
             name: "SloDiagnosticTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SloDiagnosticTests"
         ),
         .testTarget(
             name: "SloDiagnosticStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SloDiagnosticStoreTests"
         ),
         .testTarget(
             name: "MissingDependenciesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/MissingDependenciesTests"
         ),
         .testTarget(
             name: "UpdateCountTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/UpdateCountTests"
         ),
         .testTarget(
             name: "PendingModUpdatesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/PendingModUpdatesTests"
         ),
         .testTarget(
             name: "LogBudgetTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LogBudgetTests"
         ),
         .testTarget(
             name: "LogNoiseTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LogNoiseTests"
         ),
         .testTarget(
             name: "ModErrorHistoryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModErrorHistoryTests"
         ),
         .testTarget(
             name: "DesignSystemTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DesignSystemTests"
         ),
         .testTarget(
             name: "BisectionEvidenceTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BisectionEvidenceTests"
         ),
         .testTarget(
             name: "LogAttributionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LogAttributionTests"
         ),
         .testTarget(
             name: "ManifestJSONTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestJSONTests"
         ),
         .testTarget(
             name: "BisectionSessionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BisectionSessionTests"
         ),
         .testTarget(
             name: "ActivationHistoryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ActivationHistoryTests"
         ),
         .testTarget(
             name: "BisectionSnapshotTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BisectionSnapshotTests"
         ),
         .testTarget(
             name: "ModFocusResolverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModFocusResolverTests"
         ),
         .testTarget(
             name: "SmapiLocalMetadataTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiLocalMetadataTests"
         ),
         .testTarget(
             name: "NexusModStatsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusModStatsTests"
         ),
         .testTarget(
             name: "NexusEndorsementTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusEndorsementTests"
         ),
         .testTarget(
             name: "ModListSelectionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModListSelectionTests"
         ),
         .testTarget(
             name: "ModListFiltersTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModListFiltersTests"
         ),
         .testTarget(
             name: "ModDependencyStatusTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModDependencyStatusTests"
         ),
         .testTarget(
             name: "ModAnomalyTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModAnomalyTests"
         ),
         .testTarget(
             name: "ModlistReportTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModlistReportTests"
         ),
         .testTarget(
             name: "PathoschildCompatibilityListTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/PathoschildCompatibilityListTests"
         ),
         .testTarget(
             name: "PathoschildNexusIndexTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/PathoschildNexusIndexTests"
         ),
         .testTarget(
             name: "ModRemovalPurgeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModRemovalPurgeTests"
         ),
         .testTarget(
             name: "ModTrashSelectionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModTrashSelectionTests"
         ),
         .testTarget(
             name: "ModGroupsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModGroupsTests"
         ),
         .testTarget(
             name: "MaintenanceInventoryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/MaintenanceInventoryTests"
         ),
         .testTarget(
             name: "ModConfigWriteGuardTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModConfigWriteGuardTests"
         ),
         .testTarget(
             name: "ModCompatibilityTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModCompatibilityTests"
         ),
         .testTarget(
             name: "FavoriteResolutionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/FavoriteResolutionTests"
         ),
         .testTarget(
             name: "BlacklistResolutionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BlacklistResolutionTests"
         ),
         .testTarget(
             name: "FolderArchiveTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/FolderArchiveTests"
         ),
         .testTarget(
             name: "ModsFolderSizerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModsFolderSizerTests"
         ),
         .testTarget(
             name: "OSJunkTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/OSJunkTests"
         ),
         .testTarget(
             name: "XMLEntitiesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/XMLEntitiesTests"
         ),
         .testTarget(
             name: "SavesStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SavesStoreTests"
         ),
         .testTarget(
             name: "SaveTreeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SaveTreeTests"
         ),
         .testTarget(
             name: "ModListOrderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModListOrderTests"
         ),
         .testTarget(
             name: "ModItemFlatteningTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModItemFlatteningTests"
         ),
         .testTarget(
             name: "InstalledModRegistryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/InstalledModRegistryTests"
         ),
         .testTarget(
             name: "NexusUpdateConsolidationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusUpdateConsolidationTests"
         ),
         .testTarget(
             name: "NexusInstallIdRecordingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusInstallIdRecordingTests"
         ),
         .testTarget(
             name: "NexusIdentityCandidatesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusIdentityCandidatesTests"
         ),
         .testTarget(
             name: "NexusFallbackCheckTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusFallbackCheckTests"
         ),
         .testTarget(
             name: "SmapiVerdictsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiVerdictsTests"
         ),
         .testTarget(
             name: "NexusIdLearningTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusIdLearningTests"
         ),
         .testTarget(
             name: "CustomAvatarStagingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/CustomAvatarStagingTests"
         ),
         .testTarget(
             name: "NexusResumeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusResumeTests"
         ),
         .testTarget(
             name: "NexusUpdateCheckTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusUpdateCheckTests"
         ),
         .testTarget(
             name: "NexusDownloadFlowTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusDownloadFlowTests"
         ),
         .testTarget(
             name: "NexusCategoryResolverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusCategoryResolverTests"
         ),
         .testTarget(
             name: "ModVersionAnchorTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModVersionAnchorTests"
         ),
         .testTarget(
             name: "ModVersionAnchorRulesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModVersionAnchorRulesTests"
         ),
         .testTarget(
             name: "ModVersionAnchorStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModVersionAnchorStoreTests"
         ),
         .testTarget(
             name: "VersionCompareTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/VersionCompareTests"
         ),
         .testTarget(
             name: "SmapiUpdateClientTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiUpdateClientTests"
         ),
         .testTarget(
             name: "SmapiUpdateRequestTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiUpdateRequestTests"
         ),
         .testTarget(
             name: "ManifestFieldsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestFieldsTests"
         ),
         .testTarget(
             name: "ManifestVersionReaderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ManifestVersionReaderTests"
         ),
         .testTarget(
             name: "SmapiUpdateResponseTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiUpdateResponseTests"
         ),
         .testTarget(
             name: "ConfigJSONTreeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigJSONTreeTests"
         ),
         .testTarget(
             name: "ConfigJSONMergeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigJSONMergeTests"
         ),
         .testTarget(
             name: "ConfigJSONDiffTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigJSONDiffTests"
         ),
         .testTarget(
             name: "ConfigEditorModelTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigEditorModelTests"
         ),
         .testTarget(
             name: "DotNetMetadataTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DotNetMetadataTests"
         ),
         .testTarget(
             name: "HiddenCodeDependenciesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/HiddenCodeDependenciesTests"
         ),
         .testTarget(
             name: "ContentPackConfigSchemaTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ContentPackConfigSchemaTests"
         ),
         .testTarget(
             name: "I18nCoverageTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/I18nCoverageTests"
         ),
         .testTarget(
             name: "SmapiLogParserTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiLogParserTests"
         ),
         .testTarget(
             name: "ContentPatcherPacksTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ContentPatcherPacksTests"
         ),
         .testTarget(
             name: "ConfigMenuCoverageTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigMenuCoverageTests"
         ),
         .testTarget(
             name: "SessionEnvironmentStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SessionEnvironmentStoreTests"
         ),
         .testTarget(
@@ -1480,338 +1480,338 @@ let package = Package(
         ),
         .testTarget(
             name: "LzxdBitstreamTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LzxdBitstreamTests"
         ),
         .testTarget(
             name: "LzxdWindowTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LzxdWindowTests"
         ),
         .testTarget(
             name: "LzxdTreeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LzxdTreeTests"
         ),
         .testTarget(
             name: "LzxdDecoderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LzxdDecoderTests"
         ),
         .testTarget(
             name: "XnbStringDictionaryReaderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/XnbStringDictionaryReaderTests"
         ),
         .testTarget(
             name: "XnbOracleTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/XnbOracleTests"
         ),
         .testTarget(
             name: "GlossaryBuilderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GlossaryBuilderTests"
         ),
         .testTarget(
             name: "OllamaCapabilitiesTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/OllamaCapabilitiesTests"
         ),
         .testTarget(
             name: "LocalModelAdvisorTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LocalModelAdvisorTests"
         ),
         .testTarget(
             name: "GlossaryMatchingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GlossaryMatchingTests"
         ),
         .testTarget(
             name: "GlossaryStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GlossaryStoreTests"
         ),
         .testTarget(
             name: "TranslationBaselineTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationBaselineTests"
         ),
         .testTarget(
             name: "TranslationBatchPlannerTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationBatchPlannerTests"
         ),
         .testTarget(
             name: "LocalLLMEndpointTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LocalLLMEndpointTests"
         ),
         .testTarget(
             name: "LocalLLMClientTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/LocalLLMClientTests"
         ),
         .testTarget(
             name: "TranslationLotTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationLotTests"
         ),
         .testTarget(
             name: "TranslationLotMergeTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationLotMergeTests"
         ),
         .testTarget(
             name: "TranslationLotArchiveTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationLotArchiveTests"
         ),
         .testTarget(
             name: "BackupBrowserTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BackupBrowserTests"
         ),
         .testTarget(
             name: "ProfileFactoryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileFactoryTests"
         ),
         .testTarget(
             name: "ArchiveListingTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ArchiveListingTests"
         ),
         .testTarget(
             name: "DownloadProgressTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DownloadProgressTests"
         ),
         .testTarget(
             name: "TranslationCoverageCacheTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationCoverageCacheTests"
         ),
         .testTarget(
             name: "ProfileTranslationCoverageTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileTranslationCoverageTests"
         ),
         .testTarget(
             name: "TranslationWorklistTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationWorklistTests"
         ),
         .testTarget(
             name: "ConfigBackupBrowserTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigBackupBrowserTests"
         ),
         .testTarget(
             name: "ProfileDiagnosticsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileDiagnosticsTests"
         ),
         .testTarget(
             name: "ProfileApplyPlanTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileApplyPlanTests"
         ),
         .testTarget(
             name: "SmapiVersionEvidenceTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SmapiVersionEvidenceTests"
         ),
         .testTarget(
             name: "RequestEpochTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/RequestEpochTests"
         ),
         .testTarget(
             name: "ModPlatformWarningsTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModPlatformWarningsTests"
         ),
         .testTarget(
             name: "ModFolderRenameTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModFolderRenameTests"
         ),
         .testTarget(
             name: "ModFolderBulkMoveTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModFolderBulkMoveTests"
         ),
         .testTarget(
             name: "ModTrashTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ModTrashTests"
         ),
         .testTarget(
             name: "SettingsSectionOrderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SettingsSectionOrderTests"
         ),
         .testTarget(
             name: "NexusArchiveStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/NexusArchiveStoreTests"
         ),
         .testTarget(
             name: "ConfigLabelResolverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigLabelResolverTests"
         ),
         .testTarget(
             name: "FileRecoveryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/FileRecoveryTests"
         ),
         .testTarget(
             name: "TranslationRecoveryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationRecoveryTests"
         ),
         .testTarget(
             name: "FolderDigestTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/FolderDigestTests"
         ),
         .testTarget(
             name: "DeepLLiveTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DeepLLiveTests"
         ),
         .testTarget(
             name: "TranslationFragmentTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationFragmentTests"
         ),
         .testTarget(
             name: "DeepLDesktopTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DeepLDesktopTests"
         ),
         .testTarget(
             name: "KeychainSecretTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/KeychainSecretTests"
         ),
         .testTarget(
             name: "TranslationEngineTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TranslationEngineTests"
         ),
         .testTarget(
             name: "DeepLClientTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DeepLClientTests"
         ),
         .testTarget(
             name: "TokenShieldTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/TokenShieldTests"
         ),
         .testTarget(
             name: "ProfileConfigStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ProfileConfigStoreTests"
         ),
         .testTarget(
             name: "HomeAttentionTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/HomeAttentionTests"
         ),
         .testTarget(
             name: "SaveFarmerPaletteTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SaveFarmerPaletteTests"
         ),
         .testTarget(
             name: "SaveFarmNameResolverTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SaveFarmNameResolverTests"
         ),
         .testTarget(
             name: "HealthIssueTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/HealthIssueTests"
         ),
         .testTarget(
             name: "BugReportLinkTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BugReportLinkTests"
         ),
         .testTarget(
             name: "ConfigSecretFieldTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigSecretFieldTests"
         ),
         .testTarget(
             name: "ConfigRestoreWhileRunningTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigRestoreWhileRunningTests"
         ),
         .testTarget(
             name: "ConfigBackupSoleCopyTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/ConfigBackupSoleCopyTests"
         ),
         .testTarget(
             name: "BackupRetentionSummaryTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/BackupRetentionSummaryTests"
         ),
         .testTarget(
             name: "SidebarOrderTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SidebarOrderTests"
         ),
         .testTarget(
             name: "CommandPaletteSearchTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/CommandPaletteSearchTests"
         ),
         .testTarget(
             name: "FolderRescanPolicyTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/FolderRescanPolicyTests"
         ),
         .testTarget(
             name: "AppSupportMigrationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/AppSupportMigrationTests"
         ),
         .testTarget(
             name: "DefaultsMigrationTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/DefaultsMigrationTests"
         ),
         .testTarget(
             name: "SteamLoginUsersTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/SteamLoginUsersTests"
         ),
         .testTarget(
             name: "GameDirLocatorTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GameDirLocatorTests"
         ),
         .testTarget(
             name: "GameEnvironmentStoreTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GameEnvironmentStoreTests"
         ),
         .testTarget(
             name: "GuidedPilotTests",
-            dependencies: ["StarHubTHCore"],
+            dependencies: ["StarHubCore"],
             path: "Tests/GuidedPilotTests"
         ),
     ],
     // ⚠️ Le bump en tools-version 6.0 bascule **toutes** les cibles en mode
     // Swift 6 par défaut : les ~30 cibles de test comprises. Ce plancher
-    // explicite les garde en v5 ; seule `StarHubTHCore` monte, par son
+    // explicite les garde en v5 ; seule `StarHubCore` monte, par son
     // `swiftSettings` (P5-L5).
     swiftLanguageModes: [.v5]
 )

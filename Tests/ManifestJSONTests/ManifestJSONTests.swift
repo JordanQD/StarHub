@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ManifestJSONTests {
     /// Le manifeste réel de « Susan of Emerald Farm » (Nexus 45990), refusé à

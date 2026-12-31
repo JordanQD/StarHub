@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T11 — l'installateur applique le plan du tri dans la branche
 /// `.overwriteWithBackup` : fantômes non remis, retouches et fichiers

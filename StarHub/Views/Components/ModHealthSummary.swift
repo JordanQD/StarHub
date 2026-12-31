@@ -7,7 +7,7 @@ import SwiftUI
 /// Chaque signal est lu par l'accesseur de la section qu'il résume, avec le
 /// même argument (`live` ou `mod`) — voir `ModHealthChecklist`.
 struct ModHealthSummary: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var keybindScanService: KeybindScanService
     /// Le mod de la fiche (dossier logique) et sa version vivante du scan.
@@ -16,7 +16,7 @@ struct ModHealthSummary: View {
     let onSelect: (ModHealthChecklist.Check) -> Void
     @AppStorage(UDKey.dismissedPerformanceOverlaps) private var dismissedOverlapsRaw = ""
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, mod: ModItem, live: ModItem,
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, mod: ModItem, live: ModItem,
          onSelect: @escaping (ModHealthChecklist.Check) -> Void) {
         self.viewModel = viewModel
         self.localization = localization
@@ -51,20 +51,23 @@ struct ModHealthSummary: View {
         let unmeasured = entries.filter { $0.status == .unmeasured }.count
         VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
             HStack(alignment: .top, spacing: AppDesign.Spacing.md) {
-                IconTile(icon: Self.icon(verdict.status), tint: Self.tint(verdict.status))
+                Image(systemName: Self.icon(verdict.status))
+                    .font(.title3)
+                    .foregroundStyle(Self.tint(verdict.status))
+                    .frame(width: 24, alignment: .center)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verdict.attention > 0
                          ? String(format: localization.L(L10n.ModHealth.titleAttention), verdict.attention)
                          : localization.L(L10n.ModHealth.titleOk))
-                        .font(AppDesign.Font.headline(.semibold))
+                        .font(.headline)
                     Text(localization.L(verdict.attention > 0 ? L10n.ModHealth.subtitleAttention
                                                               : L10n.ModHealth.subtitleOk))
-                        .font(AppDesign.Font.footnote)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if unmeasured > 0 {
                         Text(String(format: localization.L(L10n.ModHealth.unmeasuredNote), unmeasured))
-                            .font(AppDesign.Font.footnote)
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -75,8 +78,11 @@ struct ModHealthSummary: View {
                 ForEach(entries, id: \.check) { row($0) }
             }
         }
+        .padding(AppDesign.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
+            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75))
     }
 
     @ViewBuilder
@@ -109,8 +115,7 @@ struct ModHealthSummary: View {
 
         if entry.status.needsAttention {
             Button { onSelect(entry.check) } label: { content }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
+                .buttonStyle(.plain)
                 .helpIfPresent(hint(entry))
         } else {
             content.helpIfPresent(hint(entry))

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Retrouver le mod visé par une demande de mise au point. Deux origines aux
 /// requêtes, et elles ne parlent pas la même langue : la recherche guidée tient

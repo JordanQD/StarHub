@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct StardropiumMemoryTests {
     private let first = "[14:44:16 INFO  Stardropium] [Morning Memory Optimizer (Background)] RAM: 655 MB -> 660 MB (Managed Heap: 3445 MB -> 3444 MB, 0 cached textures purged/bounded)."

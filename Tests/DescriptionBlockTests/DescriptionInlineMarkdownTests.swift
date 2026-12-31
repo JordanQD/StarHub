@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les cas viennent de descriptions Nexus réelles du cache (2026-10-02), passées
 /// dans le vrai `DescriptionBlockParser` puis rendues comme `MarkdownText`.

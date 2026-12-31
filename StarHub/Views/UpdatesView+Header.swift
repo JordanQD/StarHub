@@ -55,7 +55,6 @@ struct UpdateSectionDisclosure<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .focusRing(cornerRadius: 4)
             .clickableCursor()
 
             if isExpanded {
@@ -66,7 +65,7 @@ struct UpdateSectionDisclosure<Content: View>: View {
 }
 
 struct UpdateCheckButton: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @State private var hovered = false
 

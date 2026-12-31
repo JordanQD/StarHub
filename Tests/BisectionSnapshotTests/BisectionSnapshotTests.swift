@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct BisectionSnapshotTests {
     /// Un dossier temporaire **par test**, passé en paramètre au store.

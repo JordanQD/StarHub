@@ -24,9 +24,8 @@ struct TranslationFocusControls: View {
                       systemImage: focusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
             }
             .help(localization.L(L10n.Mods.translationFocusHint))
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
-            .pointingHandCursor()
             if focusMode {
                 // Échap : sortir du focus. Une feuille ouverte garde la
                 // priorité du `.cancelAction` — elle se ferme d'abord. Le
@@ -46,9 +45,8 @@ struct TranslationFocusControls: View {
                       systemImage: "arrow.up.left.and.arrow.down.right.circle")
             }
             .help(localization.L(L10n.Mods.translationFullscreenHint))
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
-            .pointingHandCursor()
         }
         .labelStyle(.iconOnly)
         .fixedSize()

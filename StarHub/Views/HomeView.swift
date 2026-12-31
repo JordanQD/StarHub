@@ -14,7 +14,7 @@ private struct LaunchPillSegmentStyle: ButtonStyle {
 /// mode-aware icon & split launch capsule, 4 quick-status tiles, and an
 /// official Steam-icon achievement wall read from local save XMLs.
 struct HomeView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var smapiInstaller: SmapiInstaller
     @ObservedObject private var bisection: BisectionRunner
@@ -49,7 +49,7 @@ struct HomeView: View {
     private static let backdropHeight: CGFloat = 420
     private static let backdropUpwardOffset: CGFloat = -34
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>) {
         self.localization = localization
         self.viewModel = viewModel
         self.smapiInstaller = viewModel.smapiInstaller
@@ -71,7 +71,6 @@ struct HomeView: View {
                         .padding(.top, 224)
 
                     InterruptedOperationsNotice(viewModel: viewModel, localization: localization, bisection: bisection)
-                    HomeProbeUpdateNotice(viewModel: viewModel, localization: localization)
 
                     attentionStrip
 
@@ -308,8 +307,6 @@ struct HomeView: View {
                     .contentShape(.rect)
             }
             .buttonStyle(LaunchPillSegmentStyle())
-            .pointingHandCursor()
-            .focusRing(cornerRadius: FocusRing.capsule, inset: true)
 
             Rectangle()
                 .fill(UpdatePillStyle.divider)
@@ -377,7 +374,6 @@ struct HomeView: View {
         .buttonStyle(LaunchPillSegmentStyle())
         .menuIndicator(.hidden)
         .fixedSize()
-        .focusRing(cornerRadius: FocusRing.capsule, inset: true)
         .help(localization.L(L10n.Settings.defaultLaunchMode))
     }
 
@@ -399,7 +395,17 @@ struct HomeView: View {
                     tint: counter.level == .attention ? tint(for: counter.kind) : nil,
                     tab: counter.tab,
                     currentTab: $currentTab,
-                    onOpen: counter.kind == .alerts ? { viewModel.navigationStore.alertsSegment = .alerts } : nil
+                    onOpen: {
+                        switch counter.kind {
+                        case .alerts:
+                            viewModel.navigationStore.diagnosticsSegment = .health
+                        case .quarantine:
+                            viewModel.navigationStore.diagnosticsSegment = .health
+                            viewModel.navigationStore.showsQuarantineSheet = true
+                        case .library, .updates:
+                            break
+                        }
+                    }
                 )
             }
         }
@@ -492,9 +498,7 @@ private struct AttentionCounterTile: View {
             )
         }
         .buttonStyle(.plain)
-        .pointingHandCursor()
         .onHover { isHovered = $0 }
-        .focusRing(cornerRadius: 14)
         .accessibilityLabel(label)
         .accessibilityValue("\(value)")
     }
@@ -523,7 +527,7 @@ struct CoreToolRow: View {
                     case .notInstalled:
                         Text(installCommand)
                             .font(AppDesign.Font.iconXS)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .font(AppDesign.Font.footnote)
@@ -532,13 +536,13 @@ struct CoreToolRow: View {
             switch status {
             case .enabledAndInstalled:
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(AppDesign.Color.success)
+                    .foregroundStyle(AppDesign.Color.success)
             case .installedButDisabled:
                 Image(systemName: "minus.circle.fill")
-                    .foregroundColor(AppDesign.Color.warning)
+                    .foregroundStyle(AppDesign.Color.warning)
             case .notInstalled:
                 Image(systemName: AppDesign.Status.error.symbol)
-                    .foregroundColor(AppDesign.Color.error.opacity(0.6))
+                    .foregroundStyle(AppDesign.Color.error.opacity(0.6))
             }
         }
         .padding(.vertical, AppDesign.Spacing.xs)

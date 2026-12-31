@@ -4,7 +4,7 @@ import SwiftUI
 /// Uses collapsible `UpdateSectionDisclosure` groups, native `ContentUnavailableView`
 /// states, toolbar-driven actions (Plan / Export / Rescan), and live search filtering.
 struct KeybindReportSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var service: KeybindScanService
     @Binding var currentTab: SidebarDestination
@@ -12,7 +12,7 @@ struct KeybindReportSection: View {
     var searchText: String = ""
     var onClearSearch: () -> Void = {}
 
-    init(vm: StarHubTHViewModel,
+    init(vm: StarHubViewModel,
          localization: LocalizationStore,
          currentTab: Binding<SidebarDestination>,
          showsPlan: Binding<Bool>,
@@ -112,74 +112,73 @@ struct KeybindReportSection: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                BackToTopScrollView(localization) {
-                    LazyVStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
-                        if !isSearching && report.problemCount == 0
-                            && report.unrecognized.isEmpty && report.subsetOverlaps.isEmpty {
-                            HStack(spacing: AppDesign.Spacing.sm) {
+                Form {
+                    if !isSearching && report.problemCount == 0
+                        && report.unrecognized.isEmpty && report.subsetOverlaps.isEmpty {
+                        Section {
+                            HStack(spacing: AppDesign.Spacing.md) {
                                 Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: 22))
                                     .foregroundStyle(AppDesign.Color.success)
                                 Text(localization.L(L10n.Keybinds.empty))
-                                    .font(AppDesign.Font.body(.medium))
+                                    .font(.body.weight(.medium))
                                 Spacer()
                             }
-                            .padding(.horizontal, AppDesign.Spacing.md)
-                            .padding(.vertical, AppDesign.Spacing.sm)
-                            .background(AppDesign.Color.success.opacity(0.08),
-                                        in: RoundedRectangle(cornerRadius: AppDesign.Radius.md))
-                        }
-
-                        if !collisions.isEmpty {
-                            collisionsGroup(collisions, key: "collisions",
-                                            header: L10n.Keybinds.collisionsHeader,
-                                            icon: KeybindConflictStyle.glyph,
-                                            tint: KeybindConflictStyle.color(.mods))
-                                .id("collisions")
-                        }
-                        if !gamepadCollisions.isEmpty {
-                            collisionsGroup(gamepadCollisions, key: "gamepad",
-                                            header: report.gamepadOff ? L10n.Keybinds.gamepadOffHeader
-                                                : L10n.Keybinds.gamepadHeader,
-                                            icon: "gamecontroller",
-                                            tint: KeybindConflictStyle.color(.mods))
-                                .id("gamepad")
-                        }
-                        if !gameConflicts.isEmpty {
-                            gameConflictsGroup(gameConflicts, caveatKey: report.gameControlsSource.caveatKey)
-                                .id("game")
-                        }
-                        if !unrecognized.isEmpty {
-                            unrecognizedGroup(unrecognized)
-                                .id("unrecognized")
-                        }
-                        if !subsetOverlaps.isEmpty {
-                            subsetOverlapsGroup(subsetOverlaps)
-                        }
-                        if !latentCollisions.isEmpty {
-                            latentCollisionsGroup(latentCollisions)
-                        }
-
-                        if !report.settings.isEmpty {
-                            if !isSearching {
-                                KeybindKeyboardGroup(localization: localization,
-                                                     settings: report.settings,
-                                                     isExpanded: expansion("keyboard", defaultOpen: true),
-                                                     openConfig: { openConfig($0, $1) })
-                            }
-                            KeybindOverviewGroup(localization: localization,
-                                                 bindings: report.settings,
-                                                 isExpanded: expansion("overview", defaultOpen: false),
-                                                 externalQuery: trimmedQuery,
-                                                 openConfig: { openConfig($0, $1) })
-                        }
-
-                        if !isSearching {
-                            KeybindExclusionNotes(report: report, localization: localization)
+                            .padding(.vertical, 2)
                         }
                     }
-                    .padding(AppDesign.Spacing.xl)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if !collisions.isEmpty {
+                        collisionsGroup(collisions, key: "collisions",
+                                        header: L10n.Keybinds.collisionsHeader,
+                                        icon: KeybindConflictStyle.glyph,
+                                        tint: KeybindConflictStyle.color(.mods))
+                            .id("collisions")
+                    }
+                    if !gamepadCollisions.isEmpty {
+                        collisionsGroup(gamepadCollisions, key: "gamepad",
+                                        header: report.gamepadOff ? L10n.Keybinds.gamepadOffHeader
+                                            : L10n.Keybinds.gamepadHeader,
+                                        icon: "gamecontroller",
+                                        tint: KeybindConflictStyle.color(.mods))
+                            .id("gamepad")
+                    }
+                    if !gameConflicts.isEmpty {
+                        gameConflictsGroup(gameConflicts, caveatKey: report.gameControlsSource.caveatKey)
+                            .id("game")
+                    }
+                    if !unrecognized.isEmpty {
+                        unrecognizedGroup(unrecognized)
+                            .id("unrecognized")
+                    }
+                    if !subsetOverlaps.isEmpty {
+                        subsetOverlapsGroup(subsetOverlaps)
+                    }
+                    if !latentCollisions.isEmpty {
+                        latentCollisionsGroup(latentCollisions)
+                    }
+
+                    if !report.settings.isEmpty {
+                        if !isSearching {
+                            KeybindKeyboardGroup(localization: localization,
+                                                 settings: report.settings,
+                                                 isExpanded: expansion("keyboard", defaultOpen: true),
+                                                 openConfig: { openConfig($0, $1) })
+                        }
+                        KeybindOverviewGroup(localization: localization,
+                                             bindings: report.settings,
+                                             isExpanded: expansion("overview", defaultOpen: false),
+                                             externalQuery: trimmedQuery,
+                                             openConfig: { openConfig($0, $1) })
+                    }
+
+                    if !isSearching {
+                        KeybindExclusionNotes(report: report, localization: localization)
+                    }
                 }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .background(AppDesign.Color.windowBg)
             }
         }
     }
@@ -272,7 +271,30 @@ struct KeybindReportSection: View {
         }
     }
 
-    // MARK: - Disclosure Groups
+    // MARK: - Collapsible Form Sections
+
+    private func collapsibleSectionHeader(title: String,
+                                          icon: String,
+                                          tint: Color,
+                                          isExpanded: Binding<Bool>) -> some View {
+        Button {
+            withMotion(.snappy) { isExpanded.wrappedValue.toggle() }
+        } label: {
+            HStack(spacing: AppDesign.Spacing.xs) {
+                Image(systemName: isExpanded.wrappedValue ? "chevron.down" : "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 12)
+                Image(systemName: icon)
+                    .foregroundStyle(tint)
+                Text(title)
+                    .foregroundStyle(.primary)
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
 
     private func collisionsGroup(_ collisions: [KeybindScanner.KeybindCollision],
                                  key: String,
@@ -280,11 +302,9 @@ struct KeybindReportSection: View {
                                  icon: String,
                                  tint: Color) -> some View {
         let title = String(format: localization.L(header), collisions.count)
-        return UpdateSectionDisclosure(title: title,
-                                       icon: icon,
-                                       iconTint: tint,
-                                       isExpanded: expansion(key, defaultOpen: collisions.count <= Self.autoExpandThreshold)) {
-            LazyVStack(alignment: .leading, spacing: 0) {
+        let isExpanded = expansion(key, defaultOpen: collisions.count <= Self.autoExpandThreshold)
+        return Section {
+            if isExpanded.wrappedValue {
                 ForEach(collisions, id: \.combo) { collision in
                     VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
                         KeybindKeyChip(text: collision.combo.display)
@@ -292,24 +312,19 @@ struct KeybindReportSection: View {
                             groupedUseLine(use)
                         }
                     }
-                    .padding(.vertical, AppDesign.Spacing.xs)
-                    .overlay(alignment: .bottom) { Divider() }
+                    .padding(.vertical, 2)
                 }
             }
+        } header: {
+            collapsibleSectionHeader(title: title, icon: icon, tint: tint, isExpanded: isExpanded)
         }
     }
 
     private func subsetOverlapsGroup(_ overlaps: [KeybindScanner.SubsetOverlap]) -> some View {
         let title = String(format: localization.L(L10n.Keybinds.subsetsHeader), overlaps.count)
-        return UpdateSectionDisclosure(title: title,
-                                       icon: AppDesign.Status.info.symbol,
-                                       iconTint: AppDesign.Color.info,
-                                       isExpanded: expansion("subsets", defaultOpen: overlaps.count <= Self.autoExpandThreshold)) {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-                Text(localization.L(L10n.Keybinds.subsetsHint))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, AppDesign.Spacing.xs)
+        let isExpanded = expansion("subsets", defaultOpen: overlaps.count <= Self.autoExpandThreshold)
+        return Section {
+            if isExpanded.wrappedValue {
                 ForEach(overlaps, id: \.self) { overlap in
                     VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
                         HStack(spacing: AppDesign.Spacing.xs) {
@@ -321,20 +336,28 @@ struct KeybindReportSection: View {
                             groupedUseLine(use)
                         }
                     }
-                    .padding(.vertical, AppDesign.Spacing.xs)
-                    .overlay(alignment: .bottom) { Divider() }
+                    .padding(.vertical, 2)
                 }
+            }
+        } header: {
+            collapsibleSectionHeader(title: title,
+                                     icon: AppDesign.Status.info.symbol,
+                                     tint: AppDesign.Color.info,
+                                     isExpanded: isExpanded)
+        } footer: {
+            if isExpanded.wrappedValue {
+                Text(localization.L(L10n.Keybinds.subsetsHint))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
     }
 
     private func latentCollisionsGroup(_ collisions: [KeybindScanner.KeybindCollision]) -> some View {
         let title = String(format: localization.L(L10n.Keybinds.latentHeader), collisions.count)
-        return UpdateSectionDisclosure(title: title,
-                                       icon: "pause.circle",
-                                       iconTint: .secondary,
-                                       isExpanded: expansion("latent", defaultOpen: false)) {
-            LazyVStack(alignment: .leading, spacing: 0) {
+        let isExpanded = expansion("latent", defaultOpen: false)
+        return Section {
+            if isExpanded.wrappedValue {
                 ForEach(collisions, id: \.combo) { collision in
                     VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
                         KeybindKeyChip(text: collision.combo.display)
@@ -342,74 +365,79 @@ struct KeybindReportSection: View {
                             groupedUseLine(use)
                         }
                     }
-                    .padding(.vertical, AppDesign.Spacing.xs)
-                    .overlay(alignment: .bottom) { Divider() }
+                    .padding(.vertical, 2)
                 }
             }
+        } header: {
+            collapsibleSectionHeader(title: title,
+                                     icon: "pause.circle",
+                                     tint: .secondary,
+                                     isExpanded: isExpanded)
         }
     }
 
     private func gameConflictsGroup(_ conflicts: [KeybindScanner.GameControlConflict],
                                     caveatKey: String) -> some View {
         let title = String(format: localization.L(L10n.Keybinds.gameHeader), conflicts.count)
-        return UpdateSectionDisclosure(title: title,
-                                       icon: KeybindConflictStyle.glyph,
-                                       iconTint: KeybindConflictStyle.color(.game),
-                                       isExpanded: expansion("game", defaultOpen: conflicts.count <= Self.autoExpandThreshold)) {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-                Text(localization.L(caveatKey))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, AppDesign.Spacing.xs)
+        let isExpanded = expansion("game", defaultOpen: conflicts.count <= Self.autoExpandThreshold)
+        return Section {
+            if isExpanded.wrappedValue {
                 ForEach(conflicts, id: \.control.name) { conflict in
                     VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
                         HStack(spacing: AppDesign.Spacing.xs) {
                             ForEach(Array(conflict.control.buttons.enumerated()), id: \.offset) { index, button in
                                 if index > 0 {
                                     Text("/")
-                                        .font(AppDesign.Font.caption)
+                                        .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
                                 KeybindKeyChip(text: button)
                             }
                             Text(conflict.control.name)
-                                .font(AppDesign.Font.footnote)
+                                .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(KeybindScanner.groupedUses(conflict.uses)) { use in
                             groupedUseLine(use)
                         }
                     }
-                    .padding(.vertical, AppDesign.Spacing.xs)
-                    .overlay(alignment: .bottom) { Divider() }
+                    .padding(.vertical, 2)
                 }
+            }
+        } header: {
+            collapsibleSectionHeader(title: title,
+                                     icon: KeybindConflictStyle.glyph,
+                                     tint: KeybindConflictStyle.color(.game),
+                                     isExpanded: isExpanded)
+        } footer: {
+            if isExpanded.wrappedValue {
+                Text(localization.L(caveatKey))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
     }
 
     private func unrecognizedGroup(_ items: [KeybindScanner.UnrecognizedKeybind]) -> some View {
         let title = String(format: localization.L(L10n.Keybinds.unrecognizedHeader), items.count)
-        return UpdateSectionDisclosure(title: title,
-                                       icon: "questionmark.circle",
-                                       iconTint: AppDesign.Color.warning,
-                                       isExpanded: expansion("unrecognized", defaultOpen: items.count <= Self.autoExpandThreshold)) {
-            LazyVStack(alignment: .leading, spacing: 0) {
+        let isExpanded = expansion("unrecognized", defaultOpen: items.count <= Self.autoExpandThreshold)
+        return Section {
+            if isExpanded.wrappedValue {
                 ForEach(items, id: \.self) { u in
                     HStack(spacing: AppDesign.Spacing.sm) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(u.modName)
-                                .font(AppDesign.Font.caption(.medium))
+                                .font(.body.weight(.medium))
                                 .lineLimit(1).truncationMode(.tail)
                             Text("\(u.keyPath.joined(separator: ".")) = \(u.raw)")
-                                .font(AppDesign.Font.monoFootnote)
+                                .font(.caption.monospaced())
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1).truncationMode(.middle)
                         }
                         Spacer(minLength: AppDesign.Spacing.sm)
                         configButton(modID: u.modID, keyPath: u.keyPath)
                     }
-                    .padding(.vertical, AppDesign.Spacing.xs)
-                    .overlay(alignment: .bottom) { Divider() }
+                    .padding(.vertical, 2)
                     .contextMenu {
                         Button(localization.L(L10n.Settings.configModSettings)) {
                             openConfig(u.modID, u.keyPath)
@@ -420,6 +448,11 @@ struct KeybindReportSection: View {
                     }
                 }
             }
+        } header: {
+            collapsibleSectionHeader(title: title,
+                                     icon: "questionmark.circle",
+                                     tint: AppDesign.Color.warning,
+                                     isExpanded: isExpanded)
         }
     }
 }

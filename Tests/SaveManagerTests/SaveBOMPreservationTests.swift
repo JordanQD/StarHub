@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **Stardew écrit ses sauvegardes avec une marque d'ordre des octets.**
 ///

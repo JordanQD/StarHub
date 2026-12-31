@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeSessionsIndexTests {
     private let directory = FileManager.default.temporaryDirectory

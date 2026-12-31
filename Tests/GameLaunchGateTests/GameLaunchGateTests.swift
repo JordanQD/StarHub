@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R2bis — le bouton de lancement ne doit jamais créer une seconde instance
 /// du jeu. Deux couches : le garde « jeu déjà en cours » (le VM interroge
@@ -15,7 +15,7 @@ import Foundation
         let repository = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let source = try String(contentsOf: repository.appendingPathComponent(
-            "StarHub/App/StarHubTHViewModel.swift"), encoding: .utf8)
+            "StarHub/App/StarHubViewModel.swift"), encoding: .utf8)
         // isGameRunning() is called by view bodies and resets this gate.
         // Observing that mutation continually invalidates those same views.
         #expect(source.contains("@ObservationIgnored private var launchGate = GameLaunchGate()"))

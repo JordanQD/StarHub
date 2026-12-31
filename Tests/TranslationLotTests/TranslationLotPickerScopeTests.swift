@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct TranslationLotPickerScopeTests {
     private func mod(_ name: String, folderName: String) -> ModItem {

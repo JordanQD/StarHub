@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// D2-T3 §6 — les deux formes relevées dans le vrai journal (spec §2,
 /// textes exacts du 2026-10-06). Le nom du mod vient du crochet de source

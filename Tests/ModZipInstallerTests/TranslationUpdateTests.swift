@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Une mise à jour apporte le `fr.json` de l'auteur alors qu'une traduction
 /// locale existe (2026-10-03) : comparer, puis garder, prendre ou fusionner.

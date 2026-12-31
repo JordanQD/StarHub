@@ -1,97 +1,78 @@
 import SwiftUI
 
-/// « Diagnostic & Performances » : Santé · Journal · Performances.
-/// Segmented control and per-tab actions live in the native window `.toolbar`;
-/// secondary tabs stay mounted after first visit so filters, scroll position,
-/// and performance comparison selections survive tab switches.
+/// Streamlined Diagnostics hub with 3 flat native segments (no nested segmented controls):
+/// Overview & Alerts · Mod Conflicts · Keybinds.
+/// Raw SMAPI logs open directly in macOS Console.app; Bisection and Quarantine open on-demand as sheets.
 struct DiagnosticsView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
-    @State private var performance = ProbePerformanceStore()
-    @State private var environment = SessionEnvironmentStore()
-    @State private var sloDiagnostic: SloDiagnosticSessionStore
-    @State private var stardropiumDiagnostic: SloDiagnosticSessionStore
-    @State private var mounted: Set<DiagnosticsSegment>
+    @Binding var currentTab: SidebarDestination
 
-    // Journal toolbar state
-    @State private var logSearchText = ""
-    @State private var logSearchPresented = false
-    @State private var logAutoScroll = true
-    @State private var logGroupByMod = false
-    @State private var logShowClearConfirm = false
-    @State private var logCopyTrigger = 0
+    @State private var searchText = ""
+    @State private var searchPresented = false
+    @State private var showsKeybindPlan = false
+    @State private var quarantineSearchText = ""
+    @State private var quarantineShowEmptyConfirm = false
+    @State private var quarantineOpenFolderTrigger = 0
 
-    // Performance toolbar state
-    @State private var perfComparing = false
-    @State private var perfShowBenchmark = false
-
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore) {
-        self.viewModel = viewModel
-        self.localization = localization
-        _sloDiagnostic = State(initialValue: SloDiagnosticSessionStore(
-            applicationSupport: AppSupport.directory,
-            logURL: URL(fileURLWithPath: viewModel.smapiLogPath), probeFiles: ProbeFiles()))
-        _stardropiumDiagnostic = State(initialValue: SloDiagnosticSessionStore(
-            applicationSupport: AppSupport.directory,
-            logURL: URL(fileURLWithPath: viewModel.smapiLogPath), probeFiles: ProbeFiles(), kind: .stardropium))
-        var initiallyMounted = Set([viewModel.navigationStore.diagnosticsSegment])
-        if SloDiagnosticExclusion.blocksOtherPerformanceWork(snapshotDirectory: AppSupport.directory) {
-            initiallyMounted.insert(.performance)
-        }
-        _mounted = State(initialValue: initiallyMounted)
-    }
+    private var navigation: NavigationStore { viewModel.navigationStore }
 
     private var segment: Binding<DiagnosticsSegment> {
-        Binding(get: { viewModel.navigationStore.diagnosticsSegment },
-                set: { viewModel.navigationStore.diagnosticsSegment = $0 })
+        Binding(get: { navigation.diagnosticsSegment },
+                set: { navigation.diagnosticsSegment = $0 })
+    }
+
+    private var activeSegment: DiagnosticsSegment {
+        navigation.diagnosticsSegment
+    }
+
+    private var searchPrompt: String {
+        switch activeSegment {
+        case .keybinds:
+            return localization.L(L10n.Keybinds.searchPlaceholder)
+        case .health, .conflicts:
+            return localization.L(L10n.Mods.searchMods)
+        }
     }
 
     var body: some View {
-        let activeSegment = viewModel.navigationStore.diagnosticsSegment
-        ZStack {
-            tab(.health) {
-                DiagnosticsHealthView(viewModel: viewModel, localization: localization)
-            }
-            tab(.journal) {
-                LogsView(viewModel: viewModel,
-                         localization: localization,
-                         searchText: $logSearchText,
-                         searchPresented: $logSearchPresented,
-                         autoScroll: $logAutoScroll,
-                         groupByMod: $logGroupByMod,
-                         showClearConfirm: $logShowClearConfirm,
-                         copyTrigger: logCopyTrigger)
-            }
-            tab(.performance) {
-                PerformanceView(viewModel: viewModel,
-                                localization: localization,
-                                store: performance,
-                                environment: environment,
-                                sloDiagnostic: sloDiagnostic,
-                                stardropiumDiagnostic: stardropiumDiagnostic,
-                                comparing: $perfComparing,
-                                showBenchmark: $perfShowBenchmark)
+        Group {
+            switch activeSegment {
+            case .health:
+                DiagnosticsHealthView(viewModel: viewModel,
+                                      localization: localization,
+                                      currentTab: $currentTab,
+                                      searchText: searchText,
+                                      onClearSearch: clearSearch)
+            case .conflicts:
+                ModConflictsTabContent(vm: viewModel,
+                                       localization: localization,
+                                       searchQuery: searchText.trimmingCharacters(in: .whitespacesAndNewlines),
+                                       onClearSearch: clearSearch)
+            case .keybinds:
+                KeybindReportSection(vm: viewModel,
+                                     localization: localization,
+                                     currentTab: $currentTab,
+                                     showsPlan: $showsKeybindPlan,
+                                     searchText: searchText,
+                                     onClearSearch: clearSearch)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        KeybindStatusBar(service: viewModel.keybindScanService, localization: localization)
+                    }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppDesign.Color.windowBg)
         .navigationSubtitle(headerSummary)
-        .searchable(text: $logSearchText,
-                    isPresented: $logSearchPresented,
+        .searchable(text: $searchText,
+                    isPresented: $searchPresented,
                     placement: .toolbar,
-                    prompt: localization.L(L10n.Logs.searchPlaceholder))
+                    prompt: searchPrompt)
         .background {
-            if activeSegment != .performance {
-                Button(localization.L(L10n.Logs.searchPlaceholder)) {
-                    if activeSegment == .health {
-                        viewModel.navigationStore.diagnosticsSegment = .journal
-                    }
-                    logSearchPresented = true
-                }
+            Button(searchPrompt) { searchPresented = true }
                 .keyboardShortcut("f", modifiers: .command)
                 .opacity(0)
                 .accessibilityHidden(true)
-            }
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -105,39 +86,63 @@ struct DiagnosticsView: View {
                 .fixedSize()
             }
 
-            switch activeSegment {
-            case .health:
-                ToolbarItemGroup {
-                    healthToolbarItems
+            if #available(macOS 26.1, *) {
+                if activeSegment == .keybinds {
+                    ToolbarItemGroup {
+                        KeybindToolbarActions(vm: viewModel,
+                                              service: viewModel.keybindScanService,
+                                              localization: localization,
+                                              showsPlan: $showsKeybindPlan)
+                    }
+                } else {
+                    ToolbarItem { refreshLogButton }
+                        .visibilityPriority(.high)
                 }
-            case .journal:
-                ToolbarItemGroup {
-                    journalToolbarItems
-                }
-            case .performance:
-                ToolbarItemGroup {
-                    performanceToolbarItems
-                }
-            }
 
-            if #available(macOS 26.0, *) {
+                ToolbarItem { openConsoleButton }
+                    .visibilityPriority(.low)
+
+                ToolbarItem { toolsMenu }
+                    .visibilityPriority(.high)
+
                 DefaultToolbarItem(kind: .search, placement: .automatic)
+            } else {
+                ToolbarItemGroup {
+                    if activeSegment == .keybinds {
+                        KeybindToolbarActions(vm: viewModel,
+                                              service: viewModel.keybindScanService,
+                                              localization: localization,
+                                              showsPlan: $showsKeybindPlan)
+                    } else {
+                        refreshLogButton
+                    }
+
+                    openConsoleButton
+                    toolsMenu
+                }
+
+                if #available(macOS 26.0, *) {
+                    DefaultToolbarItem(kind: .search, placement: .automatic)
+                }
             }
         }
-        .onChange(of: viewModel.navigationStore.diagnosticsSegment) { _, newValue in
-            mounted.insert(newValue)
+        .onChange(of: navigation.diagnosticsSegment) { _, _ in
+            searchText = ""
         }
-        .onChange(of: logSearchText) { _, newValue in
-            if !newValue.isEmpty, viewModel.navigationStore.diagnosticsSegment == .health {
-                viewModel.navigationStore.diagnosticsSegment = .journal
-            }
+        .sheet(isPresented: $showsKeybindPlan) {
+            KeybindPlanSheet(viewModel: viewModel, localization: localization)
+        }
+        .sheet(isPresented: Bindable(navigation).showsBisectionSheet) {
+            bisectionSheet
+        }
+        .sheet(isPresented: Bindable(navigation).showsQuarantineSheet) {
+            quarantineSheet
         }
     }
 
     // MARK: - Toolbar Actions
 
-    @ViewBuilder
-    private var healthToolbarItems: some View {
+    private var refreshLogButton: some View {
         Button {
             viewModel.refreshSmapiLog()
         } label: {
@@ -149,71 +154,152 @@ struct DiagnosticsView: View {
         }
         .disabled(viewModel.isRefreshingSmapiLog)
         .help(localization.L(L10n.Updates.recheckLog))
-
-        Button {
-            viewModel.revealSmapiLogInFinder()
-        } label: {
-            Label(localization.L(L10n.Logs.healthReveal), systemImage: "folder")
-        }
-        .help(localization.L(L10n.Logs.healthReveal))
-
-        ModlistReportMenu(vm: viewModel, localization: localization)
     }
 
-    @ViewBuilder
-    private var journalToolbarItems: some View {
-        Toggle(isOn: $logGroupByMod) {
-            Label(localization.L(L10n.Logs.groupByMod),
-                  systemImage: logGroupByMod ? "rectangle.grid.1x2.fill" : "rectangle.grid.1x2")
-        }
-        .help(localization.L(L10n.Logs.groupByMod))
-
-        Toggle(isOn: $logAutoScroll) {
-            Label(localization.L(L10n.Logs.autoScrollHint),
-                  systemImage: logAutoScroll ? "arrow.down.to.line" : "arrow.down.to.line.compact")
-        }
-        .help(localization.L(L10n.Logs.autoScrollHint))
-
+    private var openConsoleButton: some View {
         Button {
-            logCopyTrigger += 1
+            navigation.openLog(search: "")
         } label: {
-            Label(localization.L(L10n.Logs.copyAll), systemImage: "doc.on.clipboard")
+            Label(localization.L(L10n.Health.actionOpenLogs), systemImage: "terminal")
         }
-        .help(localization.L(L10n.Logs.copyAll))
-
-        Button {
-            viewModel.loadSmapiLog()
-        } label: {
-            Label(localization.L(L10n.Logs.refreshHint), systemImage: "arrow.clockwise")
-        }
-        .help(localization.L(L10n.Logs.refreshHint))
-
-        Button(role: .destructive) {
-            logShowClearConfirm = true
-        } label: {
-            Label(localization.L(L10n.Logs.clearLogs), systemImage: "trash")
-        }
-        .help(localization.L(L10n.Logs.clearLogs))
+        .help(localization.L(L10n.Health.actionOpenLogs))
     }
 
-    @ViewBuilder
-    private var performanceToolbarItems: some View {
-        Picker(localization.L(L10n.Performance.inGameTitle), selection: $perfComparing) {
-            Text(localization.L(L10n.PerformanceEvidence.lastSession)).tag(false)
-            Text(localization.L(L10n.PerformanceEvidence.compare)).tag(true)
-        }
-        .pickerStyle(.menu)
-        .fixedSize()
+    private var toolsMenu: some View {
+        Menu {
+            Button {
+                navigation.showsBisectionSheet = true
+            } label: {
+                Label(localization.L(L10n.Bisect.title), systemImage: "magnifyingglass")
+            }
 
-        Button {
-            perfShowBenchmark = true
+            Button {
+                navigation.showsQuarantineSheet = true
+            } label: {
+                Label(localization.L(L10n.Main.quarantine), systemImage: "tray")
+            }
+
+            Divider()
+
+            Button {
+                viewModel.revealSmapiLogInFinder()
+            } label: {
+                Label(localization.L(L10n.Logs.healthReveal), systemImage: "folder")
+            }
+
+            Divider()
+
+            ModlistReportMenu(vm: viewModel, localization: localization)
         } label: {
-            Label(localization.L(L10n.Benchmark.title), systemImage: "gauge.with.dots.needle.67percent")
+            Label(localization.L(L10n.Logs.logsShort), systemImage: "ellipsis.circle")
         }
-        .help(localization.L(L10n.Benchmark.title))
+    }
+
+    // MARK: - On-Demand Tool Sheets
+
+    private var bisectionSheet: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Bisect.title))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            Form {
+                BisectionCard(vm: viewModel, localization: localization)
+            }
+            .formStyle(.grouped)
+
+            Divider()
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Main.close)) {
+                    navigation.showsBisectionSheet = false
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+        }
+        .frame(minWidth: 520, idealWidth: 580, minHeight: 280, idealHeight: 380)
+    }
+
+    private var quarantineSheet: some View {
+        let hasEntries = !viewModel.maintenanceStore.quarantineEntries.isEmpty
+        return VStack(spacing: 0) {
+            HStack(spacing: AppDesign.Spacing.sm) {
+                Text(localization.L(L10n.Main.quarantine))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if viewModel.scanStore.scanProgress != nil {
+                    ProgressView().controlSize(.small)
+                }
+                Button {
+                    viewModel.refresh()
+                } label: {
+                    Label(localization.L(L10n.Quarantine.rescan), systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(viewModel.scanStore.scanProgress != nil)
+
+                Button {
+                    quarantineOpenFolderTrigger += 1
+                } label: {
+                    Label(localization.L(L10n.Quarantine.openFolder), systemImage: "folder")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(!hasEntries)
+
+                Button(role: .destructive) {
+                    quarantineShowEmptyConfirm = true
+                } label: {
+                    Label(localization.L(L10n.Quarantine.emptyTrash), systemImage: "trash")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(!hasEntries)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            QuarantineView(vm: viewModel,
+                           localization: localization,
+                           embedded: true,
+                           searchText: $quarantineSearchText,
+                           showEmptyConfirmation: $quarantineShowEmptyConfirm,
+                           openFolderTrigger: quarantineOpenFolderTrigger)
+
+            Divider()
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Main.close)) {
+                    navigation.showsQuarantineSheet = false
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+        }
+        .frame(minWidth: 740, idealWidth: 820, minHeight: 420, idealHeight: 540)
     }
 
     // MARK: - Helpers
+
+    private func clearSearch() {
+        withMotion(.snappy) { searchText = "" }
+    }
 
     private var headerSummary: String {
         let smapi = viewModel.smapiInstalledVersion.map { "SMAPI \($0)" }
@@ -225,27 +311,11 @@ struct DiagnosticsView: View {
         return "\(smapi) · " + String(format: localization.L(L10n.Logs.headerLogDate), source.date)
     }
 
-    @ViewBuilder
-    private func tab<Content: View>(_ value: DiagnosticsSegment,
-                                    @ViewBuilder content: () -> Content) -> some View {
-        if !mounted.contains(value) {
-            EmptyView()
-        } else {
-            let shown = viewModel.navigationStore.diagnosticsSegment == value
-            content()
-                .zIndex(shown ? 1 : 0)
-                .opacity(shown ? 1 : 0)
-                .allowsHitTesting(shown)
-                .disabled(!shown)
-                .accessibilityHidden(!shown)
-        }
-    }
-
     private func label(_ value: DiagnosticsSegment) -> String {
         switch value {
-        case .health:      return localization.L(L10n.Logs.segmentHealth)
-        case .journal:     return localization.L(L10n.Logs.segmentJournal)
-        case .performance: return localization.L(L10n.Logs.segmentPerformance)
+        case .health:    return localization.L(L10n.Logs.segmentOverview)
+        case .conflicts: return localization.L(L10n.Logs.segmentConflicts)
+        case .keybinds:  return localization.L(L10n.Logs.segmentKeybinds)
         }
     }
 }

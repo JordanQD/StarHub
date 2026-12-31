@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **X32 — l'installateur SMAPI se pilote par drapeaux, pas à l'aveugle.**
 ///
@@ -105,11 +105,16 @@ import Testing
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()   // Tests/SmapiInstallerInvocationTests
             .deletingLastPathComponent()   // Tests
-            .deletingLastPathComponent()   // racine du dépôt
-            .appendingPathComponent("assets/fr.lproj/Localizable.strings")
+            .deletingLastPathComponent()   // repo root
+            .appendingPathComponent("assets/Localizable.xcstrings")
         guard let data = try? Data(contentsOf: url),
-              let map = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: String],
-              let value = map[key]
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let strings = root["strings"] as? [String: Any],
+              let entry = strings[key] as? [String: Any],
+              let locs = entry["localizations"] as? [String: Any],
+              let fr = locs["fr"] as? [String: Any],
+              let unit = fr["stringUnit"] as? [String: Any],
+              let value = unit["value"] as? String
         else { return "" }
         return value
     }

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les deux familles sans poids : 340 dossiers de session que l'index ne
 /// référence plus (336 à zéro octet) et 35 clés de préférences qui nomment des

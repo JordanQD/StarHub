@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'état de **navigation** (chantier « vider le VM de son état publié »,
 /// cadrage P8) : les poses inertes se relisent telles quelles, et les deux
@@ -44,7 +44,7 @@ import Foundation
         #expect(s.editingSave?.folderName == "Farm_12345")
         #expect(s.saveSegment == .history)
         s.setEditingSave(makeSave("Farm_2"))
-        #expect(s.saveSegment == .details)
+        #expect(s.saveSegment == .mods)
     }
 
     // MARK: - Les deux canaux : posé par verbe, effacé par consommation.
@@ -68,10 +68,10 @@ import Foundation
     /// Un lien vers la fenêtre des Réglages ne remplace pas la page en cours.
     @Test func openSettingsPoseLaSectionSansChangerDePage() {
         let s = NavigationStore()
-        s.requestTab(.discover)
+        s.requestTab(.mods)
         s.openSettings(.nexus)
         #expect(s.pendingSettingsSection == .nexus)
-        #expect(s.pendingTabRequest == .discover)
+        #expect(s.pendingTabRequest == .mods)
     }
 
     /// N-11 : la note « traduction dans une sauvegarde » de la fiche mène aux
@@ -106,7 +106,7 @@ import Foundation
         s.saveSegment = .history
         s.consumeSaveFocus(in: [makeSave("Farm_B"), makeSave("Farm_A")])
         #expect(s.editingSave?.folderName == "Farm_A")
-        #expect(s.saveSegment == .details)
+        #expect(s.saveSegment == .mods)
         #expect(s.pendingSaveFocus == nil)
     }
 
@@ -129,7 +129,8 @@ import Foundation
         #expect(s.pendingBackupsFocus == nil)
         #expect(s.pendingTabRequest == .backups)
         s.openMaintenance()
-        #expect(s.pendingTabRequest == .maintenance)
+        #expect(s.pendingTabRequest == .backups)
+        #expect(s.backupsSegment == .storage)
     }
 
     /// I-T5 : le saut vers les sauvegardes d'un mod pose les trois états
@@ -148,39 +149,31 @@ import Foundation
     @Test func diagnosticsSOuvreSurSante() {
         let s = NavigationStore()
         #expect(s.diagnosticsSegment == .health)
-        s.diagnosticsSegment = .journal
-        #expect(s.diagnosticsSegment == .journal)
+        s.diagnosticsSegment = .keybinds
+        #expect(s.diagnosticsSegment == .keybinds)
     }
 
-    /// Le lien « voir dans le journal » (carte Santé, alertes système) vise un
-    /// journal qui n'est pas affiché : l'onglet ET l'intention doivent être
-    /// posés, sinon il atterrirait sur Santé, sans filtre.
-    @Test func openLogSearchPoseOngletEtIntention() {
+    @Test func openLogSearchDeclencheConsole() {
         let s = NavigationStore()
         #expect(s.diagnosticsSegment == .health)
         s.openLog(search: "SpaceCore")
-        #expect(s.diagnosticsSegment == .journal)
+        #expect(s.pendingOpenConsoleLog)
         #expect(s.pendingLogFocus == "SpaceCore")
         #expect(s.pendingLogSection == nil)
-        #expect(s.pendingTabRequest == .logs)
     }
 
-    @Test func openLogSectionPoseOngletEtIntention() {
+    @Test func openLogSectionDeclencheConsole() {
         let s = NavigationStore()
         s.openLog(section: "Changed save serializer")
-        #expect(s.diagnosticsSegment == .journal)
+        #expect(s.pendingOpenConsoleLog)
         #expect(s.pendingLogSection == "Changed save serializer")
         #expect(s.pendingLogFocus == nil)
-        #expect(s.pendingTabRequest == .logs)
     }
 
-    /// ⌘F sur Santé : bascule sur Journal et demande le focus. Pas de
-    /// changement de page : on y est déjà.
-    @Test func focusLogSearchPoseOngletEtIntention() {
+    @Test func focusLogSearchDeclencheConsole() {
         let s = NavigationStore()
         s.focusLogSearch()
-        #expect(s.diagnosticsSegment == .journal)
-        #expect(s.pendingLogSearchFocus)
+        #expect(s.pendingOpenConsoleLog)
         #expect(s.pendingTabRequest == nil)
     }
 
@@ -358,7 +351,7 @@ import Foundation
         s.setEditingSave(save)
         #expect(s.editSession === session)
         #expect(s.editSession?.draft.money == "1")
-        #expect(s.saveSegment == .details)
+        #expect(s.saveSegment == .mods)
         #expect(reads.calls == 1)
     }
 
@@ -428,7 +421,7 @@ import Foundation
         #expect(s.pendingModDetailFocus == "UltraSmooth")
         #expect(s.pendingDetailTab == .health)
         #expect(s.pendingTabRequest == .mods)
-        #expect(DiagnosticsSegment.allCases == [.health, .journal, .performance])
+        #expect(DiagnosticsSegment.allCases == [.health, .conflicts, .keybinds])
     }
 
     /// Un mod sans verdict de mise à jour s'ouvre sur **Gestion**, là où se

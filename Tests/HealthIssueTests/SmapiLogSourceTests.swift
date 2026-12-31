@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R2 — la date et l'âge du journal SMAPI, dits de la même façon par les
 /// Alertes et la Santé, dans la langue de l'app.

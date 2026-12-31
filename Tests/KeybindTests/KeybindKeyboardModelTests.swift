@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La vue clavier du rapport de raccourcis : géométrie des claviers Mac, et
 /// placement des réglages par nom de bouton.

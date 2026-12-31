@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T11 plan 2 — le manifeste Nexus au format ancien : un arbre de chemins,
 /// sans empreinte. Fixture réelle : ItemBags 3.1.0 (Nexus 5382), 31 fichiers.

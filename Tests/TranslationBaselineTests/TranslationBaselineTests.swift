@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tâche 10 du plan P2b — le drapeau « écrit sans être relu » sur les
 /// références de traduction. Rétrocompatible : les sidecars posés avant la

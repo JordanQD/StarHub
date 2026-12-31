@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// R5 — revenir à l'état actif/en pause d'avant un geste de masse.
 ///

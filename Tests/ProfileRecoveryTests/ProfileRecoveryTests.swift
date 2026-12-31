@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce que le dialogue de reprise R2 déclenche — « Reprendre l'application »
 /// et « Garder l'état actuel ».

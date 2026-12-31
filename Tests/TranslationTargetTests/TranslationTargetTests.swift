@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un dossier `i18n` jetable, peuplé de fichiers réels.
 ///

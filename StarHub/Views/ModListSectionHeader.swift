@@ -5,7 +5,7 @@ import SwiftUI
 /// courant** (X57) — `section.mods` en est déjà le reflet.
 struct ModListSectionHeader: View {
     let section: ModListSectionModel
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject var listState: ModListState
     var onToggleCollapse: (() -> Void)? = nil
@@ -23,7 +23,7 @@ struct ModListSectionHeader: View {
                         .frame(width: AppDesign.Metrics.minControlTarget, height: AppDesign.Metrics.minControlTarget)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).focusRing()
+                .buttonStyle(.plain)
                 .accessibilityLabel(title)
             }
             Text(title).font(AppDesign.Font.headline(.semibold)).lineLimit(1)

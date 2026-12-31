@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct AppSupportMigrationTests {
     /// **Le chemin destructeur.** `installed_translations.json` stocke des
@@ -344,6 +344,6 @@ struct AppSupportMigrationTests {
     @Test func theTestProcessNeverTriggersARealMigration() {
         #expect(!AppSupport.isHostedByTheApp)
         // Le chemin reste rendu — seuls les effets de bord sont retenus.
-        #expect(AppSupport.directory?.lastPathComponent == "StarHubFR")
+        #expect(AppSupport.directory?.lastPathComponent == "StarHub")
     }
 }

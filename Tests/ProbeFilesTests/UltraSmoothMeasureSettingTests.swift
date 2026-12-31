@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// UltraSmooth réglé le temps d'une mesure de la sonde, puis rétabli
 /// (choix de l'auteur du 2026-11-11 : mesures seulement ; rien si

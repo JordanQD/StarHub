@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Mimique le comportement du VM : retourne la traduction si présente, sinon la clé brute.
 /// Permet de tester `String(format:)` avec une chaîne contenant `%@`.

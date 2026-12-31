@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A5-T6 — un mod qui cite **par son nom** un type interne d'un autre mod
 /// (réflexion : `AccessTools.TypeByName`, `Assembly.GetType`…). Règle mesurée

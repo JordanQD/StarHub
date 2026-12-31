@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La table que la capture de raccourci emploie pour nommer une touche
 /// (**C4-T10**) : un keyCode macOS entre, un nom `SButton` canonique sort.

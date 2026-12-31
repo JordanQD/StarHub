@@ -21,7 +21,7 @@ struct HelpWindow: View {
                 Button { target = section.id } label: {
                     Text(Self.inline(section.title)).frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain).focusRing()
+                .buttonStyle(.plain)
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 230)
         } detail: {
@@ -38,12 +38,15 @@ struct HelpWindow: View {
 
     @ViewBuilder private var content: some View {
         if missing {
-            StateCard(icon: AppDesign.Status.warning.symbol, text: localization.L(L10n.Help.missing),
-                      actionTitle: localization.L(L10n.Help.openOnline)) {
-                if let url = Self.onlineGuide(localization.currentLanguage) { openURL(url) }
+            ContentUnavailableView {
+                Label(localization.L(L10n.Help.missing), systemImage: AppDesign.Status.warning.symbol)
+            } actions: {
+                Button(localization.L(L10n.Help.openOnline)) {
+                    if let url = Self.onlineGuide(localization.currentLanguage) { openURL(url) }
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .padding(AppDesign.Spacing.xl)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if shown.isEmpty {
             if !query.isEmpty {
                 Text(String(format: localization.L(L10n.Help.noResults), query))

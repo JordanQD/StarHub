@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 /// Main view for mod installation via drag-and-drop of zip files.
 struct ModInstallView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// C2-T4 — « Voir la fiche » mène au bon onglet (canal pending, patron
     /// B3-T4).
@@ -78,7 +78,7 @@ struct ModInstallView: View {
 
     private let installer = ModZipInstaller()
 
-    init(vm: StarHubTHViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>,
+    init(vm: StarHubViewModel, localization: LocalizationStore, currentTab: Binding<SidebarDestination>,
          isPresented: Binding<Bool>, preloadedZip: URL? = nil) {
         self.localization = localization
         self.vm = vm
@@ -92,18 +92,15 @@ struct ModInstallView: View {
             if recoveryAckMessage != nil {
                 recoveryAckView
             } else {
-                // En-tête commun des pages (audit UX 2026-10-02).
-                PageHeader(icon: "square.and.arrow.down.fill", title: localization.L(L10n.ModInstall.title)) {
-                    Button {
+                HStack {
+                    Text(localization.L(L10n.ModInstall.title))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button(localization.L(L10n.Saves.cancel)) {
                         isPresented = false
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18))
-                            .foregroundColor(AppDesign.Color.dimmedSecondary(0.6))
                     }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
-                    .iconHelp(localization.L(L10n.Saves.cancel))
+                    .keyboardShortcut(.cancelAction)
                 }
 
                 // Drop zone
@@ -112,8 +109,7 @@ struct ModInstallView: View {
                         guard !isAnalyzing, !isInstalling else { return }
                         showFilePicker = true
                     } label: { dropZone }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
+                    .buttonStyle(.plain)
                 } else {
                     InstallPreview(
                         zipModInfo: zipModInfo!,
@@ -292,7 +288,7 @@ struct ModInstallView: View {
         VStack(spacing: 16) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 56))
-                .foregroundColor(.green)
+                .foregroundStyle(.green)
             Text(recoveryAckMessage ?? "")
                 .font(AppDesign.Font.headline)
                 .multilineTextAlignment(.center)
@@ -306,7 +302,7 @@ struct ModInstallView: View {
                     isPresented = false
                 }
             }
-            .buttonStyle(.borderedProminent).focusRing(cornerRadius: 8)
+            .buttonStyle(.borderedProminent)
             .controlSize(.large)
         }
         .padding(AppDesignCore.Spacing.xl)
@@ -320,20 +316,20 @@ struct ModInstallView: View {
                     .controlSize(.large)
                 Text(localization.L(L10n.ModInstall.analyzingZip))
                     .font(AppDesign.Font.rowTitle)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             } else {
                 Image(systemName: isDropTarget ? "arrow.down.doc.fill" : "arrow.down.doc")
                     .font(.system(size: 48))
-                    .foregroundColor(isDropTarget ? .accentColor : AppDesign.Color.dimmedSecondary(0.6))
+                    .foregroundStyle(isDropTarget ? Color.accentColor : AppDesign.Color.dimmedSecondary(0.6))
 
                 VStack(spacing: AppDesignCore.Spacing.sm) {
                     Text(localization.L(L10n.ModInstall.dropZoneText))
                         .font(AppDesign.Font.headline.weight(.medium))
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
 
                     Text(localization.L(L10n.ModInstall.dropHint))
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.accentColor.opacity(0.8))
+                        .foregroundStyle(Color.accentColor.opacity(0.8))
                 }
             }
         }

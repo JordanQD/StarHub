@@ -9,7 +9,7 @@ import SwiftUI
 /// État est déjà ouvert : celui-ci porte alors `ModAnomalyCard`.
 struct ModAnomalyBanner: View {
     let anomaly: ModAnomaly
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let onShowState: () -> Void
 
@@ -34,7 +34,7 @@ struct ModAnomalyBanner: View {
 /// installé une seconde fois dans `TacticalEchoMines/assets/`).
 struct ModAnomalyCard: View {
     let anomaly: ModAnomaly
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     /// Le dossier logique de la fiche ouverte : sa ligne de doublon ne
     /// propose pas de s'ouvrir elle-même.
@@ -94,7 +94,7 @@ extension ModAnomalyCard {
 /// dépendance manquante et des erreurs), et un geste facultatif.
 private struct ModAnomalySummary: View {
     let anomaly: ModAnomaly
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let actionTitle: String?
     let action: () -> Void
@@ -105,7 +105,7 @@ private struct ModAnomalySummary: View {
                           L: localization.L)
             Text(anomalyReasons(anomaly, vm: vm))
                 .font(AppDesign.Font.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let actionTitle {

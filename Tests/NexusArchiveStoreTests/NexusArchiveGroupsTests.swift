@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le regroupement par mod de l'écran Entretien : l'identité est
 /// `uniqueId`, casse ignorée — jamais le nom affiché.

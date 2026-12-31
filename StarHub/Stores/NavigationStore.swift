@@ -20,9 +20,13 @@ import Observation
 @MainActor
 final class NavigationStore {
 
-    /// R6 — le segment de la page d'une partie (`editingSave`) : Détails,
-    /// Mods ou Historique. Remis à Détails à chaque partie ouverte.
-    var saveSegment: SaveSegment = .details
+    /// Fenêtre modale de notes de version (UpdatesView), présentée au niveau
+    /// racine de `MainView` pour assombrir toute la fenêtre (barre latérale incluse).
+    var presentedReleaseNotes: ReleaseNotesModalItem?
+
+    /// R6 — le segment de la page d'une partie (`editingSave`) : Mods ou
+    /// Historique. Remis à Mods à chaque partie ouverte.
+    var saveSegment: SaveSegment = .mods
     /// N-08 — le dossier de la partie que la palette (↩) demande d'ouvrir.
     var pendingSaveFocus: String?
 
@@ -110,58 +114,39 @@ final class NavigationStore {
     /// prend le focus de sa recherche, puis remet ceci à `false`.
     var pendingLogSearchFocus = false
 
-    /// Le journal filtré sur `search` (un mod, une ligne) : onglet Journal,
-    /// intention, page. Même forme qu'`openBackups(for:)`.
+    /// Ouvre le journal SMAPI dans Console.app (macOS).
+    var pendingOpenConsoleLog = false
+
+    /// Feuilles à la demande depuis le menu outils du Diagnostic.
+    var showsQuarantineSheet = false
+    var showsBisectionSheet = false
+
+    /// Le journal SMAPI ouvert dans l'application système Console.app.
     func openLog(search: String) {
-        diagnosticsSegment = .journal
         pendingLogFocus = search
-        requestTab(.logs)
+        pendingOpenConsoleLog = true
     }
 
-    /// Le bloc SMAPI d'en-tête `section`, tel qu'écrit dans le journal.
+    /// Le bloc SMAPI dans Console.app.
     func openLog(section: String) {
-        diagnosticsSegment = .journal
         pendingLogSection = section
-        requestTab(.logs)
+        pendingOpenConsoleLog = true
     }
 
-    /// ⌘F sur l'onglet Santé : on est déjà sur la page, seul l'onglet change.
     func focusLogSearch() {
-        diagnosticsSegment = .journal
-        pendingLogSearchFocus = true
-    }
-
-    /// Lot D de l'audit Performances (I-T22, S8) — l'onglet Performances
-    /// demandé depuis la liste, la fiche, Santé ou la palette : l'ancre à
-    /// montrer et, pour l'historique, le mod à mettre en tête. Consommé par
-    /// `PerformanceView` à son apparition et au changement (patron
-    /// `pendingLogFocus`) : la vue peut ne pas exister encore.
-    struct PerformanceFocus: Equatable {
-        let anchor: String
-        let modFolder: String?
-    }
-    var pendingPerformanceFocus: PerformanceFocus?
-
-    /// Ouvre « Diagnostic & Performances » sur l'onglet Performances, à
-    /// l'ancre voulue (`"summary"`, `"loads"`, `"mods"`…).
-    func openPerformance(anchor: String = "summary", modFolder: String? = nil) {
-        diagnosticsSegment = .performance
-        pendingPerformanceFocus = PerformanceFocus(anchor: anchor, modFolder: modFolder)
-        requestTab(.logs)
+        pendingOpenConsoleLog = true
     }
 
     /// Intention d'ouvrir la feuille « Plan de raccourcis » : posée avant le
     /// changement d'onglet, consommée par `KeybindReportSection` à son
-    /// apparition et au changement (patron `pendingPerformanceFocus` — le
-    /// changement d'onglet remet les états de détail à nil, MainView).
+    /// apparition et au changement.
     var pendingKeybindPlanFocus = false
 
-    /// Ouvre « Alertes système » sur le rapport de raccourcis, feuille du plan
-    /// à l'arrivée.
+    /// Ouvre le Diagnostic sur l'onglet Raccourcis, feuille du plan à l'arrivée.
     func openKeybindPlan() {
-        alertsSegment = .keybinds
+        diagnosticsSegment = .keybinds
         pendingKeybindPlanFocus = true
-        requestTab(.systemAlerts)
+        requestTab(.logs)
     }
 
     /// I-T5 — « Sauvegardes de ce mod » : le dossier logique dont la page
@@ -199,8 +184,22 @@ final class NavigationStore {
     /// pas écrire `currentTab` (onglet Performances) : l'intention traverse le
     /// changement d'onglet et `MainView` la consomme (patron B3-T4).
     func openModDetail(folderName: String, door: DetailDoor) {
+        editingModTranslation = nil
+        editingModTranslationReturnTab = nil
+        pendingModTranslationFocus = nil
         pendingModDetailFocus = folderName
         pendingDetailTab = DetailArrival.tab(for: door)
+        requestTab(.mods)
+    }
+
+    /// Pending mod folder to open directly in the secondary Translation page on tab switch.
+    var pendingModTranslationFocus: String?
+    /// Optional tab to return to when pressing Back from the secondary Translation page.
+    var editingModTranslationReturnTab: SidebarDestination?
+
+    func openModTranslation(folderName: String, returnTo tab: SidebarDestination) {
+        editingModTranslationReturnTab = tab
+        pendingModTranslationFocus = folderName
         requestTab(.mods)
     }
 
@@ -344,6 +343,8 @@ final class NavigationStore {
     /// seul exemplaire vit dans `rescanKeybindsAfterConfigWrite()` (VM) ;
     /// le canal ci-dessous n'est que l'un de ses appelants.
     private(set) var editingModConfig: ModItem?
+    /// Mod currently open in the secondary Translation page.
+    var editingModTranslation: ModItem?
     /// Mod config editor mode: `0` = Visual, `1` = Raw JSON (controlled via View menu bar).
     var configEditorTab: Int = 0
 
@@ -397,7 +398,7 @@ final class NavigationStore {
     var pendingSettingsSection: SettingsSection?
 
     func setEditingSave(_ save: SaveGameInfo?) {
-        if save != nil { saveSegment = .details }
+        if save != nil { saveSegment = .mods }
         // Déjà ouverte, lue, et à jour ou saisie en cours : ni relecture, ni saisie perdue.
         if let save, let open = editSession, open.save.id == save.id, open.loaded != nil,
            open.changeCount > 0 || open.save.lastModified == save.lastModified { return }

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ModTableToggle: View {
     let mod: ModItem
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     let localization: LocalizationStore
     @State private var localIsOn: Bool?
     @State private var pendingToggle: DispatchWorkItem?

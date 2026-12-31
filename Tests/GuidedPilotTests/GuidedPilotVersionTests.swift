@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 T8 — le pilotage exige la sonde qui l'exécute (0.9.25) ; borne
 /// distincte de celle du guidage (0.5.0).

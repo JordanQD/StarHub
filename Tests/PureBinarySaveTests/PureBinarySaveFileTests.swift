@@ -1,7 +1,7 @@
 import Compression
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// X138, suite — ce que l'app sait lire dans les `.bin` de PureBinarySave :
 /// la partie pendant la fenêtre du talon, et le jour de jeu qu'ils portent.

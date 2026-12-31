@@ -9,19 +9,19 @@ import SwiftUI
 struct DiscoverView: View {
     @Environment(\.openSettings) private var openSettings
 
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @AppStorage("discoveryHideInstalled") private var hideInstalled = false
     @State private var searchText = ""
     @State private var searchFocusRequest = 0
-    @State private var detailRow: StarHubTHViewModel.DiscoveryRow?
+    @State private var detailRow: StarHubViewModel.DiscoveryRow?
     @Binding var section: ModCatalog.SectionKind?
 
     var body: some View { content }
 
     private var content: some View {
-        BackToTopScrollView(localization) {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 30) {
                 if let error = vm.lastDiscoveryError { discoveryErrorBanner(error) }
                 if let search = vm.discoverySearch {
                     searchResults(search)
@@ -35,7 +35,7 @@ struct DiscoverView: View {
             }
             .padding(AppDesign.Spacing.xl)
         }
-        .withoutTopScrollEdgeEffect()
+        .scrollIndicators(.never)
         .id(section)
         .id(vm.discoverySearch?.term)
         .background(AppDesign.Color.windowBg)
@@ -139,8 +139,9 @@ struct DiscoverView: View {
                                  nextOffset: vm.lastDiscoveryError == nil ? search.loaded : nil,
                                  load: { vm.loadMoreDiscoverySearch() })
             } else if search.rows.isEmpty {
-                StateCard(icon: "magnifyingglass", text: localization.L(L10n.Discovery.noMatch),
-                          actionTitle: nil, action: {})
+                ContentUnavailableView(localization.L(L10n.Discovery.noMatch), systemImage: "magnifyingglass")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, AppDesign.Spacing.xl)
             }
         }
     }
@@ -154,7 +155,6 @@ struct DiscoverView: View {
                     .font(.title2.weight(.semibold))
             }
             .buttonStyle(.plain)
-            .focusRing()
 
             if rows.isEmpty {
                 sectionPlaceholder(kind)
@@ -213,51 +213,66 @@ struct DiscoverView: View {
         }
     }
 
-    /// Jamais de section muette (spec §8) : chaque raison a son texte, son
-    /// icône **et l'action qui la lève** — un état sans issue n'est qu'un
-    /// constat d'échec.
     @ViewBuilder private func emptySection(_ reason: ModCatalog.EmptyReason) -> some View {
         switch reason {
         case .neverLoaded:
-            StateCard(icon: "square.grid.2x2", text: localization.L(L10n.Discovery.neverLoaded),
-                      actionTitle: localization.L(L10n.Discovery.retry)) { vm.loadDiscovery(force: true) }
+            ContentUnavailableView {
+                Label(localization.L(L10n.Discovery.neverLoaded), systemImage: "square.grid.2x2")
+            } actions: {
+                Button(localization.L(L10n.Discovery.retry)) { vm.loadDiscovery(force: true) }
+                    .buttonStyle(.bordered)
+            }
+            .frame(maxWidth: .infinity)
         case .failed:
             switch vm.lastDiscoveryError {
             case .noApiKey:
-                StateCard(icon: "key", text: localization.L(L10n.Discovery.noKey),
-                          actionTitle: localization.L(L10n.Discovery.openSettings)) {
-                    vm.navigationStore.openSettings(.nexus)
-                    openSettings()
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Discovery.noKey), systemImage: "key")
+                } actions: {
+                    Button(localization.L(L10n.Discovery.openSettings)) {
+                        vm.navigationStore.openSettings(.nexus)
+                        openSettings()
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
+                .frame(maxWidth: .infinity)
             case .rateLimited:
-                StateCard(icon: "hourglass", text: localization.L(L10n.Discovery.rateLimited),
-                          actionTitle: localization.L(L10n.Discovery.retry)) { vm.loadDiscovery(force: true) }
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Discovery.rateLimited), systemImage: "hourglass")
+                } actions: {
+                    Button(localization.L(L10n.Discovery.retry)) { vm.loadDiscovery(force: true) }
+                        .buttonStyle(.bordered)
+                }
+                .frame(maxWidth: .infinity)
             default:
-                StateCard(icon: "wifi.exclamationmark", text: localization.L(L10n.Discovery.error),
-                          actionTitle: localization.L(L10n.Discovery.retry)) { vm.loadDiscovery(force: true) }
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Discovery.error), systemImage: "wifi.exclamationmark")
+                } actions: {
+                    Button(localization.L(L10n.Discovery.retry)) { vm.loadDiscovery(force: true) }
+                        .buttonStyle(.bordered)
+                }
+                .frame(maxWidth: .infinity)
             }
         }
     }
 
-    /// La section a répondu, les filtres n'ont rien laissé passer. L'action
-    /// est de **retirer les filtres**, pas de rafraîchir : rafraîchir
-    /// rapporterait les mêmes mods, écartés par les mêmes règles.
     @ViewBuilder private var noMatchState: some View {
-        if vm.discoveryCategory != nil || hideInstalled {
-            StateCard(icon: "line.3.horizontal.decrease.circle",
-                      text: localization.L(L10n.Discovery.noMatch),
-                      actionTitle: localization.L(L10n.Discovery.clearFilters)) {
-                hideInstalled = false
-                vm.setDiscoveryCategory(nil)
+        ContentUnavailableView {
+            Label(localization.L(L10n.Discovery.noMatch), systemImage: "line.3.horizontal.decrease.circle")
+        } actions: {
+            if vm.discoveryCategory != nil || hideInstalled {
+                Button(localization.L(L10n.Discovery.clearFilters)) {
+                    hideInstalled = false
+                    vm.setDiscoveryCategory(nil)
+                }
+                .buttonStyle(.bordered)
             }
-        } else {
-            StateCard(icon: "line.3.horizontal.decrease.circle",
-                      text: localization.L(L10n.Discovery.noMatch), actionTitle: nil, action: {})
         }
+        .frame(maxWidth: .infinity)
     }
 
     /// Adapte une ligne de la vitrine aux valeurs qu'attend `ModCard`.
-    private func card(_ row: StarHubTHViewModel.DiscoveryRow) -> some View {
+    private func card(_ row: StarHubViewModel.DiscoveryRow) -> some View {
         let lang = vm.activeTranslationLanguage
         let hasLangTag = row.hit.tags.contains {
             $0.caseInsensitiveCompare(lang.nexusTag) == .orderedSame
@@ -317,18 +332,18 @@ private struct ProminentButton: ViewModifier {
 
     @ViewBuilder func body(content: Content) -> some View {
         if prominent {
-            content.buttonStyle(.borderedProminent).focusRing()
+            content.buttonStyle(.borderedProminent)
         } else {
-            content.buttonStyle(.bordered).focusRing()
+            content.buttonStyle(.bordered)
         }
     }
 }
 
 /// La fiche éclair (spec §7.2) : sheet, jamais un état global.
 struct DiscoveryDetailSheet: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
-    let row: StarHubTHViewModel.DiscoveryRow
+    let row: StarHubViewModel.DiscoveryRow
     @Environment(\.dismiss) private var dismiss
 
     /// L'onglet **Files** directement : c'est là qu'on va quand on ouvre la

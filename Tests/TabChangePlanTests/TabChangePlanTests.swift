@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce qu'un changement d'onglet décide des vues de détail.
 ///

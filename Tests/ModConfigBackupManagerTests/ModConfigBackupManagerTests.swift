@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // MARK: - Test helpers
 
@@ -49,7 +49,7 @@ struct TestEnvironment {
 
     init() {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("StarHubTHTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("StarHubTests-\(UUID().uuidString)", isDirectory: true)
         let backupsBase = root.appendingPathComponent("Backups", isDirectory: true)
         let gameDirURL = root.appendingPathComponent("Game", isDirectory: true)
         modsDir = gameDirURL.appendingPathComponent("Mods", isDirectory: true)

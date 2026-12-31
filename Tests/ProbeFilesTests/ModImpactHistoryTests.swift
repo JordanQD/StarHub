@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModImpactHistoryTests {
     private func sample(_ source: String, day: Double, version: String? = "1.0", fps: Double = 0.2,

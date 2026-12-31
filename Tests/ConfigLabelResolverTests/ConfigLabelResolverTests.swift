@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C4-T1 — le rapprochement tige i18n ↔ clé de configuration. Chaque règle
 /// vient d'une mesure sur le parc (2026-08-28) confirmée par décompilation

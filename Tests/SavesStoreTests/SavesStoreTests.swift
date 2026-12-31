@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le store du domaine Sauvegardes : l'état affiché et le verrou d'écriture.
 /// La filiation et le tri sont prouvés ailleurs (`SaveTreeTests`) — ici, c'est

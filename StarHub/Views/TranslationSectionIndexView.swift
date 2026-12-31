@@ -41,7 +41,7 @@ struct TranslationSectionIndexView: View {
             if matches.isEmpty {
                 Text(noMatchLabel)
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .padding(10)
             } else {
                 ScrollView {
@@ -69,12 +69,12 @@ struct TranslationSectionIndexView: View {
                     // première clé.
                     Text(group.displayTitle(fallback: untitledLabel, orphan: orphanLabel))
                         .font(AppDesign.Font.footnote(.medium))
-                        .foregroundColor(.primary)
+                        .foregroundStyle(.primary)
                         .lineLimit(1)
                     // Ce qui distingue deux sections homonymes du même composant.
                     Text(group.firstKey)
                         .font(AppDesign.Font.monoIconXXS)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 6)
@@ -85,8 +85,7 @@ struct TranslationSectionIndexView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).focusRing()
-        .pointingHandCursor()
+        .buttonStyle(.plain)
     }
 
     private var matches: [TranslationCoverage.DiffGroup] {

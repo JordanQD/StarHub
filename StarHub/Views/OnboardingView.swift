@@ -3,9 +3,9 @@ import SwiftUI
 /// Le guide de premier lancement : sheet modale en huit étapes.
 /// Présentation pure — chaque étape appelle des actions existantes du
 /// ViewModel ou embarque une section de Réglages existante. Rien de neuf
-/// n'entre dans `StarHubTHViewModel` (règle F1-T2).
+/// n'entre dans `StarHubViewModel` (règle F1-T2).
 struct OnboardingView: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var smapiInstaller: SmapiInstaller
     @State private var step: OnboardingStep = .welcome
@@ -18,7 +18,7 @@ struct OnboardingView: View {
     /// `onboardingCompleted`.
     let onFinish: () -> Void
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore, onFinish: @escaping () -> Void) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore, onFinish: @escaping () -> Void) {
         self.viewModel = viewModel
         self.localization = localization
         self.smapiInstaller = viewModel.smapiInstaller
@@ -81,13 +81,13 @@ struct OnboardingView: View {
             }
             if step == .welcome {
                 Button(localization.L(L10n.Onboarding.start)) { advance() }
-                    .buttonStyle(.borderedProminent).focusRing()
+                    .buttonStyle(.borderedProminent)
             } else if step == .done {
                 Button(localization.L(L10n.Onboarding.finish), action: onFinish)
-                    .buttonStyle(.borderedProminent).focusRing()
+                    .buttonStyle(.borderedProminent)
             } else {
                 Button(localization.L(L10n.Onboarding.next)) { advance() }
-                    .buttonStyle(.borderedProminent).focusRing()
+                    .buttonStyle(.borderedProminent)
             }
         }
         .padding(.horizontal, AppDesign.Spacing.lg)
@@ -190,7 +190,7 @@ struct OnboardingView: View {
                     if let modsFolderError {
                         Text(modsFolderError)
                             .font(AppDesign.Font.footnote)
-                            .foregroundColor(AppDesign.Color.error)
+                            .foregroundStyle(AppDesign.Color.error)
                     }
                 }
             }
@@ -222,7 +222,7 @@ struct OnboardingView: View {
             } else {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
                     Button(localization.L(L10n.Home.installSmapi)) { viewModel.installSmapi() }
-                        .buttonStyle(.borderedProminent).focusRing()
+                        .buttonStyle(.borderedProminent)
                         .disabled(smapiInstaller.isInstalling)
                     if smapiInstaller.isInstalling {
                         ProgressView(value: smapiInstaller.progress, total: 1.0)
@@ -262,7 +262,7 @@ struct OnboardingView: View {
                         viewModel.setNexusApiKey(trimmed)
                         apiKeyInput = ""
                     }
-                    .buttonStyle(.borderedProminent).focusRing()
+                    .buttonStyle(.borderedProminent)
                     .disabled(apiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }

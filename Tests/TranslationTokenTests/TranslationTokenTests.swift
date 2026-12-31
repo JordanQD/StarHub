@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce qui, dans une valeur de traduction, n'est **pas** du texte à traduire.
 ///

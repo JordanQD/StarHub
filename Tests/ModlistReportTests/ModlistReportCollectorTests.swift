@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// E2-T1 — la collecte : des `ModItem` réels (packs dépliés, pauses, anomalies)
 /// vers les lignes du rapport. Pur : chaque source de données arrive en

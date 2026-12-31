@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Reconnaître un fichier qui n'est pas un mod mais du contenu destiné au
 /// dossier d'un autre mod.

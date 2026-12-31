@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T10 — le fil backup → calcul → écriture, contre un dossier
 /// temporaire (jamais le vrai dossier de sauvegardes). Le store est

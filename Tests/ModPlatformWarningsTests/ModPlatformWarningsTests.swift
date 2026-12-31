@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les 24 avertissements du dump Pathoschild, relevés tels quels le
 /// 2026-09-05 (4 720 entrées). Aucun exemple inventé : c'est le corpus entier.

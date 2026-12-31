@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La comparaison de versions décide s'il existe une mise à jour, et sert aussi
 /// au tri de la liste. Elle n'était couverte par rien : les versions de mods

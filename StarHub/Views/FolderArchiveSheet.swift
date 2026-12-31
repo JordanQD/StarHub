@@ -17,7 +17,7 @@ struct FolderArchiveRequest: Identifiable {
     /// Tout `Mods/`, mods en pause compris : un mod en pause est un dossier
     /// `.X` dans `Mods/`, et `zip -r .` l'emporte comme les autres.
     @MainActor
-    static func mods(from viewModel: StarHubTHViewModel, _ localization: LocalizationStore) -> FolderArchiveRequest? {
+    static func mods(from viewModel: StarHubViewModel, _ localization: LocalizationStore) -> FolderArchiveRequest? {
         guard !viewModel.gameDir.isEmpty else { return nil }
         let mods = viewModel.mods
         let paused = mods.filter { !$0.isEnabled }.count
@@ -61,16 +61,16 @@ struct FolderArchiveSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: AppDesign.Spacing.sm) {
-                IconTile(icon: "archivebox.fill", tint: AppDesign.Color.accent, size: 28)
+            HStack {
                 Text(localization.L(request.kind == .mods ? L10n.Archive.modsTitle : L10n.Archive.savesTitle))
-                    .font(AppDesign.Font.headline(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
             }
-            .padding(.horizontal, AppDesign.Spacing.lg)
-            .padding(.top, AppDesign.Spacing.lg)
-            .padding(.bottom, AppDesign.Spacing.sm)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
 
             switch store.phase {
             case .idle: plan
@@ -138,8 +138,9 @@ struct FolderArchiveSheet: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(!enough || inside || destination == nil)
         }
-        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.horizontal, AppDesign.Spacing.xl)
         .padding(.vertical, AppDesign.Spacing.md)
+        .background(.bar)
     }
 
     @ViewBuilder
@@ -184,8 +185,9 @@ struct FolderArchiveSheet: View {
             Button(localization.L(L10n.Archive.stop), role: .cancel) { store.cancel() }
                 .keyboardShortcut(.cancelAction)
         }
-        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.horizontal, AppDesign.Spacing.xl)
         .padding(.vertical, AppDesign.Spacing.md)
+        .background(.bar)
     }
 
     private func statusText(_ progress: FolderArchive.Progress?, elapsed: Double) -> String {
@@ -227,8 +229,9 @@ struct FolderArchiveSheet: View {
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.horizontal, AppDesign.Spacing.xl)
         .padding(.vertical, AppDesign.Spacing.md)
+        .background(.bar)
     }
 
     @ViewBuilder
@@ -250,8 +253,9 @@ struct FolderArchiveSheet: View {
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
-        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.horizontal, AppDesign.Spacing.xl)
         .padding(.vertical, AppDesign.Spacing.md)
+        .background(.bar)
     }
 
     // MARK: - Actions

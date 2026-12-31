@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeMetricComparisonTests {
     private func side(_ id: String, farm: [Double], town: [Double] = []) throws -> ProbeSide {

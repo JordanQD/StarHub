@@ -15,7 +15,7 @@ import SwiftUI
 /// toujours `Content-Length` : la barre disparaît alors, et il ne reste que le
 /// volume reçu et le débit. Une barre figée à 0 % ferait croire à un blocage.
 struct NexusDownloadStatus: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     var body: some View {
@@ -45,9 +45,8 @@ struct NexusDownloadStatus: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(AppDesign.Font.footnote)
                     }
-                    .buttonStyle(.plain).focusRing()
+                    .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .pointingHandCursor()
                     .iconHelp(localization.L(L10n.Downloads.cancel))
                 }
                 .foregroundStyle(.secondary)
@@ -145,7 +144,7 @@ struct NexusDownloadStatus: View {
 ///
 /// Rien ne s'affiche tant qu'aucun jeu n'est désigné : « 0 octet » serait faux.
 struct ModsWeightFooter: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     /// Reprises telles quelles de `ModListRow` (`Views/ModListRow.swift`) : la barre d'accent verte d'un
@@ -252,7 +251,7 @@ struct ModsWeightFooter: View {
 
     /// Une barre ne se lit pas à voix haute : le lecteur d'écran reçoit les
     /// mêmes chiffres que les lignes de texte.
-    static func a11yLabel(_ sizes: ModsFolderSizes, vm: StarHubTHViewModel) -> String {
+    static func a11yLabel(_ sizes: ModsFolderSizes, vm: StarHubViewModel) -> String {
         let label = String(format: vm.localization.L(L10n.Main.sidebarModsWeightA11y),
                            SharedFormatters.bytes(sizes.totalBytes),
                            SharedFormatters.bytes(sizes.totalBytes - sizes.pausedBytes),

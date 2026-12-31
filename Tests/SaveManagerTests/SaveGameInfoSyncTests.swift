@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **X158 — une partie éditée doit porter son nouveau nom à l'écran de
 /// chargement du jeu.**

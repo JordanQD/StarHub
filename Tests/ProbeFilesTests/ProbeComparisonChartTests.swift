@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ProbeComparisonChartTests {
     private func report(_ a: Int, _ b: Int) throws -> ProbePerformanceReport {

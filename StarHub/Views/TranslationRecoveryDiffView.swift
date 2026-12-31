@@ -1,15 +1,10 @@
 import SwiftUI
 
-/// Le détail clé à clé entre la traduction d'une sauvegarde et celle du mod
-/// installé, et la récupération de ce qui manque.
-///
-/// Remplacer le fichier entier coûterait au traducteur ce qu'il a écrit depuis
-/// la mise à jour ; ne rien faire lui coûte ce qu'il avait écrit avant. La
-/// seule réponse juste est clé par clé, et **seulement** sur celles que le
-/// fichier installé n'a plus : ce qui a été traduit depuis est montré, jamais
-/// proposé au remplacement.
+/// Native macOS Sheet for key-by-key comparison and recovery of translation keys
+/// from a backup file: `.bar` header + grouped diff list + standard `.bar` footer
+/// (Cancel + prominent Recover button on the trailing side).
 struct TranslationRecoveryDiffView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let file: RecoverableFile
     @Binding var isPresented: Bool
@@ -22,28 +17,29 @@ struct TranslationRecoveryDiffView: View {
     private var extra: [TranslationKeyDiff] { diffs.filter { $0.kind == .onlyInInstalled } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(String(format: localization.L(L10n.Recovery.diffTitle), file.modName, file.relativePath))
-                    .font(AppDesign.Font.headline(.semibold))
-                Text(localization.L(L10n.Recovery.note))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(format: localization.L(L10n.Recovery.diffTitle), file.modName, file.relativePath))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(localization.L(L10n.Recovery.note))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer()
             }
-            .padding(20)
-
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
             Divider()
 
             if diffs.isEmpty {
-                VStack {
-                    Spacer()
-                    Text(localization.L(L10n.Recovery.diffNothing))
-                        .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
-                    Spacer()
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Recovery.diffNothing), systemImage: "checkmark.circle")
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
@@ -75,25 +71,28 @@ struct TranslationRecoveryDiffView: View {
             Divider()
 
             HStack {
+                Spacer()
+                Button(localization.L(L10n.Saves.cancel)) {
+                    isPresented = false
+                }
+                .keyboardShortcut(.cancelAction)
+
                 Button(String(format: localization.L(L10n.Recovery.recoverKeys), Int64(selected.count))) {
                     vm.recoverTranslationKeys(recoverable.filter { selected.contains($0.key) },
                                               in: file)
                     isPresented = false
                 }
-                .buttonStyle(.borderedProminent).focusRing()
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
                 .disabled(selected.isEmpty)
-                Spacer()
-                Button(localization.L(L10n.Main.ok)) { isPresented = false }
-                    .keyboardShortcut(.defaultAction)
             }
-            .padding(16)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
-        .frame(width: 720, height: 540)
+        .frame(minWidth: 680, idealWidth: 720, minHeight: 480, idealHeight: 540)
         .onAppear {
             diffs = vm.translationDiff(for: file)
-            // Tout coché d'entrée : ces clés sont, par construction, celles
-            // qu'on ne peut pas écraser — l'utilisateur décoche ce dont il ne
-            // veut pas, plutôt que de cocher trois cents lignes.
             selected = Set(recoverable.map(\.key))
         }
     }
@@ -102,8 +101,8 @@ struct TranslationRecoveryDiffView: View {
         Button(localization.L(L10n.Recovery.selectAll)) {
             selected = selected.count == recoverable.count ? [] : Set(recoverable.map(\.key))
         }
-        .buttonStyle(.link).focusRing(cornerRadius: 4)
-        .font(AppDesign.Font.footnote)
+        .buttonStyle(.link)
+        .font(.caption)
     }
 
     private func header(_ title: String) -> some View {
@@ -113,8 +112,8 @@ struct TranslationRecoveryDiffView: View {
     private func header<Trailing: View>(_ title: String, trailing: Trailing) -> some View {
         HStack {
             Text(title)
-                .font(AppDesign.Font.footnote(.semibold))
-                .foregroundColor(.secondary)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
             Spacer()
             trailing
         }
@@ -133,10 +132,10 @@ struct TranslationRecoveryDiffView: View {
                 .labelsHidden()
             VStack(alignment: .leading, spacing: 2) {
                 Text(diff.key)
-                    .font(AppDesign.Font.monoIconXS)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.secondary)
                 Text(diff.backupValue ?? "")
-                    .font(AppDesign.Font.caption)
+                    .font(.callout)
                     .textSelection(.enabled)
             }
             Spacer()
@@ -145,13 +144,11 @@ struct TranslationRecoveryDiffView: View {
         .padding(.vertical, 8)
     }
 
-    /// Les deux valeurs côte à côte : c'est ce qui permet de juger que la
-    /// version installée est bien la plus récente.
     private func comparisonRow(_ diff: TranslationKeyDiff) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(diff.key)
-                .font(AppDesign.Font.monoIconXS)
-                .foregroundColor(.secondary)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 12) {
                 labelledValue(localization.L(L10n.Recovery.inBackup), diff.backupValue ?? "", color: .secondary)
                 labelledValue(localization.L(L10n.Recovery.installed), diff.installedValue ?? "", color: .primary)
@@ -165,10 +162,10 @@ struct TranslationRecoveryDiffView: View {
     private func readOnlyRow(key: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(key)
-                .font(AppDesign.Font.monoIconXS)
-                .foregroundColor(.secondary)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.secondary)
             Text(value)
-                .font(AppDesign.Font.caption)
+                .font(.callout)
                 .textSelection(.enabled)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

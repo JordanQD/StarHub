@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'analyse croise les relevés d'étape pour répondre à la question que pose
 /// l'utilisateur : « qu'est-ce qui fait que cette erreur cesse d'apparaître ? »

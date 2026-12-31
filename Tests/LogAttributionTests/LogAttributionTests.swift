@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// SMAPI écrit certaines erreurs pour le compte d'un mod : le crochet de source
 /// porte « SMAPI », et le nom du mod n'est qu'un préfixe du message. Sans le

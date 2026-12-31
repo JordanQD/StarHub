@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // MARK: - Test helpers
 
@@ -99,7 +99,7 @@ struct RepairerTestEnv {
 
         let report = ModFolderRepairer().repairIfNeeded(gameDir: env.gameDir)
 
-        #expect(report.quarantined.contains { $0.kind == .osJunkFile })
+        #expect(report.quarantined.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: env.modsDir.appendingPathComponent(".DS_Store").path))
     }
 
@@ -116,10 +116,10 @@ struct RepairerTestEnv {
 
         // The mod itself is untouched (manifest still there).
         #expect(FileManager.default.fileExists(atPath: mod.appendingPathComponent("manifest.json").path))
-        // The nested .DS_Store was swept to trash.
+        // The nested .DS_Store was removed directly without spawning a quarantine folder.
         let dsStore = mod.appendingPathComponent("assets/.DS_Store")
         #expect(!FileManager.default.fileExists(atPath: dsStore.path))
-        #expect(report.quarantined.contains { $0.kind == .osJunkFile })
+        #expect(report.quarantined.isEmpty)
     }
 
     @Test func quarantinesMacOSXFolder() throws {

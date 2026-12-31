@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Retour d'écran du 2026-10-13 : la fin de série doit montrer la paire A/B
 /// jouée — ses deux plans et le nom du changement voyagent avec l'état.

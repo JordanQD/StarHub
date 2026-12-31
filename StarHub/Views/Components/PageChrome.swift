@@ -94,8 +94,7 @@ struct MetricTile: View {
     var body: some View {
         if let action {
             Button(action: action) { content }
-                .buttonStyle(.plain).focusRing()
-                .pointingHandCursor()
+                .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .helpIfPresent(help)
         } else {

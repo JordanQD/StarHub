@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LocalAISettingsSection: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
 
     @AppStorage(UDKey.localAIBaseURL) private var baseURL: String = ""

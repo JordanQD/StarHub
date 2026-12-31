@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T9 — « utilisés avec cette partie, plus installés » : seule la clé
 /// SMAPI porte l'UniqueID exact. Clés copiées de Zofia (2026-09-23).

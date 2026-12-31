@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Un mod de tête, tel que `scanMods` le rend : `folderName` **logique**
 /// (jamais de point), le point vivant dans `physicalFolderName`.

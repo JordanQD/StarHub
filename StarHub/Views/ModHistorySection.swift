@@ -7,7 +7,7 @@ import SwiftUI
 /// A1-T11 plan 2 — porte aussi « Nettoyer les anciens fichiers… ».
 struct ModHistorySection: View {
     @ObservedObject var localization: LocalizationStore
-    let viewModel: StarHubTHViewModel
+    let viewModel: StarHubViewModel
     let mod: ModItem
     @State private var history: ModHistory?
     @State private var cleaning = false
@@ -25,7 +25,7 @@ struct ModHistorySection: View {
                 if history.entries.isEmpty {
                     Text(localization.L(L10n.ModHistory.empty))
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ForEach(Array(history.entries.reversed().enumerated()), id: \.offset) { _, entry in
@@ -72,7 +72,7 @@ struct ModHistorySection: View {
             if blocked || gameWasRunning {
                 Text(localization.L(blocked ? L10n.ModCleanup.nothingToCompare : L10n.ModCleanup.gameRunning))
                     .font(AppDesign.Font.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -113,7 +113,7 @@ private struct ModHistoryEntryRow: View {
                 ForEach(entry.files.prefix(Self.shownFiles), id: \.path) { file in
                     Text(file.path)
                         .font(AppDesign.Font.monoFootnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -121,7 +121,7 @@ private struct ModHistoryEntryRow: View {
                     Text(String(format: localization.L(L10n.UpdateTriage.moreFiles),
                                 entry.files.count - Self.shownFiles))
                         .font(AppDesign.Font.monoFootnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.leading, 4)
@@ -150,7 +150,7 @@ private struct ModHistoryEntryRow: View {
                     }
                 }
                 .font(AppDesign.Font.caption)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             }
         }
     }

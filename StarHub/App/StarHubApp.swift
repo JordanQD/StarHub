@@ -95,7 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct StarHubTHApp: App {
+struct StarHubApp: App {
     /// **Avant tout le reste.** Changer l'identifiant de bundle change le
     /// domaine `UserDefaults` : sans reprise, l'app se réveillerait sans
     /// dossier de jeu, sans profils et sans registre d'installation.
@@ -114,13 +114,13 @@ struct StarHubTHApp: App {
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let localization: LocalizationStore
-    @State private var vm: StarHubTHViewModel
+    @State private var vm: StarHubViewModel
     private var navigation: NavigationStore { vm.navigationStore }
 
     init() {
         let store = LocalizationStore()
         localization = store
-        _vm = State(initialValue: StarHubTHViewModel(localization: store))
+        _vm = State(initialValue: StarHubViewModel(localization: store))
     }
 
     var body: some Scene {
@@ -138,8 +138,7 @@ struct StarHubTHApp: App {
                     vm.loadLastKnownRelease()
                     vm.checkForAppRelease()
                     vm.bisection.checkForInterruptedSession()
-                    vm.benchmark.checkForInterruptedSession()
-                    vm.pilot.checkForInterruptedSession()
+                    // TODO(cleanup): benchmark & pilot Core stores retained pending full Core cleanup.
                     vm.surfaceApplyRecoveryIfNeeded()
                 }
         }

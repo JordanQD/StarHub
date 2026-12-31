@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Ordre de la barre latérale")
 struct SidebarOrderTests {
@@ -11,8 +11,7 @@ struct SidebarOrderTests {
     /// Écrit une fois ici, relu par les tests d'ordre et de couverture.
     private static let attendu: [SidebarDestination] = [
         .home, .mods, .discover, .updates, .frenchTranslations, .profiles, .saves,
-        .systemAlerts, .logs, .quarantine, .backups,
-        .maintenance,
+        .logs, .backups,
     ]
 
     /// Non-régression : sans ce test, un réordonnancement silencieux passerait
@@ -50,28 +49,22 @@ struct SidebarOrderTests {
             SidebarOrder.all.first { $0.destination == destination }?.sidebarLabelKey
         }
         #expect(cle(.updates) == "main_mod_updates_short")
-        #expect(cle(.systemAlerts) == "main_system_alerts_short")
         #expect(cle(.logs) == "logs_logs_short")
         #expect(cle(.backups) == "mod_install_manage_backups_short")
         #expect(cle(.mods) == L10n.Mods.mods)
     }
 
-    /// N-10 donne le dernier raccourci numérique au Diagnostic, plus fréquent
-    /// que les pages de secours qui le suivent.
-    @Test func lesNeufPremieresPortentUnNumero() {
+    @Test func toutesLesDestinationsPortentUnNumero() {
         #expect(SidebarOrder.shortcutIndex(of: .home) == 1)
         #expect(SidebarOrder.shortcutIndex(of: .mods) == 2)
+        #expect(SidebarOrder.shortcutIndex(of: .discover) == 3)
         #expect(SidebarOrder.shortcutIndex(of: .frenchTranslations) == 5)
-        #expect(SidebarOrder.shortcutIndex(of: .logs) == 9)
-    }
-
-    @Test func lesPagesDeSecoursApresDiagnosticNontPasDeNumero() {
-        #expect(SidebarOrder.shortcutIndex(of: .quarantine) == nil)
-        #expect(SidebarOrder.shortcutIndex(of: .backups) == nil)
+        #expect(SidebarOrder.shortcutIndex(of: .logs) == 8)
+        #expect(SidebarOrder.shortcutIndex(of: .backups) == 9)
     }
 
     @Test func allerRetourEntreNumeroEtDestination() {
-        for n in 1...9 {
+        for n in 1...SidebarOrder.all.count {
             let e = SidebarOrder.entry(forShortcut: n)
             #expect(e != nil, "⌘\(n) ne mène nulle part")
             if let e {
@@ -88,7 +81,7 @@ struct SidebarOrderTests {
                 == [.mods, .discover, .updates, .frenchTranslations])
         #expect(SidebarOrder.entries(in: .saves).map(\.destination) == [.profiles, .saves])
         #expect(SidebarOrder.entries(in: .health).map(\.destination)
-                == [.systemAlerts, .logs, .quarantine, .backups, .maintenance])
+                == [.logs, .backups])
         #expect(SidebarOrder.entries(in: .app).isEmpty)
     }
 

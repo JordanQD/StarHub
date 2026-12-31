@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le gestionnaire de fichiers qui scripte les échecs : les `allowedMoves`
 /// premiers déplacements passent (réels, sur disque), les suivants lèvent.

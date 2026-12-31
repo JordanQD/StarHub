@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Trois familles au patron de `TranslationRecoveryDiff` (spec §7), mais sur
 /// des arbres à 8 niveaux, pas des fichiers plats — le patron se reprend,

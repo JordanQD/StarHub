@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct DiagnosticModToggleTests {
     @Test func togglesExactlyOneRootAndNeverTouchesDependencies() throws {

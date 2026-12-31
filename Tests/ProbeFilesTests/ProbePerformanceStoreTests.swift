@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite @MainActor struct ProbePerformanceStoreTests {
     private let root = FileManager.default.temporaryDirectory

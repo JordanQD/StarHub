@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct ModImpactFormatTests {
     private let french = Locale(identifier: "fr_FR")

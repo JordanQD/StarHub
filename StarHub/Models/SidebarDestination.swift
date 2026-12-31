@@ -18,28 +18,23 @@ import Foundation
 /// `Hashable` n'est pas décoratif : c'est l'exigence de `List(selection:)`,
 /// qui identifie une ligne par sa valeur. Un `String` brut la donne pour rien.
 public enum SidebarDestination: String, Hashable, Sendable {
-    /// Hors groupe : la carte de compte, en tête de la barre latérale.
+    /// Hors groupe : l'Accueil, en tête de la barre latérale.
     case home = "Home"
 
     // BIBLIOTHÈQUE.
     case mods = "Mods"
     case discover = "Discover"
     case updates = "Updates"
-    /// C5-T1 — les traductions françaises disponibles pour le parc.
+    /// C5-T1 — les traductions disponibles pour le parc.
     case frenchTranslations = "FrenchTranslations"
 
     // PARTIES.
     case profiles = "Profiles"
     case saves = "Saves"
 
-    // SANTÉ & SECOURS.
-    case systemAlerts = "SystemAlerts"
-    case quarantine = "Quarantine"
-    /// I-T8 — sauvegardes d'installation, de configuration et fichiers
-    /// récupérables, en trois segments (autrefois deux entrées et une feuille).
-    case backups = "Backups"
-    case maintenance = "Maintenance"
-
-    // APPLICATION.
+    // DIAGNOSTIC & SAUVEGARDES.
     case logs = "Logs"
+    /// Sauvegardes d'installation, de configuration, fichiers récupérables
+    /// et stockage / entretien.
+    case backups = "Backups"
 }

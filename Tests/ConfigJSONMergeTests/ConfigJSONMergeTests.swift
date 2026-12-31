@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le cas couvert est étroit et mesuré (spec §5.3) : le mod a été mis à jour
 /// depuis la mémorisation et a gagné des clés. Le merge doit rendre au mod

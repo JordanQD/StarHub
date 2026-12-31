@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'ancre est le seul endroit où l'app affirme une version installée. Elle
 /// doit survivre à un redémarrage sans rien perdre, et rester lisible quand

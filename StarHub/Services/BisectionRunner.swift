@@ -81,7 +81,7 @@ final class BisectionRunner: ObservableObject {
     /// Plus de `nonisolated(unsafe)` depuis L2 : le ViewModel est `@MainActor`,
     /// donc implicitement `Sendable` — la référence immuable traverse seule, et
     /// le runner `@MainActor` ne le lit que depuis l'acteur principal.
-    private unowned let vm: StarHubTHViewModel
+    private unowned let vm: StarHubViewModel
 
     /// Où vit l'instantané sur disque. Relevé **une fois**, et pas à chaque
     /// appel : les cinq points d'appel du runner doivent désigner le même
@@ -93,7 +93,7 @@ final class BisectionRunner: ObservableObject {
     /// `nonisolated` : l'init ne fait que stocker la référence au ViewModel, il
     /// n'accède à aucun état MainActor. Instanciation paresseuse depuis le
     /// ViewModel (`lazy var bisection`), lui-même `@MainActor` depuis L2.
-    nonisolated init(vm: StarHubTHViewModel) { self.vm = vm }
+    nonisolated init(vm: StarHubViewModel) { self.vm = vm }
 
     /// Au démarrage et à chaque réouverture de la fenêtre : une recherche en plan ? (X147)
     func checkForInterruptedSession() {
@@ -306,7 +306,7 @@ final class BisectionRunner: ObservableObject {
     func keepPausedAndStop() {
         guard !isApplying else { return }
         reset()
-        vm.showModal(message: vm.localization.L(L10n.Bisect.keptPaused))
+        vm.showToast(message: vm.localization.L(L10n.Bisect.keptPaused))
     }
 
     func restoreAndStop() {
@@ -346,8 +346,7 @@ final class BisectionRunner: ObservableObject {
                 return
             }
             self.reset()
-            // Une remise en état silencieuse laisse un doute : le dire.
-            self.vm.showModal(message: self.vm.localization.L(L10n.Bisect.restored))
+            self.vm.showToast(message: self.vm.localization.L(L10n.Bisect.restored))
         }
     }
 

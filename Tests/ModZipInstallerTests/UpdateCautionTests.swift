@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// B2-T7 : `UpdateCautionMessage` est une extension **Stardrop** du manifest
 /// (ignorée par SMAPI, aucun mod du parc de référence ne l'expose aujourd'hui).

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les décisions de la file de téléchargement Nexus, extraites du ViewModel
 /// (2026-09-11) : le créneau occupé (un prédicat qui vivait en **trois

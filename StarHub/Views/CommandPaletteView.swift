@@ -13,7 +13,7 @@ import SwiftUI
 /// le reste (`CommandPaletteSearch.displayed`) : une frappe courte ouvre un
 /// mod, pas un geste.
 struct CommandPaletteView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @Binding var isPresented: Bool
 
@@ -41,13 +41,6 @@ struct CommandPaletteView: View {
                 shortTitle: shortTitle
             )
         }
-        // L'onglet Performances n'est pas une destination de la barre
-        // latérale : une entrée à part (lot D de l'audit Performances).
-        out.append(CommandPaletteEntry(id: "dest:\(SidebarDestination.logs.rawValue)#performance",
-                                       kind: .destination,
-                                       title: localization.L(L10n.Logs.segmentPerformance),
-                                       subtitle: localization.L(L10n.Logs.logs),
-                                       icon: "gauge.with.dots.needle.67percent"))
         // L'aide intégrée : une fenêtre, pas une destination.
         out.append(CommandPaletteEntry(id: "dest:help", kind: .destination,
                                        title: localization.L(L10n.Help.title),
@@ -114,7 +107,7 @@ struct CommandPaletteView: View {
 
     private var field: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundColor(.secondary)
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             TextField(localization.L(L10n.Palette.placeholder), text: $query)
                 .textFieldStyle(.plain)
                 .font(AppDesign.Font.headline)
@@ -186,7 +179,7 @@ struct CommandPaletteView: View {
                         if i == 0 || rows[i - 1].kind != e.kind {
                             Text(sectionTitle(e.kind))
                                 .font(AppDesign.Font.footnote(.semibold))
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .padding(.horizontal, 14)
                                 .padding(.top, i == 0 ? 8 : 12)
                                 .padding(.bottom, 2)
@@ -224,7 +217,7 @@ struct CommandPaletteView: View {
     private var emptyState: some View {
         Text(String(format: localization.L(L10n.Palette.noResults), query))
             .font(AppDesign.Font.body)
-            .foregroundColor(.secondary)
+            .foregroundStyle(.secondary)
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -253,8 +246,6 @@ struct CommandPaletteView: View {
                 openWindow(id: AppWindowID.help)
             } else if raw == "settings" {
                 openSettings()
-            } else if raw.hasSuffix("#performance") {
-                navigation.openPerformance()
             } else if let d = SidebarDestination(rawValue: raw) { navigation.requestTab(d) }
         case .mod:
             // Le canal B3-T4 déjà en place. Un mod disparu entre l'ouverture
@@ -297,7 +288,7 @@ private struct CommandPaletteRow: View {
         HStack(spacing: 10) {
             Image(systemName: entry.icon)
                 .frame(width: 18)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.title)
                     .font(AppDesign.Font.body)
@@ -306,7 +297,7 @@ private struct CommandPaletteRow: View {
                 if let s = entry.subtitle {
                     Text(s)
                         .font(AppDesign.Font.footnote)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }

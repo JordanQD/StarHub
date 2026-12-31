@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// B3-T6 — notes libres par mod, persistées au profil. La note suit
 /// l'**identité** du mod (`UniqueID`), pas son dossier : elle doit survivre à

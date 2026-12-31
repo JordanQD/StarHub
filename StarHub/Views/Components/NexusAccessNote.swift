@@ -13,9 +13,8 @@ struct SettingsLinkButton: View {
             navigation.openSettings(section)
             openSettings()
         }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
             .controlSize(.small)
-            .pointingHandCursor()
     }
 }
 
@@ -38,14 +37,14 @@ struct NexusAccessNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: AppDesign.Spacing.sm) {
             Image(systemName: "key.fill")
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .font(AppDesign.Font.caption)
                 .padding(.top, 2)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
                 Text(message)
                     .font(AppDesign.Font.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Repliable : à 821 pt, la fiche n'a pas la largeur des deux.
                 WrapHStack(spacing: AppDesign.Spacing.sm, lineSpacing: AppDesign.Spacing.xs) {
@@ -58,7 +57,7 @@ struct NexusAccessNote: View {
                         Label(localization.L(L10n.Updates.nexusGetKey), systemImage: "arrow.up.right")
                             .font(AppDesign.Font.caption)
                     }
-                    .buttonStyle(.link).clickableCursor().focusRing(cornerRadius: 4)
+                    .buttonStyle(.link).clickableCursor()
                 }
             }
         }

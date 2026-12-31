@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// P1 T7 — le pilotage exclut les autres travaux de performance ; le jeu
 /// ouvert prime toujours (ordre des gardes : jeu > pilotage > benchmark > …).

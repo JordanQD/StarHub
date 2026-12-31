@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A3-T7 — la fiche par l'API v2, sans clé. Les réponses sont réelles
 /// (`NexusModDetailV2Fixtures`) ; la règle de fusion a été mesurée contre la

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T11 plan 2 — le nettoyage de bout en bout, sur des dossiers temporaires
 /// et un faux Nexus. Jamais le vrai Application Support.

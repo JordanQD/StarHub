@@ -33,7 +33,6 @@ struct HomeAchievementsSection: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .pointingHandCursor()
 
                 Text(String(format: localization.L(L10n.Home.achievementsProgress),
                             Int64(unlockedIDs.count), Int64(StardewAchievement.all.count)))
@@ -179,10 +178,11 @@ private struct AllAchievementsSheet: View {
             HStack(spacing: AppDesign.Spacing.md) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(localization.L(L10n.Home.achievementsTitle))
-                        .font(.title3.bold())
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                     Text(String(format: localization.L(L10n.Home.achievementsProgress),
                                 Int64(unlockedIDs.count), Int64(StardewAchievement.all.count)))
-                        .font(AppDesign.Font.footnote)
+                        .font(.caption)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }
@@ -197,13 +197,10 @@ private struct AllAchievementsSheet: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
-
-                Button(localization.L(L10n.Main.close)) {
-                    dismiss()
-                }
-                .keyboardShortcut(.cancelAction)
             }
-            .padding(AppDesign.Spacing.lg)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
 
             Divider()
 
@@ -227,6 +224,18 @@ private struct AllAchievementsSheet: View {
                     .padding(AppDesign.Spacing.xl)
                 }
             }
+
+            Divider()
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Main.close)) {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
         .frame(minWidth: 740, idealWidth: 820, minHeight: 540, idealHeight: 620)
     }

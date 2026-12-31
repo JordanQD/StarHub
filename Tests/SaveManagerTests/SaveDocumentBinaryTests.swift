@@ -1,7 +1,7 @@
 import Compression
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **B6-T2 — éditer une partie dont la version vraie est dans le `.bin`.**
 ///

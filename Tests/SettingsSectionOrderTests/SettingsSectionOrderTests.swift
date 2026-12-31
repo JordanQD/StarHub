@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// L'écran Réglages a grossi par ajouts successifs : onze sections de premier
 /// niveau dans leur ordre d'arrivée. La spec de refonte (§6) demande des « sections unifiées,
@@ -60,8 +60,8 @@ struct SettingsSectionOrderTests {
         // leur donner un cas ici les ferait rendre deux fois, ou obligerait à
         // éclater cette vue — la refonte de parcours que la spec §9 exclut.
         // Le test ne peut pas nommer un cas absent ; il tient le compte.
-        #expect(SettingsSection.allCases.count == 10)
-        #expect(SettingsSectionOrder.sections(in: .content) == [.nexus, .modBehavior, .coreExtensions, .translationAI])
+        #expect(SettingsSection.allCases.count == 11)
+        #expect(SettingsSectionOrder.sections(in: .content) == [.nexus, .modBehavior, .coreExtensions, .translationLanguage, .translationAI])
         #expect(SettingsSectionOrder.sections(in: .about) == [.appInfo, .support, .developer])
     }
 

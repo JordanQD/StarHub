@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct SloDiagnosticTransactionTests {
     private let original = Data(#"{"Keep":{"Nested":[1,"x",true]},"EnableDetailedDiagnostics":false}"#.utf8)

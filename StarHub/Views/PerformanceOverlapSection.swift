@@ -16,7 +16,7 @@ private func effectivePerformanceCatalog() -> [PerformanceOverlap] {
 /// Les paires écartées vivent dans leur propre clé `UserDefaults`, pour ne pas
 /// gonfler le compteur « N écarté(s) » des conflits juste au-dessus.
 struct PerformanceOverlapSection: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     var searchQuery: String = ""
     @AppStorage(UDKey.dismissedPerformanceOverlaps) private var dismissedRaw = ""
@@ -49,39 +49,53 @@ struct PerformanceOverlapSection: View {
             let title = shown.isEmpty
                 ? localization.L(L10n.PerformanceOverlaps.title)
                 : "\(localization.L(L10n.PerformanceOverlaps.title)) (\(shown.count))"
-            UpdateSectionDisclosure(title: title,
-                                    icon: "speedometer",
-                                    iconTint: AppDesign.Color.info,
-                                    isExpanded: isSearching ? .constant(true) : $isExpanded) {
-                VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                    Text(localization.L(L10n.PerformanceOverlaps.intro))
-                        .font(AppDesign.Font.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            let expanded = isSearching ? true : isExpanded
+            Section {
+                if expanded {
                     if shown.isEmpty {
                         Label(localization.L(L10n.PerformanceOverlaps.none), systemImage: AppDesign.Status.ok.symbol)
                             .foregroundStyle(AppDesign.Status.ok.tint)
                     } else {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(shown, id: \.overlap.key) { match in
-                                row(match)
-                                    .padding(.vertical, AppDesign.Spacing.xs)
-                                    .overlay(alignment: .bottom) { Divider() }
-                            }
+                        ForEach(shown, id: \.overlap.key) { match in
+                            row(match)
+                                .padding(.vertical, 2)
                         }
                     }
                     if !isSearching && hidden > 0 {
                         HStack(spacing: AppDesign.Spacing.sm) {
                             Text(String(format: localization.L(L10n.Conflicts.dismissedCount), hidden))
-                                .font(AppDesign.Font.footnote)
+                                .font(.footnote)
                                 .foregroundStyle(.secondary)
+                            Spacer()
                             Button(localization.L(L10n.PerformanceOverlaps.restore)) { dismissedRaw = "" }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
                         }
                     }
                 }
-                .padding(.top, AppDesign.Spacing.xs)
+            } header: {
+                Button {
+                    withMotion(.snappy) { isExpanded.toggle() }
+                } label: {
+                    HStack(spacing: AppDesign.Spacing.xs) {
+                        Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 12)
+                        Image(systemName: "speedometer")
+                            .foregroundStyle(AppDesign.Color.info)
+                        Text(title)
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } footer: {
+                if expanded {
+                    Text(localization.L(L10n.PerformanceOverlaps.intro))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -155,7 +169,7 @@ struct PerformanceOverlapDetails: View {
                 .lineLimit(2)
         }
         .font(AppDesign.Font.footnote)
-        .foregroundColor(.secondary)
+        .foregroundStyle(.secondary)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -191,7 +205,7 @@ struct PerformanceOverlapDetails: View {
 /// du catalogue. Montrée aussi quand le mod lui-même est en pause — c'est
 /// avant de l'activer qu'on veut savoir qu'il refera le travail d'un autre.
 struct PerformanceOverlapDetailRows: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     @AppStorage(UDKey.dismissedPerformanceOverlaps) private var dismissedRaw = ""
@@ -234,11 +248,10 @@ struct PerformanceOverlapDetailRows: View {
                 }
                 Text(localization.L(L10n.PerformanceOverlaps.notAConflict))
                     .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface()
         }
     }
 }

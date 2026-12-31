@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Extension de R1 — une sauvegarde de configuration n'est la seule copie
 /// que de ce que le dossier Mods n'a plus, mod en pause compris.

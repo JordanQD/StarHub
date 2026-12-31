@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite struct ProbeLifecycleContractTests {
     private var repository: URL {
@@ -29,7 +29,7 @@ import Testing
         #expect(first != firstWrite)
 
         let source = try String(contentsOf: repository
-            .appendingPathComponent("StarHub/App/StarHubTHViewModel.swift"), encoding: .utf8)
+            .appendingPathComponent("StarHub/App/StarHubViewModel.swift"), encoding: .utf8)
         #expect(source.contains("SmapiHealthFold.logIdentityDate"))
     }
 }

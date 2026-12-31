@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Tests pour `PathoschildNexusIndex` — l'index `UniqueID → nexusID` lu
 /// depuis le dump Pathoschild mis en cache.

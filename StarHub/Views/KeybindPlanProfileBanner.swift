@@ -1,17 +1,14 @@
 import SwiftUI
 
-/// Bandeau discret de la page Profils : après une bascule de profil de cette
-/// session, si le rapport de raccourcis porte des collisions clavier, il le
-/// dit et mène au « Plan de raccourcis » (Alertes système). Le rapport est
-/// recalculé par le scan qui suit toute bascule (`scanIfNeeded` sur le parc
-/// relu) : le bandeau se tait pendant ce scan, le rapport publié étant alors
-/// l'ancien. La croix le masque jusqu'à la bascule suivante.
+/// Native rounded callout banner shown on `ModProfilesView` when a profile
+/// switch introduces keyboard collisions, offering one-click access to the
+/// Keybind Plan sheet.
 struct KeybindPlanProfileBanner: View {
-    let viewModel: StarHubTHViewModel
+    let viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     @ObservedObject private var service: KeybindScanService
 
-    init(viewModel: StarHubTHViewModel, localization: LocalizationStore) {
+    init(viewModel: StarHubViewModel, localization: LocalizationStore) {
         self.viewModel = viewModel
         self.localization = localization
         self.service = viewModel.keybindScanService
@@ -24,26 +21,46 @@ struct KeybindPlanProfileBanner: View {
 
     var body: some View {
         if count > 0 {
-            SplitRow {
-                Image(systemName: "keyboard.badge.ellipsis").foregroundColor(AppDesign.Color.warning)
+            HStack(spacing: AppDesign.Spacing.md) {
+                Image(systemName: "keyboard.badge.ellipsis")
+                    .font(.title3)
+                    .foregroundStyle(AppDesign.Color.warning)
+
                 Text(localization.plural(L10n.KeybindPlan.profileBanner, count))
-                    .font(AppDesign.Font.body)
-                    .fixedSize(horizontal: false, vertical: true)
-            } trailing: {
-                Button(localization.L(L10n.KeybindPlan.propose)) { viewModel.navigationStore.openKeybindPlan() }
-                    .buttonStyle(.bordered).focusRing(cornerRadius: 5)
-                    .controlSize(.small)
-                    .pointingHandCursor()
-                Button(action: { viewModel.profilesStore.dismissSwitchBanner() }) {
-                    Image(systemName: "xmark")
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+
+                Spacer(minLength: AppDesign.Spacing.sm)
+
+                Button(localization.L(L10n.KeybindPlan.propose)) {
+                    viewModel.navigationStore.openKeybindPlan()
                 }
-                .buttonStyle(.borderless).focusRing(cornerRadius: 4)
-                .pointingHandCursor()
-                .iconHelp(localization.L(L10n.KeybindPlan.profileBannerDismiss))
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+
+                Button {
+                    viewModel.profilesStore.dismissSwitchBanner()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.borderless)
+                .help(localization.L(L10n.KeybindPlan.profileBannerDismiss))
             }
-            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.horizontal, AppDesign.Spacing.md)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(AppDesign.Color.warning.opacity(0.10))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(AppDesign.Color.warning.opacity(0.22), lineWidth: 1)
+            )
+            .padding(.horizontal, AppDesign.Spacing.md)
             .padding(.vertical, AppDesign.Spacing.sm)
-            .background(AppDesign.Color.warning.opacity(0.12))
         }
     }
 }

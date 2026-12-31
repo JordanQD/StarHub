@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le regroupement des mises à jour par pack décide de ce que tu vois dans
 /// l'écran des mises à jour. Un pack de dix composants ne doit pas produire dix

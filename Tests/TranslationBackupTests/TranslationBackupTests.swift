@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Retrouver une traduction française qu'une mise à jour de mod a effacée.
 ///

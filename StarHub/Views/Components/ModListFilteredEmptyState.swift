@@ -11,15 +11,15 @@ struct ModListFilteredEmptyState: View {
         VStack(spacing: AppDesign.Spacing.lg) {
             Image(systemName: "line.3.horizontal.decrease.circle")
                 .font(AppDesign.Font.emptyStateGlyph)
-                .foregroundColor(AppDesign.Color.dimmedSecondary(AppDesign.Opacity.disabled))
+                .foregroundStyle(AppDesign.Color.dimmedSecondary(AppDesign.Opacity.disabled))
             Text(message)
                 .multilineTextAlignment(.center)
                 .font(AppDesign.Font.rowTitle)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             Button(action: clear) {
                 Label(localization.L(L10n.Mods.clearFilters), systemImage: "xmark.circle")
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+            .buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 40)

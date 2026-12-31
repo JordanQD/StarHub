@@ -2,7 +2,7 @@ import Foundation
 
 /// Toute la surface publique de cette classe est consommée depuis le main
 /// (le ViewModel qui la porte est `@MainActor`, un seul site d'instanciation
-/// : StarHubTHViewModel.swift:1959). L'état publié devient sûr par
+/// : StarHubViewModel.swift:1959). L'état publié devient sûr par
 /// construction. Le travail lourd — téléchargement, `unzip`, `xattr`,
 /// installateur officiel, boucle de lecture bornée — reste HORS acteur : il
 /// vit dans les callbacks de fond d'URLSession et dans les fonctions

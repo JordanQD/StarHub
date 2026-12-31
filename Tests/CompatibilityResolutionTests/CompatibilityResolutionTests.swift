@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les neuf mods que smapi.io signalait sur le parc de l'auteur le
 /// 2026-09-25 : sept déjà réglés, deux toujours à signaler.

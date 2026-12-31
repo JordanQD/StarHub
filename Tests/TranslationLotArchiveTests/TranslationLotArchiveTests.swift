@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le conteneur du lot multi-mods : un ZIP plat, un JSON de lot par mod,
 /// fabriqué et relu par les outils du système — les mêmes binaires que

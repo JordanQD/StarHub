@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct KeybindPlanWriterTests {
     private func combo(_ buttons: String...) -> KeybindCombo { KeybindCombo(buttons: buttons)! }

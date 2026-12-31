@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Le trousseau, derrière un seul type. Les tests écrivent sous un compte
 /// jetable — jamais celui de l'application — et nettoient derrière eux.
@@ -42,10 +42,11 @@ struct KeychainSecretTests {
     /// `read()` y retombe une fois en recopiant. Le compte, lui, n'a jamais
     /// bougé. (Le test verrouillait l'inverse avant la migration d'identité.)
     @Test func theNexusIdentifiersAreThoseAlreadyInUse() {
-        #expect(KeychainSecret.nexusApiKey.service == "com.mrbabilo.StarHubFR")
+        #expect(KeychainSecret.nexusApiKey.service == "com.jordanqd.StarHub")
         #expect(KeychainSecret.nexusApiKey.account == "nexusApiKey")
         #expect(KeychainSecret.legacyService == "com.appleboiy.StarHubTH")
-        #expect(KeychainSecret.deepLApiKey.service == "com.mrbabilo.StarHubFR")
+        #expect(KeychainSecret.previousServices == ["com.mrbabilo.StarHubFR", "com.appleboiy.StarHubTH"])
+        #expect(KeychainSecret.deepLApiKey.service == "com.jordanqd.StarHub")
         #expect(KeychainSecret.deepLApiKey.account == "deeplApiKey")
     }
 }

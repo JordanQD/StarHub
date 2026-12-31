@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// C4-T13 — le rapport en Markdown : les problèmes y sont, l'inventaire
 /// table les réglages par mod, et un rapport propre n'écrit pas de

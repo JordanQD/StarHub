@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les charges utiles de ces tests sont des réponses **réelles** de
 /// smapi.io, relevées le 2026-08-12 sur le parc de 960 mods. Les inventer

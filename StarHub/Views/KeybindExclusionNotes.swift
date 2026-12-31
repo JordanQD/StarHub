@@ -14,14 +14,19 @@ struct KeybindExclusionNotes: View {
     var body: some View {
         let notes = lines
         if !notes.isEmpty {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-                ForEach(notes, id: \.self) { note in
-                    Label(note, systemImage: "line.3.horizontal.decrease.circle")
-                        .font(AppDesign.Font.footnote).foregroundColor(.secondary)
-                        .lineLimit(1).truncationMode(.middle)
+            Section {
+                EmptyView()
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(notes, id: \.self) { note in
+                        Text("• \(note)")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .padding(.top, 2)
             }
-            .padding(.horizontal, AppDesign.Spacing.lg)
         }
     }
 

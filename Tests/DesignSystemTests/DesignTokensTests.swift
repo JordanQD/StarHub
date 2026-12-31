@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 // DesignTokensTests.swift
 // Vérifie que les design tokens ont les valeurs exactes attendues.

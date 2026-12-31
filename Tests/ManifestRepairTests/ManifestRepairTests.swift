@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A1-T2 — retrouver un manifeste sain dans les backups d'installation et
 /// le recopier. Arbres réels (backup = dossier complet du mod) dans des

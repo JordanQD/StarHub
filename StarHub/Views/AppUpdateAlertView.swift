@@ -5,7 +5,7 @@ import SwiftUI
 /// cycle de vie des fenêtres au lancement, on n'en ajoute pas. Les deux
 /// boutons acquittent le tag : l'alerte se montre une fois par release.
 struct AppUpdateAlertView: View {
-    var vm: StarHubTHViewModel
+    var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let release: GitHubRelease
 
@@ -16,7 +16,7 @@ struct AppUpdateAlertView: View {
             if let excerpt = AppReleasePolicy.firstParagraph(of: release.body) {
                 Text(excerpt)
                     .font(AppDesign.Font.body)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(4)
                     .textSelection(.enabled)
             }
@@ -32,7 +32,7 @@ struct AppUpdateAlertView: View {
                     }
                     vm.acknowledgeRelease(release)
                 }
-                .buttonStyle(.borderedProminent).focusRing()
+                .buttonStyle(.borderedProminent)
             }
         }
         .padding(24)

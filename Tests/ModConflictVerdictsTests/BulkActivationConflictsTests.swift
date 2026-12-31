@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// A5-T8 — un geste groupé (« Tout activer », bandeau de sélection, profil)
 /// annonce les paires en conflit qu'il **rendrait** actives, jamais celles qui

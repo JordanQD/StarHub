@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les contrôles réels du joueur (2026-10-03) : `default_options` (dernière
 /// partie jouée), `startup_preferences` en secours, défauts sinon.

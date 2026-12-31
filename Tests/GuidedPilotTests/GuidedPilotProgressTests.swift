@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les étapes visibles d'un côté piloté, du clic à la mesure : le jeu met
 /// minutes à charger ~900 mods — sans elles, l'utilisateur croit que rien ne

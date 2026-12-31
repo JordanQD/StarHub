@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Une archive qui livre un mod plus ancien que ce qu'exige un mod actif
 /// (relevé des sources du 2026-11-11). Cas réel du parc : StardewUI, fork

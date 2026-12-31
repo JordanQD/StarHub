@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// E2-T1 — le rapport de modlist exportable : les anomalies en tête, une
 /// ligne par mod, deux formats (Markdown compact à coller, HTML complet à
@@ -35,7 +35,7 @@ struct ModlistReportTests {
         #expect(md.contains("1 en pause"))
         #expect(md.contains("1 en français"))
         #expect(md.contains("généré le 1970-01-01"))
-        #expect(md.contains("StarHubFR"))
+        #expect(md.contains("StarHub"))
     }
 
     // MARK: - Anomalies en tête, erreurs avant avertissements

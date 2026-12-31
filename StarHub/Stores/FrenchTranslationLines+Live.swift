@@ -12,7 +12,7 @@ struct FrenchTranslationLine: Identifiable {
 /// La page et le badge de la barre (P5-10) lisent les mêmes lignes : deux
 /// calculs finiraient par compter autrement. Hors du fichier du ViewModel
 /// (règle F1-T2).
-extension StarHubTHViewModel {
+extension StarHubViewModel {
     var frenchTranslationLines: [FrenchTranslationLine] {
         let store = translationSweep
         let byFolder = Dictionary(mods.map { ($0.folderName, $0) }, uniquingKeysWith: { first, _ in first })

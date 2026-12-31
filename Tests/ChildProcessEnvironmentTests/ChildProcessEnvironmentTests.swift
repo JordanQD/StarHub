@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// **Le défaut du 2026-09-14 : un enfant privé de `PATH`.**
 ///

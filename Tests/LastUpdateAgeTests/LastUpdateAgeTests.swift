@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// B2-T5 — l'âge de la dernière mise à jour, affiché à côté de sa date sur la
 /// fiche du mod. Le seuil d'un an révolu est la règle : en deçà, la date se

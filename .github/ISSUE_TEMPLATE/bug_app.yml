@@ -1,5 +1,5 @@
 name: Bug de l'app · App bug
-description: Quelque chose ne marche pas dans StarHubFR (écran, bouton, plantage, donnée fausse).
+description: Quelque chose ne marche pas dans StarHub (écran, bouton, plantage, donnée fausse).
 labels: ["bug"]
 body:
   - type: markdown
@@ -33,8 +33,8 @@ body:
   - type: input
     id: starhubfr-version
     attributes:
-      label: Version de StarHubFR
-      description: Remplie d'office depuis le menu Aide › Signaler un bug sur GitHub. Sinon, en bas des Réglages ou menu StarHubFR › À propos.
+      label: Version de StarHub
+      description: Remplie d'office depuis le menu Aide › Signaler un bug sur GitHub. Sinon, en bas des Réglages ou menu StarHub › À propos.
       placeholder: "v1.66.0"
     validations:
       required: true

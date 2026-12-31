@@ -15,8 +15,8 @@ public enum AppSupport {
     /// d'origine, dont ce dépôt est un fork, écrit encore dans le second
     /// (`StarHubTH_debug.log` et `Avatars/`, vérifié sur son dépôt le
     /// 2026-08-26). Les deux installées côte à côte se marcheraient dessus.
-    static let folderName = "StarHubFR"
-    static let legacyFolderName = "StarHubTH"
+    static let folderName = "StarHub"
+    static let legacyFolderName = "StarHubFR"
 
     /// Le répertoire, créé s'il manque. `nil` quand le système ne rend aucun
     /// dossier de support — cas où l'app ne peut de toute façon rien persister.
@@ -52,7 +52,7 @@ public enum AppSupport {
 
     private static func resolve() -> URL? {
         // **La reprise des préférences part d'ici, et c'est le point du
-        // dispositif.** Elle est aussi déclenchée depuis `StarHubTHApp`, mais
+        // dispositif.** Elle est aussi déclenchée depuis `StarHubApp`, mais
         // cet ordre-là serait une affirmation statique ; celui-ci se prouve —
         // le premier initialisateur stocké du ViewModel qui touche quoi que ce
         // soit passe par `directory`, donc par ici. Idempotente : le second
@@ -65,7 +65,7 @@ public enum AppSupport {
         // déplacement, aucune écriture de préférences. Voir `isHostedByTheApp`.
         guard isHostedByTheApp else { return target }
         _ = DefaultsMigration.runOnce
-        // **Ici et pas au lancement.** `StarHubTHApp` construit son ViewModel
+        // **Ici et pas au lancement.** `StarHubApp` construit son ViewModel
         // dans un initialiseur de propriété, qui s'exécute avant le corps de
         // `init()` — et ce ViewModel lit deux stores dès sa construction. Aucun
         // point d'entrée de l'app n'est donc assez tôt. Un `static let` l'est :

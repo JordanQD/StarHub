@@ -5,7 +5,7 @@ import SwiftUI
 /// (un écran de diagnostic doit conduire). Lecture seule, et le texte suit
 /// la sévérité mesurée : ce contenu dort, il n'est pas perdu (A1-T6).
 struct SavePausedFootprintSection: View {
-    @Bindable var vm: StarHubTHViewModel
+    @Bindable var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let save: SaveGameInfo
     @Binding var currentTab: SidebarDestination
@@ -53,6 +53,8 @@ struct SavePausedFootprintSection: View {
             }
         } header: {
             Text(localization.L(L10n.Saves.pausedFootprintsTitle))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
         } footer: {
             if case .loaded(let entries) = store.state, !entries.isEmpty {
                 Text(localization.L(L10n.Saves.pausedFootprintsFooter))
@@ -90,8 +92,7 @@ struct SavePausedFootprintSection: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).focusRing()
-        .pointingHandCursor()
+        .buttonStyle(.plain)
         .help(localization.L(L10n.Saves.pausedFootprintsOpenHint))
     }
 
@@ -108,7 +109,7 @@ struct SavePausedFootprintSection: View {
                          Int64(plan.mods.count), Int64(plan.wholePacks))
                 : String(format: localization.L(L10n.Saves.pausedReactivate), Int64(plan.mods.count))
             Button(title, systemImage: "play.circle") { vm.toggleMods(plan.mods, enable: true) }
-                .buttonStyle(.bordered).controlSize(.small).focusRing(cornerRadius: 5)
+                .buttonStyle(.bordered).controlSize(.small)
                 .disabled(vm.bulkToggleProgress != nil)
                 .help(localization.L(L10n.Saves.pausedReactivateHelp))
         }

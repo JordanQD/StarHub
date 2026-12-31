@@ -1,5 +1,5 @@
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite("Écran d'aide des raccourcis")
 struct KeyboardShortcutCatalogTests {

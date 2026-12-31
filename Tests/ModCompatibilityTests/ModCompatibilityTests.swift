@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Les résumés sont ceux que smapi.io a réellement rendus le 2026-08-25 pour
 /// les sept mods signalés du parc — pas des exemples inventés. Le format n'est

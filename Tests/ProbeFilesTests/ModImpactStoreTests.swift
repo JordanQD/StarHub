@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 @Suite @MainActor struct ModImpactStoreTests {
     private let root = FileManager.default.temporaryDirectory

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Une vérification smapi.io part en lots de 150 : le parc de référence en
 /// demande **huit**. Le client rendait un succès nu indistinguable d'une passe

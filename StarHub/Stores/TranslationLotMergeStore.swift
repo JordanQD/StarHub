@@ -143,7 +143,7 @@ final class TranslationLotMergeStore {
     /// ici, une fois par mod, sur tout ce qui a été écrit.
     func apply(modID: String,
                freshRows: [TranslationCoverage.DiffRow],
-               writer: (ModItem, TranslationCoverage.DiffRow, String) -> StarHubTHViewModel.SaveOutcome)
+               writer: (ModItem, TranslationCoverage.DiffRow, String) -> StarHubViewModel.SaveOutcome)
         -> Outcome {
         guard let review = reviews.first(where: { $0.id == modID }) else {
             return Outcome(written: 0, failures: 0, dropped: [], refusals: [:])

@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// La règle de cadrage décide de ce que la liste montre **et** de ce sur quoi
 /// « Tout activer » agit (X57) : une divergence entre les deux fait basculer des
@@ -206,15 +206,17 @@ struct ModListScopingTests {
     }
 
     @Test func availableKeepsModsShippingAFrenchFile() {
-        #expect(ModListScoping.matchesTranslation(mod("Automate", languages: ["en", "fr"]),
+        let lang = TranslationTargetLanguage.currentResolved().smapiCode
+        #expect(ModListScoping.matchesTranslation(mod("Automate", languages: ["en", lang]),
                                                   .available, state: state()))
         #expect(!ModListScoping.matchesTranslation(mod("Automate", languages: ["en"]),
                                                    .available, state: state()))
     }
 
     @Test func aPackShipsFrenchThroughAnyComponent() {
+        let lang = TranslationTargetLanguage.currentResolved().smapiCode
         let pack = mod("RSV", children: [mod("Core", languages: ["en"]),
-                                         mod("Extras", languages: ["en", "fr"])])
+                                         mod("Extras", languages: ["en", lang])])
         #expect(ModListScoping.matchesTranslation(pack, .available, state: state()))
     }
 
@@ -253,15 +255,15 @@ struct ModListScopingTests {
     }
 
     @Test func missingRejectsAModThatAlreadyHasFrench() {
-        #expect(!ModListScoping.matchesTranslation(mod("Automate", languages: ["en", "fr"]),
+        let lang = TranslationTargetLanguage.currentResolved().smapiCode
+        #expect(!ModListScoping.matchesTranslation(mod("Automate", languages: ["en", lang]),
                                                    .missing, state: state()))
     }
 
     @Test func aPackIsNotMissingFrenchWhenOneComponentHasIt() {
-        // Le voisin qui doit être refusé : un seul composant traduit suffit à
-        // sortir le pack de « à traduire ».
+        let lang = TranslationTargetLanguage.currentResolved().smapiCode
         let pack = mod("RSV", children: [mod("Core", languages: ["en"]),
-                                         mod("Extras", languages: ["en", "fr"])])
+                                         mod("Extras", languages: ["en", lang])])
         #expect(!ModListScoping.matchesTranslation(pack, .missing, state: state()))
     }
 

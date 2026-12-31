@@ -12,7 +12,7 @@ import SwiftUI
 ///   prévenir, laisser décider — et un lien de recherche, la version qui
 ///   convient vivant souvent sur une autre page (fork).
 struct DependencyArchiveWarnings: View {
-    var viewModel: StarHubTHViewModel
+    var viewModel: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let detectedMods: [DetectedMod]
     /// Les identifiants attendus d'un téléchargement de dépendance ; `nil`
@@ -66,7 +66,7 @@ struct DependencyArchiveWarnings: View {
     private func warning(_ text: String) -> some View {
         Label(text, systemImage: "exclamationmark.triangle.fill")
             .font(AppDesign.Font.caption)
-            .foregroundColor(.orange)
+            .foregroundStyle(.orange)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

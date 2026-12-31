@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 /// Ce qu'Ollama dit d'un modèle avant qu'on s'en serve. Un modèle à
 /// raisonnement délibère avant de répondre : il épuise le budget de jetons du

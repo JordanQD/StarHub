@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StarHubTHCore
+@testable import StarHubCore
 
 struct TriageTests {
     private typealias Decision = UpdateFileTriage.Decision
