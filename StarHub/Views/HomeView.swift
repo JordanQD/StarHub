@@ -71,7 +71,6 @@ struct HomeView: View {
                         .padding(.top, 224)
 
                     InterruptedOperationsNotice(viewModel: viewModel, localization: localization, bisection: bisection)
-                    HomeProbeUpdateNotice(viewModel: viewModel, localization: localization)
 
                     attentionStrip
 
@@ -399,7 +398,17 @@ struct HomeView: View {
                     tint: counter.level == .attention ? tint(for: counter.kind) : nil,
                     tab: counter.tab,
                     currentTab: $currentTab,
-                    onOpen: counter.kind == .alerts ? { viewModel.navigationStore.alertsSegment = .alerts } : nil
+                    onOpen: {
+                        switch counter.kind {
+                        case .alerts:
+                            viewModel.navigationStore.diagnosticsSegment = .health
+                        case .quarantine:
+                            viewModel.navigationStore.diagnosticsSegment = .health
+                            viewModel.navigationStore.showsQuarantineSheet = true
+                        case .library, .updates:
+                            break
+                        }
+                    }
                 )
             }
         }

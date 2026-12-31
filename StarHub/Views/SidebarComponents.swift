@@ -37,15 +37,12 @@ struct SidebarNavGroups: View {
         case .updates:
             // P5-6b : les mods actifs seulement (décision de l'auteur).
             return vm.pendingUpdateCounts.active
-        case .systemAlerts:
+        case .logs:
             return vm.systemAlertCount
-        case .quarantine:
-            return vm.maintenanceStore.quarantineItemCount
         case .frenchTranslations:
             // P5-10 : mods actifs, mises à jour et traductions confirmées.
             return vm.frenchTranslationBadgeCount
-        case .home, .mods, .discover, .profiles, .saves,
-             .backups, .maintenance, .logs:
+        case .home, .mods, .discover, .profiles, .saves, .backups:
             return 0
         }
     }

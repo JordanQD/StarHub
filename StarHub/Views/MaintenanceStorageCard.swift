@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Native grouped `Form` sections for Maintenance storage overview and space-freeing controls.
+/// Native macOS System Settings Storage-style `Form` sections for backup disk usage
+/// and space-freeing retention controls.
 struct MaintenanceStorageCard: View {
     let report: MaintenanceInventory.Report
     @ObservedObject var localization: LocalizationStore
@@ -14,21 +15,16 @@ struct MaintenanceStorageCard: View {
     @State private var keep = 1
 
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
-                HStack(alignment: .center, spacing: AppDesign.Spacing.md) {
-                    IconTile(icon: "internaldrive", tint: AppDesign.Color.accent)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(localization.L(L10n.Maintenance.total))
-                            .font(AppDesign.Font.caption(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(SharedFormatters.bytes(report.totalBytes))
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                    }
-                    Spacer()
+        Section(localization.L(L10n.Maintenance.total)) {
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+                LabeledContent(localization.L(L10n.Maintenance.total)) {
+                    Text(SharedFormatters.bytes(report.totalBytes))
+                        .font(.headline)
+                        .monospacedDigit()
                 }
-                if report.backupBytes + report.configBackupBytes > 0 { bar }
+                if report.backupBytes + report.configBackupBytes > 0 {
+                    bar
+                }
             }
             .padding(.vertical, 2)
 
@@ -47,24 +43,26 @@ struct MaintenanceStorageCard: View {
             )
 
             if !report.orphanSessions.isEmpty {
-                breakdownRow(localization.L(L10n.Maintenance.orphanSessions),
-                             String(report.orphanSessions.count), dot: nil)
+                LabeledContent(localization.L(L10n.Maintenance.orphanSessions)) {
+                    Text("\(report.orphanSessions.count)")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
             }
 
             if !report.stalePreferenceKeys.isEmpty {
-                breakdownRow(localization.L(L10n.Maintenance.staleKeys),
-                             String(report.stalePreferenceKeys.count), dot: nil)
+                LabeledContent(localization.L(L10n.Maintenance.staleKeys)) {
+                    Text("\(report.stalePreferenceKeys.count)")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
             }
 
             if (!report.orphanSessions.isEmpty || !report.stalePreferenceKeys.isEmpty),
                let onCleanStale {
-                HStack {
-                    Spacer()
-                    Button(action: onCleanStale) {
-                        Label(localization.L(L10n.Maintenance.actionClean), systemImage: "paintbrush")
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                LabeledContent(localization.L(L10n.Maintenance.cleanTitle)) {
+                    Button(localization.L(L10n.Maintenance.actionClean), action: onCleanStale)
+                        .buttonStyle(.bordered)
                 }
             }
         }
@@ -72,20 +70,17 @@ struct MaintenanceStorageCard: View {
         Section {
             let crans = [1, 3, 5].filter { report.freedBytes(keepPerMod: $0) > 0 }
             if let chosen = crans.contains(keep) ? keep : crans.first {
-                HStack(spacing: AppDesign.Spacing.md) {
-                    Picker(localization.L(L10n.Maintenance.keepPicker),
-                           selection: Binding(get: { chosen }, set: { keep = $0 })) {
-                        ForEach(crans, id: \.self) { cran in
-                            Text(String(format: localization.L(L10n.Maintenance.keepPerMod),
-                                        cran, SharedFormatters.bytes(report.freedBytes(keepPerMod: cran))))
-                                .tag(cran)
-                        }
+                Picker(localization.L(L10n.Maintenance.keepPicker),
+                       selection: Binding(get: { chosen }, set: { keep = $0 })) {
+                    ForEach(crans, id: \.self) { cran in
+                        Text(String(format: localization.L(L10n.Maintenance.keepPerMod),
+                                    cran, SharedFormatters.bytes(report.freedBytes(keepPerMod: cran))))
+                            .tag(cran)
                     }
-                    .labelsHidden()
-                    .fixedSize()
+                }
+                .pickerStyle(.menu)
 
-                    Spacer()
-
+                LabeledContent(localization.L(L10n.Maintenance.freeSpaceTitle)) {
                     Button(String(format: localization.L(L10n.Maintenance.trashChosen),
                                   SharedFormatters.bytes(report.freedBytes(keepPerMod: chosen)))) {
                         let plan = MaintenanceInventory.plan(keepPerMod: chosen, entries: report.backups,
@@ -96,7 +91,6 @@ struct MaintenanceStorageCard: View {
                 }
             } else {
                 Label(localization.L(L10n.Maintenance.nothingToFree), systemImage: "checkmark.circle")
-                    .font(AppDesign.Font.body)
                     .foregroundStyle(.secondary)
             }
         } header: {
@@ -120,33 +114,30 @@ struct MaintenanceStorageCard: View {
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private func breakdownRow(_ label: String, _ value: String, dot: Color?,
-                              open segment: BackupsSegment? = nil) -> some View {
-        let line = HStack(spacing: AppDesign.Spacing.sm) {
-            Circle()
-                .fill(dot ?? .clear)
-                .frame(width: 8, height: 8)
-                .accessibilityHidden(true)
-            Text(label)
-                .font(AppDesign.Font.body)
-            Spacer()
-            Text(value)
-                .font(AppDesign.Font.body)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-            if segment != nil {
-                Image(systemName: "chevron.right")
-                    .font(AppDesign.Font.iconXS)
-                    .foregroundStyle(.tertiary)
+    private func breakdownRow(_ label: String, _ value: String, dot: Color,
+                              open segment: BackupsSegment) -> some View {
+        Button { openBackups(segment) } label: {
+            LabeledContent {
+                HStack(spacing: AppDesign.Spacing.xs) {
+                    Text(value)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(AppDesign.Font.iconXS)
+                        .foregroundStyle(.tertiary)
+                }
+            } label: {
+                HStack(spacing: AppDesign.Spacing.sm) {
+                    Circle()
+                        .fill(dot)
+                        .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
+                    Text(label)
+                }
             }
+            .contentShape(Rectangle())
         }
-        if let segment {
-            Button { openBackups(segment) } label: { line.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .pointingHandCursor()
-        } else {
-            line
-        }
+        .buttonStyle(.plain)
+        .pointingHandCursor()
     }
 }

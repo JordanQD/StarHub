@@ -32,15 +32,10 @@ struct SaveTimelineView: View {
     var body: some View {
         Group {
             if backups.isEmpty {
-                VStack(spacing: 16) {
-                    Spacer()
-                    IconTile(icon: "clock.badge.xmark", tint: AppDesign.Color.accent, size: 64)
-                    Text(localization.L(L10n.Saves.noBackups))
-                        .multilineTextAlignment(.center)
-                        .font(AppDesign.Font.rowTitle)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                }
+                ContentUnavailableView(
+                    localization.L(L10n.Saves.noBackups),
+                    systemImage: "clock.badge.xmark"
+                )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 BackToTopScrollView(localization) {

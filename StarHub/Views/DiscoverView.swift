@@ -20,8 +20,8 @@ struct DiscoverView: View {
     var body: some View { content }
 
     private var content: some View {
-        BackToTopScrollView(localization) {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
+        BackToTopScrollView(localization, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 30) {
                 if let error = vm.lastDiscoveryError { discoveryErrorBanner(error) }
                 if let search = vm.discoverySearch {
                     searchResults(search)

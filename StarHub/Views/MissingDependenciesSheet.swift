@@ -18,12 +18,17 @@ struct MissingDependenciesSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            PageHeader(icon: "shippingbox.and.arrow.backward",
-                       title: localization.L(L10n.Mods.depsSheetTitle),
-                       subtitle: String(format: localization.L(L10n.Mods.depsSheetIntro),
-                                        Int64(plan.count)))
-                .padding(.horizontal, AppDesign.Spacing.xl)
-                .padding(.vertical, AppDesign.Spacing.md)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(localization.L(L10n.Mods.depsSheetTitle))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text(String(format: localization.L(L10n.Mods.depsSheetIntro), Int64(plan.count)))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
@@ -50,12 +55,12 @@ struct MissingDependenciesSheet: View {
                 Text(String(format: localization.L(L10n.Mods.depsSheetRequiredBy),
                             dep.requiredBy.joined(separator: ", ")))
                     .font(AppDesign.Font.caption)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(2)
                 if dep.isSmapi {
                     Text(localization.L(L10n.Mods.depsSheetSmapi))
                         .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .frame(maxWidth: 260, alignment: .leading)
                 }
             }

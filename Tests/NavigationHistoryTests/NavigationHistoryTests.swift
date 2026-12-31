@@ -37,9 +37,9 @@ struct NavigationHistoryTests {
 
     /// Le cas de N-00 : Alertes → « Voir le mod » → ✕ ramène aux Alertes.
     @Test func closingAJumpedToDetailReturnsToItsOrigin() {
-        var history = visited(.systemAlerts, .mods)
+        var history = visited(.logs, .mods)
         history.detailOpenedByJump = true
-        #expect(history.back(from: .modDetail) == .init(close: .modDetail, goTo: .systemAlerts))
+        #expect(history.back(from: .modDetail) == .init(close: .modDetail, goTo: .logs))
         #expect(!history.detailOpenedByJump)
     }
 
@@ -51,13 +51,13 @@ struct NavigationHistoryTests {
     /// L'éditeur de config posé sur une fiche se ferme sur la fiche, jamais
     /// sur la page d'origine : le saut reste en attente pour la fiche.
     @Test func aConfigEditorOverADetailClosesOntoTheDetail() {
-        var history = visited(.systemAlerts, .mods)
+        var history = visited(.logs, .mods)
         history.detailOpenedByJump = true
         #expect(history.back(from: .modConfig(detailUnderneath: true))
                 == .init(close: .modConfig(detailUnderneath: true), goTo: nil))
         #expect(history.detailOpenedByJump)
         #expect(history.back(from: .modConfig(detailUnderneath: false))
-                == .init(close: .modConfig(detailUnderneath: false), goTo: .systemAlerts))
+                == .init(close: .modConfig(detailUnderneath: false), goTo: .logs))
     }
 
     @Test func saveDetailsCloseWithoutChangingPage() {

@@ -10,7 +10,7 @@ private struct NexusUpdateRow: View {
     let state: UpdateCardState
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
-    @State private var showNotes = false
+    let onShowNotes: (ReleaseNotesModalItem) -> Void
 
     private var update: NexusUpdateChecker.ModUpdate { row.update }
 
@@ -44,21 +44,18 @@ private struct NexusUpdateRow: View {
                         .lineLimit(2)
                         .foregroundStyle(.primary.opacity(0.85))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Button(localization.L(L10n.Updates.moreNotes)) { showNotes = true }
-                        .buttonStyle(.plain)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Color.accentColor)
-                        .fixedSize()
-                        .popover(isPresented: $showNotes, arrowEdge: .bottom) {
-                            ScrollView {
-                                DescriptionBlocksView(blocks: DescriptionBlockParser.parse(notes),
-                                                      vm: vm, localization: localization)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding()
-                            }
-                            .frame(idealHeight: 240, maxHeight: 390)
-                            .frame(width: 380)
-                        }
+                    Button(localization.L(L10n.Updates.moreNotes)) {
+                        onShowNotes(ReleaseNotesModalItem(
+                            id: "\(row.id)-\(update.latestVersion)",
+                            title: update.name,
+                            version: update.latestVersion,
+                            notes: notes
+                        ))
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                    .fixedSize()
                 }
                 .font(.system(size: 13))
             } else {
@@ -180,10 +177,26 @@ private struct NexusUpdateRow: View {
     }
 
     private func thumbnail(_ link: String?) -> some View {
+        UpdateCardThumbnail(name: update.name, link: link)
+    }
+
+    private func extraDate(_ extra: NexusUpdateChecker.NexusModExtra?) -> Date? {
+        guard let extra, let version = extra.version,
+              NexusUpdateChecker.compare(version, update.latestVersion) == .orderedSame else { return nil }
+        return extra.uploadedTime
+    }
+}
+
+/// Shared 56×56 App Store–style rounded icon thumbnail for Available & Recently Updated cards.
+struct UpdateCardThumbnail: View {
+    let name: String
+    let link: String?
+
+    var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        return InitialsAvatar(text: update.name, initialsCount: 2, size: 56,
-                              fillColor: Color.accentColor.opacity(AppDesign.Opacity.light),
-                              textColor: .accentColor, fontSize: 17)
+        InitialsAvatar(text: name, initialsCount: 2, size: 56,
+                       fillColor: Color.accentColor.opacity(AppDesign.Opacity.light),
+                       textColor: .accentColor, fontSize: 17)
             .overlay {
                 if let link, let url = URL(string: link), url.scheme == "https" || url.scheme == "http" {
                     CachedAsyncImage(url: url).allowsHitTesting(false)
@@ -194,11 +207,86 @@ private struct NexusUpdateRow: View {
             .overlay(shape.stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
             .accessibilityHidden(true)
     }
+}
 
-    private func extraDate(_ extra: NexusUpdateChecker.NexusModExtra?) -> Date? {
-        guard let extra, let version = extra.version,
-              NexusUpdateChecker.compare(version, update.latestVersion) == .orderedSame else { return nil }
-        return extra.uploadedTime
+/// App Store–style "Updated Recently" card: thumbnail, name + install date,
+/// trailing "Open" capsule button, 2-line release notes/description + "more" modal trigger.
+struct RecentlyUpdatedModCard: View {
+    let mod: ModItem
+    let date: Date
+    let detail: ModDetailRaw?
+    var vm: StarHubTHViewModel
+    @ObservedObject var localization: LocalizationStore
+    let onShowNotes: (ReleaseNotesModalItem) -> Void
+
+    var body: some View {
+        let nexusId = ModGridCardValues.sharedNexusId(of: mod, effectiveId: { vm.effectiveNexusModId(for: $0) })
+        let pictureUrl = detail?.pictureURL ?? nexusId.flatMap { vm.nexusModExtras[$0]?.pictureUrl }
+        let notesText = detail?.notes(for: mod.version)
+            ?? (mod.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : mod.description)
+
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+            HStack(alignment: .center, spacing: 14) {
+                UpdateCardThumbnail(name: mod.name, link: pictureUrl)
+                VStack(alignment: .leading, spacing: 2) {
+                    Button(mod.name) {
+                        vm.navigationStore.openModDetail(folderName: mod.folderName, door: .listRow)
+                    }
+                    .buttonStyle(.plain)
+                    .clickableCursor()
+                    .focusRing(cornerRadius: 4)
+                    .font(AppDesign.Font.rowTitle(.semibold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .help(mod.name)
+
+                    Text(date.formatted(date: .abbreviated, time: .omitted))
+                        .font(AppDesign.Font.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button {
+                    vm.navigationStore.openModDetail(folderName: mod.folderName, door: .listRow)
+                } label: {
+                    Text(localization.L(L10n.Updates.openMod))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .padding(.horizontal, 16)
+                        .frame(height: UpdatePillStyle.height)
+                        .background(UpdatePillStyle.background, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .focusRing(cornerRadius: FocusRing.capsule)
+                .clickableCursor()
+                .fixedSize()
+            }
+
+            if let notesText {
+                HStack(alignment: .bottom, spacing: AppDesign.Spacing.sm) {
+                    MarkdownText(notesText)
+                        .lineLimit(2)
+                        .foregroundStyle(.primary.opacity(0.85))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button(localization.L(L10n.Updates.moreNotes)) {
+                        onShowNotes(ReleaseNotesModalItem(
+                            id: "recent-\(mod.folderName)-\(mod.version)",
+                            title: mod.name,
+                            version: mod.version,
+                            notes: notesText
+                        ))
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                    .fixedSize()
+                }
+                .font(.system(size: 13))
+            }
+        }
+        .padding(.vertical, AppDesign.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Divider() }
     }
 }
 
@@ -206,6 +294,7 @@ struct NexusUpdateList: View {
     let list: PendingUpdateList
     var viewModel: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
+    let onShowNotes: (ReleaseNotesModalItem) -> Void
     @AppStorage(UDKey.pausedUpdatesExpanded) private var pausedExpanded = false
     @State private var snoozedExpanded = false
     @State private var affirmedExpanded = false
@@ -220,6 +309,9 @@ struct NexusUpdateList: View {
         let requests = visibleRows.map(ReleaseRequest.init)
         LazyVStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
             if !groups.active.isEmpty {
+                Text(localization.L(L10n.Updates.sectionAvailable))
+                    .font(.title3.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
                 grid(groups.active, state: .available)
             }
             section(L10n.Updates.pausedGroup, rows: groups.paused, state: .available, expanded: $pausedExpanded)
@@ -247,7 +339,8 @@ struct NexusUpdateList: View {
                   alignment: .leading, spacing: 0) {
             ForEach(rows) { row in
                 NexusUpdateRow(row: row, detail: row.update.updatePageID.flatMap { details[$0] },
-                               state: state, vm: viewModel, localization: localization)
+                               state: state, vm: viewModel, localization: localization,
+                               onShowNotes: onShowNotes)
             }
         }
     }

@@ -129,7 +129,7 @@ final class BenchmarkRunner {
     /// Le panneau flottant de la série : ouvert au départ, rouvert à la
     /// demande depuis l'onglet Performances quand l'utilisateur l'a fermé.
     func showPanel() {
-        BenchmarkPanelController.shared.show(runner: self, localization: viewModel.localization)
+        // TODO(cleanup): BenchmarkPanelController UI removed.
     }
 
     /// Le lancement en cours finit ; la série s'arrête ensuite et restaure.

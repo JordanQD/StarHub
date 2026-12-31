@@ -138,8 +138,7 @@ struct StarHubTHApp: App {
                     vm.loadLastKnownRelease()
                     vm.checkForAppRelease()
                     vm.bisection.checkForInterruptedSession()
-                    vm.benchmark.checkForInterruptedSession()
-                    vm.pilot.checkForInterruptedSession()
+                    // TODO(cleanup): benchmark & pilot Core stores retained pending full Core cleanup.
                     vm.surfaceApplyRecoveryIfNeeded()
                 }
         }

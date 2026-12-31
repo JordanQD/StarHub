@@ -70,13 +70,10 @@ struct MainView: View {
         // fenêtre qui s'intitule « Accueil » sans qu'on le remarque.
         switch currentTab {
         case .mods:           return localization.L(L10n.Mods.mods)
+        case .discover:       return ""
         case .backups:        return localization.L(L10n.ModInstall.manageBackups)
-        case .maintenance:    return localization.L(L10n.Maintenance.title)
         case .profiles:       return localization.L(L10n.Profiles.title)
         case .updates:        return localization.L(L10n.Main.modUpdates)
-        case .systemAlerts:   return localization.L(L10n.Main.systemAlerts)
-        case .discover:       return ""
-        case .quarantine:     return localization.L(L10n.Main.quarantine)
         case .frenchTranslations: return localization.L(L10n.FrTranslations.title)
         case .saves:          return localization.L(L10n.Saves.saves)
         case .logs:           return localization.L(L10n.Logs.logs)
@@ -94,6 +91,7 @@ struct MainView: View {
             navigation.setEditingModConfig(nil)
             navigation.setViewingModDetail(nil)
             navigation.setViewingOnlineMod(nil)
+            navigation.presentedReleaseNotes = nil
 
             // …sauf ce qu'une intention en attente demande d'ouvrir. Les
             // trois n'ont pas le même sort — la traduction survit (la vue la
@@ -146,20 +144,6 @@ struct MainView: View {
                         } else {
                             ModListView(vm: vm, localization: localization, currentTab: $currentTab)
                         }
-                    case .backups:
-                        BackupsView(vm: vm, localization: localization)
-                    case .maintenance:
-                        MaintenanceView(vm: vm, localization: localization)
-                    case .saves:
-                        SavesTab(viewModel: vm, localization: localization, currentTab: $currentTab)
-                    case .profiles:
-                        ModProfilesView(vm: vm, localization: localization, currentTab: $currentTab)
-                    case .updates:
-                        UpdatesView(vm: vm, localization: localization)
-                    case .systemAlerts:
-                        SystemAlertsView(viewModel: vm, localization: localization, currentTab: $currentTab)
-                    case .quarantine:
-                        QuarantineView(vm: vm, localization: localization)
                     case .discover:
                         if let mod = navigation.editingModConfig {
                             ModConfigEditorView(vm: vm, localization: localization, mod: mod,
@@ -177,10 +161,18 @@ struct MainView: View {
                                 }
                             ))
                         }
+                    case .backups:
+                        BackupsView(vm: vm, localization: localization)
+                    case .saves:
+                        SavesTab(viewModel: vm, localization: localization, currentTab: $currentTab)
+                    case .profiles:
+                        ModProfilesView(vm: vm, localization: localization, currentTab: $currentTab)
+                    case .updates:
+                        UpdatesView(vm: vm, localization: localization)
                     case .frenchTranslations:
                         FrenchTranslationsView(viewModel: vm, localization: localization, currentTab: $currentTab)
                     case .logs:
-                        DiagnosticsView(viewModel: vm, localization: localization)
+                        DiagnosticsView(viewModel: vm, localization: localization, currentTab: $currentTab)
                     case .home:
                         HomeView(viewModel: vm, localization: localization, currentTab: $currentTab)
                     }
@@ -226,22 +218,25 @@ struct MainView: View {
         if let page = history.forward() { currentTab = page }
     }
 
-    /// L’apparence du groupe et ses segments viennent de la barre d’outils.
-    private var navHistoryButtons: some View {
-        ControlGroup {
+    /// Vrai uniquement dans un écran secondaire (fiche mod, éditeur config,
+    /// détail sauvegarde, section Découvrir) : seul endroit où le bouton « ‹ »
+    /// apparaît dans la barre d'outils (style App Store macOS).
+    private var isInSecondaryView: Bool {
+        navigation.viewingModDetail != nil
+            || navigation.viewingOnlineMod != nil
+            || navigation.editingModConfig != nil
+            || navigation.editingSave != nil
+            || (currentTab == .discover && discoverySection != nil)
+    }
+
+    @ViewBuilder
+    private var navBackButton: some View {
+        if isInSecondaryView {
             Button(action: stepBack) {
                 Label(localization.L(L10n.Main.navBack), systemImage: "chevron.backward")
             }
             .help(localization.L(L10n.Main.navBack))
-            .disabled(navigation.viewingOnlineMod == nil && discoverySection == nil && !history.canGoBack(from: openDetail))
-
-            Button(action: stepForward) {
-                Label(localization.L(L10n.Main.navForward), systemImage: "chevron.forward")
-            }
-            .help(localization.L(L10n.Main.navForward))
-            .disabled(forwardDiscoverySection == nil && !history.canGoForward)
         }
-        .controlGroupStyle(.navigation)
     }
 
     /// La colonne latérale. Extraite du `body` le 2026-09-10, dans la
@@ -300,10 +295,31 @@ struct MainView: View {
                 navigation.consumePendingHistoryStep()
                 if step == .back { stepBack() } else { stepForward() }
             }
-            .toolbar { ToolbarItem(placement: .navigation) { navHistoryButtons } }.helpLauncher(navigation: navigation, currentTab: currentTab, localization: localization)
+            .onChange(of: navigation.pendingOpenConsoleLog) { _, shouldOpen in
+                guard shouldOpen else { return }
+                navigation.pendingOpenConsoleLog = false
+                let logURL = URL(fileURLWithPath: vm.smapiLogPath)
+                let consoleURL = URL(fileURLWithPath: "/System/Applications/Utilities/Console.app")
+                if FileManager.default.fileExists(atPath: logURL.path),
+                   FileManager.default.fileExists(atPath: consoleURL.path) {
+                    NSWorkspace.shared.open([logURL], withApplicationAt: consoleURL,
+                                            configuration: NSWorkspace.OpenConfiguration())
+                } else {
+                    vm.revealSmapiLogInFinder()
+                }
+            }
+            .toolbar {
+                if isInSecondaryView {
+                    ToolbarItem(placement: .navigation) { navBackButton }
+                }
+            }.helpLauncher(navigation: navigation, currentTab: currentTab, localization: localization)
             .frame(minWidth: 560, minHeight: 400).focusSection().archiveDropTarget(viewModel: vm, localization: localization).bulkToggleProgress(viewModel: vm, localization: localization)
             .background(Color(nsColor: .windowBackgroundColor).ignoresSafeArea())
-            .toolbarBackground((currentTab == .discover && navigation.viewingOnlineMod == nil) ? .hidden : .visible, for: .windowToolbar)
+            .toolbarBackground(
+                (currentTab == .discover && navigation.viewingOnlineMod == nil)
+                ? .hidden : .automatic,
+                for: .windowToolbar
+            )
         }
         
             // Application d'un profil : le voile couvre toute la fenêtre, pas
@@ -336,7 +352,6 @@ struct MainView: View {
         } // End of outer ZStack
         // No launch overlay: the splash is its own window (`LaunchSplashController`).
         .frame(minWidth: 820, minHeight: 520)
-        .refreshesStatsWhenGameQuits(vm)
         .onReceive(NotificationCenter.default.publisher(for: .jumpToMod)) { notification in
             if let modName = notification.object as? String {
                 if let target = ModFocusResolver.uniqueMatch(modName, in: vm.scanStore.mods) {  // N-02 : la fiche,
@@ -458,7 +473,13 @@ struct MainView: View {
                 showDropInstall = true
             }
         }
-        .sheet(isPresented: Bindable(navigation).showsShortcutsHelp) { ShortcutsHelpView(localization: localization) }.modifier(InstallRequestConsumer(viewModel: vm, localization: localization, currentTab: $currentTab, canPresent: canPresentReleaseAlert))
+        .sheet(isPresented: Bindable(navigation).showsShortcutsHelp) { ShortcutsHelpView(localization: localization) }
+        .sheet(item: Bindable(navigation).presentedReleaseNotes) { notes in
+            ReleaseNotesSheet(item: notes, vm: vm, localization: localization) {
+                navigation.presentedReleaseNotes = nil
+            }
+        }
+        .modifier(InstallRequestConsumer(viewModel: vm, localization: localization, currentTab: $currentTab, canPresent: canPresentReleaseAlert))
         .sheet(isPresented: $showDropInstall, onDismiss: {
             // PAS de discard ici : fichiers originaux de l'utilisateur.
             vm.clearDropPresentation()

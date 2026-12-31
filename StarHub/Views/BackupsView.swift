@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Mod Backups hub: Install Backups, Config Backups, and Recoverable Files,
-/// using native macOS HIG toolbar principal segmented control, unified toolbar
-/// search (`⌘F`), and Finder-style expandable tables.
+/// Mod Backups & Storage hub: Install Backups, Config Backups, Recoverable Files,
+/// and Storage/Cleanup — using native macOS HIG toolbar principal segmented control
+/// and unified toolbar search (`⌘F`).
 struct BackupsView: View {
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
@@ -21,18 +21,22 @@ struct BackupsView: View {
                                      modFilter: $configFilter, search: $searchText)
             case .files:
                 RecoverableFilesView(viewModel: vm, localization: localization, search: $searchText)
+            case .storage:
+                MaintenanceView(vm: vm, localization: localization, embedded: true)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppDesign.Color.windowBg)
-        .navigationSubtitle(localization.L(L10n.Backups.pageSubtitle))
+        .navigationSubtitle(subtitleText)
         .searchable(text: $searchText, isPresented: $searchPresented,
                     placement: .toolbar, prompt: localization.L(L10n.ModInstall.backupsSearch))
         .background {
-            Button(localization.L(L10n.ModInstall.backupsSearch)) { searchPresented = true }
-                .keyboardShortcut("f", modifiers: .command)
-                .opacity(0)
-                .accessibilityHidden(true)
+            if navigation.backupsSegment != .storage {
+                Button(localization.L(L10n.ModInstall.backupsSearch)) { searchPresented = true }
+                    .keyboardShortcut("f", modifiers: .command)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+            }
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -49,16 +53,24 @@ struct BackupsView: View {
                 .fixedSize()
             }
 
-            ToolbarItem(placement: .automatic) {
-                Button {
-                    navigation.openMaintenance()
-                } label: {
-                    Label(localization.L(L10n.Maintenance.backupsFreeSpaceLink), systemImage: "internaldrive")
+            if navigation.backupsSegment == .storage {
+                ToolbarItem(placement: .automatic) {
+                    if vm.isBuildingMaintenanceReport {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Button {
+                            vm.buildMaintenanceReport()
+                            vm.refreshTrash()
+                            vm.refreshNexusArchives()
+                        } label: {
+                            Label(localization.L(L10n.ModInstall.refreshBackups), systemImage: "arrow.clockwise")
+                        }
+                        .help(localization.L(L10n.ModInstall.refreshBackups))
+                    }
                 }
-                .help(localization.L(L10n.Maintenance.backupsFreeSpaceLink))
             }
 
-            if #available(macOS 26.0, *) {
+            if #available(macOS 26.0, *), navigation.backupsSegment != .storage {
                 DefaultToolbarItem(kind: .search, placement: .automatic)
             }
         }
@@ -67,6 +79,14 @@ struct BackupsView: View {
     }
 
     private var navigation: NavigationStore { vm.navigationStore }
+
+    private var subtitleText: String {
+        if navigation.backupsSegment == .storage, let report = vm.maintenanceReport {
+            return String(format: localization.L(L10n.Maintenance.headerTotal),
+                          SharedFormatters.bytes(report.totalBytes))
+        }
+        return localization.L(L10n.Backups.pageSubtitle)
+    }
 
     private func consumeConfigFocus() {
         guard let folder = navigation.pendingConfigBackupsFocus else { return }
@@ -79,6 +99,7 @@ struct BackupsView: View {
         case .install: return localization.L(L10n.Backups.segmentInstall)
         case .config:  return localization.L(L10n.Backups.segmentConfig)
         case .files:   return localization.L(L10n.Backups.segmentFiles)
+        case .storage: return localization.L(L10n.Maintenance.title)
         }
     }
 }

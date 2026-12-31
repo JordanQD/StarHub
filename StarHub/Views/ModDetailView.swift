@@ -468,14 +468,6 @@ struct ModDetailView: View {
         let installedIds = Set(vm.scanStore.mods.flattenedMods.compactMap { Int(vm.resolvedNexusModId(for: $0)) })
 
         return VStack(alignment: .leading, spacing: 26) {
-            if live.isStarHubProbe {
-                VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
-                    ProbeManualSection(localization: localization)
-                    ProbeOptionsSection(localization: localization, mod: live, vm: vm)
-                }
-                .padding(.horizontal, 32)
-            }
-
             if mod.isGroup {
                 packContentsSection
                     .padding(.horizontal, 32)
@@ -1461,24 +1453,10 @@ struct ModDetailView: View {
                     PerformanceOverlapDetailRows(vm: vm, localization: localization, mod: live).id(HealthCheck.performanceOverlap)
                     keybindConflictsSection.id(HealthCheck.keybinds)
                     NexusPageBanner(vm: vm, localization: localization, mod: live).id(HealthCheck.nexusPage)
-                    // Mesure, pas alerte : en dernier, toujours présente.
-                    if !live.uniqueId.isEmpty {
-                        ModImpactSection(viewModel: vm, localization: localization, mod: live)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .cardSurface()
-                    }
                 }
             }
         case .overview:
             VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
-                // La sonde ouvre sa propre fiche par son mode d'emploi :
-                // l'outil maison se lit avant tout le reste.
-                if live.isStarHubProbe {
-                    ProbeManualSection(localization: localization)
-                    // D4-T6 bis : les options de la sonde, réglées d'ici —
-                    // plus jamais de config.json édité à la main.
-                    ProbeOptionsSection(localization: localization, mod: live, vm: vm)
-                }
                 ModCompatibilityCard(viewModel: vm, localization: localization, live: live,
                                      note: vm.modDetailState.flatMap { CompatibilityNote.find(in: $0.description) },
                                      onShowHealth: { selectedTab = .health })

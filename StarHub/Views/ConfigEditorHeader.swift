@@ -1,16 +1,20 @@
 import SwiftUI
 
-/// En-tête commun des pages (audit UX 2026-10-02) pour l'éditeur de config
-/// d'un mod : le mod, le fichier édité, et le choix Visuel / Code — autrefois
-/// dans la barre de la fenêtre, loin du contenu qu'il bascule.
+/// Compact macOS bar for the mod config editor: shows the edited file subtitle
+/// alongside the Visual / Code segmented mode switch (the mod name already lives
+/// in the native window title bar).
 struct ConfigEditorHeader: View {
     let mod: ModItem
     @ObservedObject var localization: LocalizationStore
     @Binding var selectedTab: Int
 
     var body: some View {
-        PageHeader(icon: "slider.horizontal.3", title: mod.name,
-                   subtitle: String(format: localization.L(L10n.Settings.configHeaderSubtitle), mod.folderName)) {
+        SplitRow(spacing: AppDesign.Spacing.md) {
+            Text(String(format: localization.L(L10n.Settings.configHeaderSubtitle), mod.folderName))
+                .font(AppDesign.Font.footnote)
+                .foregroundStyle(.secondary)
+                .truncatedHelp(mod.folderName, mode: .middle)
+        } trailing: {
             Picker(localization.L(L10n.A11y.configEditorMode), selection: $selectedTab) {
                 Text(localization.L(L10n.Settings.configVisualEditor)).tag(0)
                 Text(localization.L(L10n.Settings.configCodeEditor)).tag(1)
@@ -20,6 +24,7 @@ struct ConfigEditorHeader: View {
             .fixedSize()
         }
         .padding(.horizontal, AppDesign.Spacing.xl)
-        .padding(.vertical, AppDesign.Spacing.md)
+        .padding(.vertical, AppDesign.Spacing.sm)
+        .background(.bar)
     }
 }

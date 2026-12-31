@@ -64,8 +64,8 @@ struct HomeAgendaSections: View {
 
     /// La liste des alertes, pas l'onglet mémorisé (comme la tuile).
     private func openAlerts() {
-        viewModel.navigationStore.alertsSegment = .alerts
-        currentTab = .systemAlerts
+        viewModel.navigationStore.diagnosticsSegment = .health
+        currentTab = .logs
     }
 
     // MARK: - Récemment installés

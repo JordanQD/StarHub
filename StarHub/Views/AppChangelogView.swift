@@ -11,13 +11,17 @@ struct AppChangelogView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageHeader(icon: "doc.text.fill", title: localization.L(L10n.Main.appChangelog),
-                       subtitle: String(format: localization.L(L10n.Main.changelogInstalled), appVersion)) {
-                Button(localization.L(L10n.Main.close)) { dismiss() }
-                    .keyboardShortcut(.cancelAction)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(localization.L(L10n.Main.appChangelog))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text(String(format: localization.L(L10n.Main.changelogInstalled), appVersion))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-                .padding(.horizontal, AppDesign.Spacing.xl)
-                .padding(.vertical, AppDesign.Spacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
             Divider()
             BackToTopScrollView(localization) {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
@@ -29,6 +33,15 @@ struct AppChangelogView: View {
                 .padding(AppDesign.Spacing.xl)
                 .frame(maxWidth: .infinity)
             }
+            Divider()
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Main.close)) { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
         }
         .frame(width: 600, height: 480)
         .background(AppDesign.Color.windowBg)

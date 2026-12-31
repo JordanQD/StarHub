@@ -31,10 +31,7 @@ enum GuidedPilotLive {
         if let existing = runners[key] { return existing }
         let created = GuidedPilotRunner(stateDirectory: AppSupport.directory, runtime: runtime(viewModel))
         runners[key] = created
-        exitObservers[key] = GameExit.publisher.sink { [weak created] in
-            guard let created else { return }
-            Task { await created.gameExited() }
-        }
+        // TODO(cleanup): GameExit.publisher lived in deleted Performance/GameExitRefresh.swift.
         return created
     }
 

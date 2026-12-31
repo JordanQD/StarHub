@@ -9,8 +9,8 @@ struct KeyboardShortcutCatalogTests {
     /// « Aller » annoncent la même destination pour le même chiffre.
     @Test func lesChiffresSuiventLeMenuAller() {
         let screens = groups.first { $0.titleKey == L10n.Shortcuts.groupScreens }?.entries ?? []
-        #expect(screens.count == 9)
-        for n in 1...9 {
+        #expect(screens.count == 8)
+        for n in 1...8 {
             let entry = screens.first { $0.keys == ["⌘", "\(n)"] }
             #expect(entry?.labelKey == SidebarOrder.entry(forShortcut: n)?.labelKey)
         }
@@ -32,7 +32,7 @@ struct KeyboardShortcutCatalogTests {
         #expect(combos.contains("⌘ ["))
         #expect(combos.contains("⌘ R"))
         #expect(combos.contains("⇧ ⌘ U"))
-        #expect(groups.flatMap(\.entries).count == 9 + 10 + 8 + 3 + 2 + 4)
+        #expect(groups.flatMap(\.entries).count == 8 + 10 + 8 + 3 + 2 + 4)
     }
 
     /// Dans un même groupe, une combinaison ne peut pas vouloir dire deux

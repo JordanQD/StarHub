@@ -21,7 +21,7 @@ struct DiscoveryShelf<Card: View>: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ScrollView(.horizontal) {
+            ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: AppDesign.Grid.gutter) {
                     ForEach(rows) { row in
                         card(row)
@@ -32,7 +32,7 @@ struct DiscoveryShelf<Card: View>: View {
                     geometry.frame(in: .named(scrollSpace))
                 } action: { stripFrame = $0 }
             }
-            .scrollIndicators(.hidden)
+            .scrollIndicators(.never)
             .coordinateSpace(name: scrollSpace)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { visibleWidth = $0 }
             .overlay(alignment: .leading) {

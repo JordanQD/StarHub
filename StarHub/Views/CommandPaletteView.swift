@@ -41,13 +41,6 @@ struct CommandPaletteView: View {
                 shortTitle: shortTitle
             )
         }
-        // L'onglet Performances n'est pas une destination de la barre
-        // latérale : une entrée à part (lot D de l'audit Performances).
-        out.append(CommandPaletteEntry(id: "dest:\(SidebarDestination.logs.rawValue)#performance",
-                                       kind: .destination,
-                                       title: localization.L(L10n.Logs.segmentPerformance),
-                                       subtitle: localization.L(L10n.Logs.logs),
-                                       icon: "gauge.with.dots.needle.67percent"))
         // L'aide intégrée : une fenêtre, pas une destination.
         out.append(CommandPaletteEntry(id: "dest:help", kind: .destination,
                                        title: localization.L(L10n.Help.title),
@@ -253,8 +246,6 @@ struct CommandPaletteView: View {
                 openWindow(id: AppWindowID.help)
             } else if raw == "settings" {
                 openSettings()
-            } else if raw.hasSuffix("#performance") {
-                navigation.openPerformance()
             } else if let d = SidebarDestination(rawValue: raw) { navigation.requestTab(d) }
         case .mod:
             // Le canal B3-T4 déjà en place. Un mod disparu entre l'ouverture

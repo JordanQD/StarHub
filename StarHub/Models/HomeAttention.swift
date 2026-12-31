@@ -27,8 +27,8 @@ public enum HomeAttention {
         public var tab: SidebarDestination {
             switch self {
             case .updates: return .updates
-            case .alerts: return .systemAlerts
-            case .quarantine: return .quarantine
+            case .alerts: return .logs
+            case .quarantine: return .logs
             case .library: return .mods
             }
         }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Single `.alert` presenter for all Maintenance confirmations.
+/// Single `.alert` presenter for all Storage & Maintenance confirmations.
 private enum MaintenanceConfirmation {
     case purge(keepPerMod: Int, doomed: Int, freedBytes: Int64)
     case cleanStale(orphans: Int, keys: Int)
@@ -10,24 +10,26 @@ private enum MaintenanceConfirmation {
     case purgeArchives(only: NexusArchiveEntry?)
 }
 
-/// Maintenance hub: macOS System Settings Storage-style native `Form().formStyle(.grouped)`
-/// with top-level mod actions in the native `.toolbar`.
+/// Storage & cleanup segment inside `BackupsView`, following macOS System Settings
+/// Storage HIG: grouped `Form`, `LabeledContent` rows, progressive disclosure,
+/// and no destructive buttons inside section headers or window toolbars.
 struct MaintenanceView: View {
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
+    var embedded: Bool = false
 
     @State private var confirmation: MaintenanceConfirmation?
     @AppStorage(UDKey.keepNexusArchives) private var keepNexusArchives: Bool = false
 
     var body: some View {
-        Group {
+        let content = Group {
             if let report = vm.maintenanceReport {
                 if !report.isEmpty || !vm.trashEvents.isEmpty || keepNexusArchives
                     || !vm.nexusArchives.isEmpty {
                     Form {
                         if report.isEmpty {
                             Section {
-                                Label(localization.L(L10n.Maintenance.nothingToDo), systemImage: "sparkles")
+                                Label(localization.L(L10n.Maintenance.nothingToDo), systemImage: "checkmark.circle")
                                     .foregroundStyle(.secondary)
                             }
                         } else {
@@ -70,40 +72,16 @@ struct MaintenanceView: View {
                     .scrollContentBackground(.hidden)
                 } else {
                     ContentUnavailableView {
-                        Label(localization.L(L10n.Maintenance.nothingToDo), systemImage: "sparkles")
+                        Label(localization.L(L10n.Maintenance.nothingToDo), systemImage: "checkmark.circle")
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
-                VStack(spacing: AppDesign.Spacing.md) {
-                    ProgressView()
-                    Text(localization.L(L10n.Maintenance.loading))
-                        .font(AppDesign.Font.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView(localization.L(L10n.Maintenance.loading))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .background(AppDesign.Color.windowBg)
-        .navigationSubtitle(headerSubtitle)
-        .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                MaintenanceModActions(vm: vm, localization: localization)
-
-                if vm.isBuildingMaintenanceReport {
-                    ProgressView().controlSize(.small)
-                } else {
-                    Button {
-                        vm.buildMaintenanceReport()
-                        vm.refreshTrash()
-                        vm.refreshNexusArchives()
-                    } label: {
-                        Label(localization.L(L10n.ModInstall.refreshBackups), systemImage: "arrow.clockwise")
-                    }
-                    .help(localization.L(L10n.ModInstall.refreshBackups))
-                }
-            }
-        }
         .onAppear {
             vm.buildMaintenanceReport()
             vm.refreshTrash()
@@ -165,6 +143,13 @@ struct MaintenanceView: View {
                                        $0.version) } ?? localization.L(L10n.Maintenance.archivesPurgeConfirm))
             }
         }
+
+        if embedded {
+            content
+        } else {
+            content
+                .navigationSubtitle(headerSubtitle)
+        }
     }
 
     // MARK: - Protected Backups Section
@@ -185,60 +170,59 @@ struct MaintenanceView: View {
     }
 
     private func protectedRowView(_ row: ProtectedRow) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: AppDesign.Spacing.sm) {
-                Image(systemName: row.isGone ? AppDesign.Status.warning.symbol : "arrow.uturn.backward")
-                    .foregroundStyle(AppDesign.Color.warning)
-                Text(row.modFolder)
-                    .font(AppDesign.Font.body(.medium))
+        DisclosureGroup {
+            ForEach(row.files, id: \.relativePath) { file in
+                LabeledContent {
+                    HStack(spacing: AppDesign.Spacing.sm) {
+                        Text(localization.L(row.isGone ? L10n.Maintenance.reasonGone
+                                                       : L10n.Maintenance.reasonMissing))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if row.isGone {
+                            Button(localization.L(L10n.Maintenance.actionReveal)) {
+                                if let path = vm.maintenanceProtectedFilePath(
+                                    session: row.session, relativePath: file.relativePath) {
+                                    vm.revealProtectedBackup(atPath: path)
+                                }
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        } else {
+                            Button(localization.L(L10n.Maintenance.actionOpenRecovery)) {
+                                vm.navigationStore.openBackups(segment: .files)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
+                } label: {
+                    Text(file.relativePath)
+                        .font(AppDesign.Font.monoCaption)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+
+            HStack {
                 Spacer()
+                Button(localization.L(L10n.Maintenance.actionRemoveAnyway), role: .destructive) {
+                    confirmation = .removeProtected(session: row.session, modName: row.modFolder)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+        } label: {
+            LabeledContent {
                 Text(row.timestamp.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
-                Button(role: .destructive) {
-                    confirmation = .removeProtected(session: row.session, modName: row.modFolder)
-                } label: {
-                    Image(systemName: "trash")
-                        .foregroundStyle(AppDesign.Color.error)
-                }
-                .buttonStyle(.borderless)
-                .help(localization.L(L10n.Maintenance.actionRemoveAnyway))
-            }
-
-            ForEach(row.files, id: \.relativePath) { file in
-                HStack(alignment: .firstTextBaseline, spacing: AppDesign.Spacing.sm) {
-                    Text(file.relativePath)
-                        .font(AppDesign.Font.monoCaption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Spacer()
-                    Text(localization.L(row.isGone ? L10n.Maintenance.reasonGone
-                                                   : L10n.Maintenance.reasonMissing))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if row.isGone {
-                        Button(localization.L(L10n.Maintenance.actionReveal)) {
-                            if let path = vm.maintenanceProtectedFilePath(
-                                session: row.session, relativePath: file.relativePath) {
-                                vm.revealProtectedBackup(atPath: path)
-                            }
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                    } else {
-                        Button(localization.L(L10n.Maintenance.actionOpenRecovery)) {
-                            vm.navigationStore.openBackups(segment: .files)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                    }
-                }
-                .padding(.leading, AppDesign.Spacing.md)
+            } label: {
+                Label(row.modFolder, systemImage: row.isGone ? AppDesign.Status.warning.symbol : "arrow.uturn.backward")
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(row.isGone ? AppDesign.Color.warning : .primary)
             }
         }
-        .padding(.vertical, 2)
     }
 
     // MARK: - Helpers

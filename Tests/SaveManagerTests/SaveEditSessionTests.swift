@@ -66,7 +66,7 @@ import Testing
         session?.draft.money = "1"
         session?.inventory[0].stack = 4
         navigation.saveSegment = .history
-        navigation.saveSegment = .details
+        navigation.saveSegment = .mods
         #expect(navigation.editSession === session)
         #expect(navigation.editSession?.changeCount == 2)
     }

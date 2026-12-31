@@ -92,18 +92,15 @@ struct ModInstallView: View {
             if recoveryAckMessage != nil {
                 recoveryAckView
             } else {
-                // En-tête commun des pages (audit UX 2026-10-02).
-                PageHeader(icon: "square.and.arrow.down.fill", title: localization.L(L10n.ModInstall.title)) {
-                    Button {
+                HStack {
+                    Text(localization.L(L10n.ModInstall.title))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button(localization.L(L10n.Saves.cancel)) {
                         isPresented = false
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18))
-                            .foregroundColor(AppDesign.Color.dimmedSecondary(0.6))
                     }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
-                    .iconHelp(localization.L(L10n.Saves.cancel))
+                    .keyboardShortcut(.cancelAction)
                 }
 
                 // Drop zone

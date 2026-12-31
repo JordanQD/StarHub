@@ -43,8 +43,8 @@ struct HomeAttentionTests {
         // ré-associer à la main ce que le modèle sait déjà.
         let counters = HomeAttention.counters(updates: 1, alerts: 1, quarantined: 1, mods: 1)
         #expect(counters.first { $0.kind == .updates }?.tab == .updates)
-        #expect(counters.first { $0.kind == .alerts }?.tab == .systemAlerts)
-        #expect(counters.first { $0.kind == .quarantine }?.tab == .quarantine)
+        #expect(counters.first { $0.kind == .alerts }?.tab == .logs)
+        #expect(counters.first { $0.kind == .quarantine }?.tab == .logs)
         #expect(counters.first { $0.kind == .library }?.tab == .mods)
     }
 

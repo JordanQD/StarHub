@@ -64,15 +64,10 @@ struct SavesView: View {
     var body: some View {
         Group {
             if vm.saves.isEmpty {
-                VStack(spacing: AppDesign.Spacing.lg) {
-                    Spacer()
-                    IconTile(icon: "folder.badge.questionmark", tint: AppDesign.Color.accent, size: 64)
-                    Text(localization.L(L10n.Saves.noSaves))
-                        .multilineTextAlignment(.center)
-                        .font(AppDesign.Font.body)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                }
+                ContentUnavailableView(
+                    localization.L(L10n.Saves.noSaves),
+                    systemImage: "folder.badge.questionmark"
+                )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if vm.saveViewMode == .grid {
                 SavesGridView(
@@ -91,7 +86,7 @@ struct SavesView: View {
                     .background(.bar)
             }
         }
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(AppDesign.Color.windowBg)
         .navigationSubtitle(headerSummary ?? "")
         .searchable(text: $searchText, isPresented: $searchPresented,
                     placement: .toolbar, prompt: localization.L(L10n.Saves.searchPlaceholder))

@@ -6,4 +6,9 @@ extension L10n.Updates {
     static let pausedGroup = "updates_paused_group"
     /// P5-6b — l'en-tête : « n en attente · m en pause ».
     static let headerWithPaused = "updates_header_with_paused"
+    static let updateAll = "updates_update_all"
+    static let sectionAvailable = "updates_section_available"
+    static let sectionRecent = "updates_section_recent"
+    static let openMod = "updates_open_mod"
+    static let versionLine = "updates_version_line"
 }

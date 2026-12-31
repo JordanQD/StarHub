@@ -15,18 +15,44 @@ private struct QuarantineTableRow: Identifiable {
 struct QuarantineView: View {
     var vm: StarHubTHViewModel
     @ObservedObject var localization: LocalizationStore
+    var embedded: Bool = false
+    @Binding var externalSearchText: String
+    @Binding var externalShowEmptyConfirmation: Bool
+    var openFolderTrigger: Int = 0
 
-    @State private var searchText = ""
+    @State private var localSearchText = ""
     @State private var searchPresented = false
     @State private var selection: Set<String> = []
     @State private var sortOrder: [KeyPathComparator<QuarantineTableRow>] = [
         .init(\.sortDate, order: .reverse),
         .init(\.name, order: .forward)
     ]
-    @State private var showEmptyConfirmation = false
+    @State private var localShowEmptyConfirmation = false
+
+    init(vm: StarHubTHViewModel,
+         localization: LocalizationStore,
+         embedded: Bool = false,
+         searchText: Binding<String> = .constant(""),
+         showEmptyConfirmation: Binding<Bool> = .constant(false),
+         openFolderTrigger: Int = 0) {
+        self.vm = vm
+        self.localization = localization
+        self.embedded = embedded
+        self._externalSearchText = searchText
+        self._externalShowEmptyConfirmation = showEmptyConfirmation
+        self.openFolderTrigger = openFolderTrigger
+    }
+
+    private var activeSearchText: Binding<String> {
+        embedded ? $externalSearchText : $localSearchText
+    }
+
+    private var activeShowEmptyConfirmation: Binding<Bool> {
+        embedded ? $externalShowEmptyConfirmation : $localShowEmptyConfirmation
+    }
 
     private var trimmedSearch: String {
-        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        activeSearchText.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private var allRows: [QuarantineTableRow] {
@@ -60,7 +86,7 @@ struct QuarantineView: View {
         let rows = filteredRows
         let isCompletelyEmpty = allRows.isEmpty && duplicates.isEmpty && reviewItems.isEmpty
 
-        VStack(spacing: 0) {
+        let core = VStack(spacing: 0) {
             if let result = vm.maintenanceStore.quarantineMessage {
                 statusMessageBanner(result)
                 Divider()
@@ -82,7 +108,7 @@ struct QuarantineView: View {
                     Label(localization.L(L10n.Discovery.noMatch), systemImage: "magnifyingglass")
                 } actions: {
                     Button(localization.L(L10n.Discovery.clearSearch)) {
-                        searchText = ""
+                        activeSearchText.wrappedValue = ""
                     }
                     .buttonStyle(.bordered)
                 }
@@ -100,46 +126,12 @@ struct QuarantineView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppDesign.Color.windowBg)
-        .searchable(text: $searchText, isPresented: $searchPresented,
-                    placement: .toolbar, prompt: localization.L(L10n.Mods.searchMods))
-        .background {
-            Button(localization.L(L10n.Mods.searchMods)) { searchPresented = true }
-                .keyboardShortcut("f", modifiers: .command)
-                .opacity(0)
-                .accessibilityHidden(true)
-        }
-        .toolbar {
-            ToolbarItemGroup(placement: .automatic) {
-                if vm.scanStore.scanProgress != nil {
-                    ProgressView().controlSize(.small)
-                }
-
-                Button(action: { vm.refresh() }) {
-                    Label(localization.L(L10n.Quarantine.rescan), systemImage: "arrow.clockwise")
-                }
-                .help(localization.L(L10n.Quarantine.rescan))
-                .disabled(vm.scanStore.scanProgress != nil)
-
-                Button(action: openQuarantineFolder) {
-                    Label(localization.L(L10n.Quarantine.openFolder), systemImage: "folder")
-                }
-                .help(localization.L(L10n.Quarantine.openFolder))
-                .disabled(quarantineDir == nil)
-
-                Button(role: .destructive, action: { showEmptyConfirmation = true }) {
-                    Label(localization.L(L10n.Quarantine.emptyTrash), systemImage: "trash")
-                }
-                .help(localization.L(L10n.Quarantine.emptyTrash))
-                .disabled(quarantineDir == nil)
-            }
-
-            if #available(macOS 26.0, *) {
-                DefaultToolbarItem(kind: .search, placement: .automatic)
-            }
+        .onChange(of: openFolderTrigger) { _, _ in
+            openQuarantineFolder()
         }
         .confirmationDialog(
             localization.L(L10n.Quarantine.emptyConfirmTitle),
-            isPresented: $showEmptyConfirmation,
+            isPresented: activeShowEmptyConfirmation,
             titleVisibility: .visible
         ) {
             Button(localization.L(L10n.Quarantine.emptyTrash), role: .destructive) {
@@ -148,6 +140,49 @@ struct QuarantineView: View {
             Button(localization.L(L10n.Profiles.cancel), role: .cancel) {}
         } message: {
             Text(localization.L(L10n.Quarantine.emptyConfirmMessage))
+        }
+
+        if embedded {
+            core
+        } else {
+            core
+                .searchable(text: $localSearchText, isPresented: $searchPresented,
+                            placement: .toolbar, prompt: localization.L(L10n.Mods.searchMods))
+                .background {
+                    Button(localization.L(L10n.Mods.searchMods)) { searchPresented = true }
+                        .keyboardShortcut("f", modifiers: .command)
+                        .opacity(0)
+                        .accessibilityHidden(true)
+                }
+                .toolbar {
+                    ToolbarItemGroup(placement: .automatic) {
+                        if vm.scanStore.scanProgress != nil {
+                            ProgressView().controlSize(.small)
+                        }
+
+                        Button(action: { vm.refresh() }) {
+                            Label(localization.L(L10n.Quarantine.rescan), systemImage: "arrow.clockwise")
+                        }
+                        .help(localization.L(L10n.Quarantine.rescan))
+                        .disabled(vm.scanStore.scanProgress != nil)
+
+                        Button(action: openQuarantineFolder) {
+                            Label(localization.L(L10n.Quarantine.openFolder), systemImage: "folder")
+                        }
+                        .help(localization.L(L10n.Quarantine.openFolder))
+                        .disabled(quarantineDir == nil)
+
+                        Button(role: .destructive, action: { localShowEmptyConfirmation = true }) {
+                            Label(localization.L(L10n.Quarantine.emptyTrash), systemImage: "trash")
+                        }
+                        .help(localization.L(L10n.Quarantine.emptyTrash))
+                        .disabled(quarantineDir == nil)
+                    }
+
+                    if #available(macOS 26.0, *) {
+                        DefaultToolbarItem(kind: .search, placement: .automatic)
+                    }
+                }
         }
     }
 
