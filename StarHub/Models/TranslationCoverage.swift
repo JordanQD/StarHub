@@ -88,7 +88,9 @@ public enum TranslationCoverage {
                 empty.append(key)
             } else {
                 translated += 1
-                if targetValue == sourceValue { identical.append(key) }
+                if targetValue == sourceValue && !isNonTranslatable(sourceValue) {
+                    identical.append(key)
+                }
             }
         }
 
@@ -185,8 +187,9 @@ public enum TranslationCoverage {
                 // l'affichage, donc celui que la vue doit montrer en premier.
                 rows.append(DiffRow(key: key, english: english, french: french, state: .empty))
             } else {
+                let isSame = french == english && !isNonTranslatable(english)
                 rows.append(DiffRow(key: key, english: english, french: french,
-                                    state: french == english ? .identicalToSource : .translated))
+                                    state: isSame ? .identicalToSource : .translated))
             }
         }
 
@@ -194,6 +197,17 @@ public enum TranslationCoverage {
             rows.append(DiffRow(key: key, english: "", french: target[key] ?? "", state: .orphan))
         }
         return rows
+    }
+
+    /// True when the source string consists solely of game tokens (`{{...}}`,
+    /// `{0}`, `$h`, etc.), numbers, punctuation, or whitespace — containing no
+    /// translatable letters (e.g. `"{{percent}}%"`).
+    public static func isNonTranslatable(_ value: String) -> Bool {
+        let plainText = TranslationTokens.split(value)
+            .filter { !$0.isCode }
+            .map(\.text)
+            .joined()
+        return !plainText.contains(where: \.isLetter)
     }
 
     /// Les clés source dans l'ordre du fichier si la structure est connue,

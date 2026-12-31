@@ -1,406 +1,588 @@
 import SwiftUI
 
-/// Le diff EN/FR d'un mod, clé par clé.
-///
-/// C'est ce que ni la pastille de la liste ni la fiche ne peuvent dire : la
-/// pastille donne un taux, la fiche donne des comptes, celle-ci donne **les
-/// clés**. C'est l'écran où l'on voit ce qu'il reste à faire.
-///
-/// Trois partis pris, tous payés par l'expérience :
-///
-/// - **`LazyVStack` dans une `ScrollView`, jamais `List`.** `East Scarp NPCs`
-///   compte 11 021 clés. Un `List` construit toutes ses rangées d'un coup — il
-///   avait produit huit à dix secondes de roue multicolore sur 2 000 lignes de
-///   journal, et c'est le même piège ici en cinq fois pire.
-/// - **Un état se lit par la teinte *et* un glyphe**, chacun suffisant seul. Un
-///   diff dont le sens tiendrait à la couleur serait illisible pour un
-///   daltonien. Règle reprise de `stardew-i18n-translator`, cf.
-///   `docs/audit-nana-ux.md` §1.
-/// - **Le compte est dans le libellé du filtre.** On sait ce qu'on va trouver
-///   avant de cliquer, et « Vides 3 » attire l'œil là où il faut.
+/// Full-page single-mod Translation Editor following Apple HIG (Xcode String
+/// Catalog + native macOS `.inspector` workbench, MD-13):
+/// - Toolbar `.searchable` + filter menu + section index + `…` batch/Nexus menu
+///   + `sidebar.trailing` inspector toggle
+/// - High-performance virtualized `LazyVStack` table (handles 11,000+ keys)
+/// - Native right `.inspector` for continuous inline-free editing without modals
+/// - Native bottom `.bar` status bar with compact progress indicator
 struct TranslationDiffView: View {
-    /// ⌘F amène ici (voir `SearchFieldShortcut`).
-    @FocusState private var searchFocused: Bool
-
     var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
+    var isTopLevel: Bool = true
 
-    /// Ce que la barre de filtres peut cadrer : un état du diff, ou le
-    /// drapeau « À relire » posé par le lot — le type vit désormais en Core,
-    /// à côté de son modèle (`TranslationCoverage.DiffRow`) : le store de
-    /// navigation le porte, et Core ne peut pas référencer un type de vue.
     typealias DiffFilter = TranslationCoverage.DiffFilter
 
     @State private var rows: [TranslationCoverage.DiffRow] = []
     @State private var isLoading = true
-    /// Le cadrage choisi. Un état du diff, ou « À relire » — qui n'est pas un
-    /// état mais un drapeau du magasin de références : il vit ici, à côté de
-    /// son modèle, pour être filtré par la même barre.
     @State private var filter: DiffFilter?
     @State private var searchText = ""
-    /// Les clés « à relire » de ce mod (issues du lot), au format de
-    /// `DiffRow.id` : c'est ce qui fait vivre le badge et le filtre.
+    @State private var searchPresented = false
     @State private var reviewNeededIDs: Set<String> = []
-    /// La feuille du lot de pré-traduction.
     @State private var isShowingBatch = false
-    /// C3-T5 — la fusion d'un lot reçu : la session et sa feuille
-    /// d'arbitrage. Portés par la vue, comme les autres états de détail.
     @State private var mergeStore = TranslationLotMergeStore()
     @State private var showArbitration = false
-    /// Les groupes tels que le fichier les donne, calculés **une fois** sur les
-    /// rangées complètes. Leur identité ne dépend donc jamais du filtre en
-    /// cours : c'est ce qui permet à un repli de désigner toujours la même
-    /// section, quoi qu'on tape dans la recherche.
     @State private var allGroups: [TranslationCoverage.DiffGroup] = []
-    /// Les comptes de la barre de filtres, refaits par `rebuildGroups()` et
-    /// non dans `body` : pendant un lot, le ViewModel republie une fois par
-    /// clé traduite, et trois parcours des rangées (jusqu'à 17 910 sur East
-    /// Scarp) à chaque republication tenaient le fil principal occupé du
-    /// début à la fin du lot.
     @State private var filterSummary = FilterSummary()
-    /// Ce que la vue affiche : les mêmes groupes, réduits aux rangées retenues.
     @State private var groups: [TranslationCoverage.DiffGroup] = []
-    /// Les sections repliées, par identité de groupe. Déplié par défaut : le
-    /// repliage est une aide à la navigation, pas un correctif de performance —
-    /// le `LazyVStack` encaisse déjà 11 021 clés.
     @State private var collapsed: Set<String> = []
     @State private var isShowingSectionIndex = false
-    /// La section à rejoindre, posée par la table des matières et consommée par
-    /// le `ScrollViewReader`.
     @State private var scrollTarget: String?
-    /// L'anglais de ce mod a-t-il été touché après son français ? Rappelé ici
-    /// même si la fiche l'affiche déjà : c'est là qu'on travaille effectivement
-    /// la traduction.
     @State private var staleness: TranslationFreshness.Staleness?
-    /// La ligne ouverte dans l'éditeur, ou `nil`. `DiffRow.id` vaut
-    /// `component/key` (ou `key` seul) : deux composants définissant la même
-    /// clé restent deux lignes distinctes, et `.sheet(item:)` rouvre toujours
-    /// la bonne.
-    @State private var editing: TranslationCoverage.DiffRow?
+    @State private var selectedRowID: String?
+    @State private var showInspector = true
+    @State private var showCommunitySheet = false
+    @State private var backupTranslation: TranslationBackupFinder.Found?
+    @State private var unloadableLocaleFiles: [I18nLocaleResolver.UnloadableLocaleFile] = []
+
+    private var shownRows: [TranslationCoverage.DiffRow] {
+        groups.flatMap(\.rows)
+    }
+
+    private var selectedRow: TranslationCoverage.DiffRow? {
+        guard let selectedRowID else { return nil }
+        return rows.first { $0.id == selectedRowID }
+    }
+
+    private var hasUndeclaredTranslation: Bool {
+        isTopLevel && vm.translation(for: mod) == nil && vm.hasUndeclaredFrenchTranslation(for: mod)
+    }
+
+    private var hasCommunityUpdate: Bool {
+        isTopLevel && vm.translationUpdateAvailable(for: mod) != nil
+    }
+
+    private var hasTopNotices: Bool {
+        hasUndeclaredTranslation || hasCommunityUpdate || backupTranslation != nil || !unloadableLocaleFiles.isEmpty
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if isLoading {
-                loadingRow
-            } else if rows.isEmpty {
-                emptyRow(localization.L(L10n.Mods.diffNone))
-            } else {
-                filterBar
-                if let staleness {
-                    HStack(spacing: 6) {
-                        Image(systemName: "clock.badge.exclamationmark")
-                            .font(AppDesign.Font.iconXS)
-                        Text(staleness.note(
-                            sourceNewerFormat: localization.L(L10n.Mods.translationSourceNewer),
-                            sameDayFormat: localization.L(L10n.Mods.translationSourceNewerToday),
-                            oneDayFormat: localization.L(L10n.Mods.translationSourceNewerOneDay),
-                            dateText: staleness.sourceDate.formatted(date: .abbreviated,
-                                                                     time: .omitted)))
-                            .font(AppDesign.Font.footnote)
-                        Spacer(minLength: 0)
-                    }
-                    .foregroundColor(.secondary)
-                    .padding(.bottom, 8)
+                VStack(spacing: AppDesign.Spacing.sm) {
+                    ProgressView().controlSize(.regular)
+                    Text(localization.L(L10n.Mods.diffLoading))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
-                Divider()
-                // En-tête **hors** de la zone défilante : sans lui, rien ne
-                // disait laquelle des deux colonnes portait l'anglais et
-                // laquelle le français. L'épingler dans la `ScrollView` aurait
-                // concurrencé l'épinglage des en-têtes de section ; au-dessus,
-                // il reste visible sans rien disputer.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if rows.isEmpty {
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Mods.diffNone), systemImage: "character.book.closed")
+                } actions: {
+                    if isTopLevel {
+                        Button {
+                            openCommunityTranslations(autoSearch: true)
+                        } label: {
+                            Label(localization.L(L10n.FrTranslations.worklistSearchNexus), systemImage: "globe")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                if hasTopNotices {
+                    topNoticesBar
+                    Divider()
+                }
                 columnHeader
                 Divider()
                 table
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                statusBar
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppDesign.Color.windowBg)
+        .searchable(text: $searchText, isPresented: $searchPresented,
+                    placement: .toolbar, prompt: localization.L(L10n.Mods.diffSearch))
+        .background {
+            Button(localization.L(L10n.Mods.diffSearch)) { searchPresented = true }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+        .inspector(isPresented: $showInspector) {
+            inspectorContent
+                .inspectorColumnWidth(min: 300, ideal: 360, max: 460)
+        }
+        .toolbar {
+            toolbarContent
+        }
+        .sheet(isPresented: $isShowingBatch) {
+            TranslationBatchView(
+                vm: vm,
+                localization: localization,
+                mod: mod,
+                locale: vm.activeTranslationLanguage.smapiCode,
+                rows: rows,
+                onClose: {
+                    isShowingBatch = false
+                    filter = .reviewNeeded
+                    reloadRows()
+                })
+        }
+        .sheet(isPresented: $showArbitration) {
+            TranslationArbitrationSheet(
+                store: mergeStore,
+                viewModel: vm,
+                localization: localization,
+                freshRows: { fresh in
+                    await vm.translationDiff(for: fresh)
+                },
+                onWrote: { written in
+                    if written > 0 { filter = .reviewNeeded }
+                    reloadRows()
+                },
+                onClose: { showArbitration = false })
+        }
+        .sheet(isPresented: $showCommunitySheet) {
+            ModCommunityTranslationSheet(vm: vm, localization: localization, mod: mod)
+        }
         .task {
-            // C2-T4 — le cadrage demandé par la section « Dernière mise à
-            // jour » se consomme ici, avant `rebuildGroups()` : c'est le seul
-            // point où le filtre existe déjà quand les groupes se rebâtissent.
-            // Remis à nil aussitôt — rouvrir l'onglet à la main ne rejoue pas
-            // le cadrage.
             if let pending = vm.navigationStore.pendingTranslationDiffFilter {
                 filter = pending
                 vm.navigationStore.pendingTranslationDiffFilter = nil
             }
-            // Chargement détaché côté ViewModel : lire et analyser 11 021 clés
-            // sur le fil principal figerait la fenêtre.
             rows = await vm.translationDiff(for: mod)
             staleness = await vm.translationStaleness(for: mod)
             reviewNeededIDs = await vm.reviewNeededRowIDs(for: mod)
-            // Le regroupement une seule fois, sur les rangées complètes.
+            unloadableLocaleFiles = await vm.unloadableLocaleFiles(for: mod)
+            if !vm.activeTranslationLanguage.matchesModLanguages(mod.languages) {
+                backupTranslation = await vm.backupTranslation(for: mod)
+            }
             allGroups = TranslationCoverage.diffGroups(rows: rows)
-            // Les groupes avant le drapeau : sans quoi une passe de rendu
-            // pourrait tomber sur des rangées sans groupes et afficher
-            // brièvement « aucune clé ne correspond ».
             rebuildGroups()
             isLoading = false
-            // Après l'affichage, jamais avant : une mise à jour du jeu réécrit
-            // `Content/Strings` et le glossaire en cache se refait alors — un
-            // parcours des dates du dossier, parfois une reconstruction. Rien
-            // ici n'a besoin du glossaire ; les chips et la pré-traduction, si,
-            // et elles viennent après. Une fois par lancement.
             await vm.refreshGlossaryIfSourcesChanged()
         }
-        // Le regroupement ne peut pas vivre dans `body` : regrouper 17 910
-        // lignes à chaque frappe rendrait la recherche inutilisable.
         .onChange(of: filter) { _, _ in rebuildGroups() }
         .onChange(of: searchText) { _, _ in rebuildGroups() }
     }
 
-    // MARK: - Chargement et vides
+    // MARK: - Toolbar
 
-    private var loadingRow: some View {
-        HStack(spacing: 8) {
-            ProgressView().controlSize(.small)
-            Text(localization.L(L10n.Mods.diffLoading))
-                .font(AppDesign.Font.footnote)
-                .foregroundColor(.secondary)
-        }
-        .padding(.vertical, 12)
-    }
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItemGroup {
+            if !rows.isEmpty {
+                filterMenu
+            }
 
-    private func emptyRow(_ text: String) -> some View {
-        Text(text)
-            .font(AppDesign.Font.footnote)
-            .foregroundColor(.secondary)
-            .padding(.vertical, 12)
-    }
-
-    // MARK: - Filtres
-
-    /// Un bouton par état, chacun portant son compte. Les états absents du mod
-    /// ne s'affichent pas : proposer « Vides 0 » ferait chercher un problème
-    /// qui n'existe pas.
-    private var filterBar: some View {
-        let counts = filterSummary.counts
-        let reviewCount = filterSummary.reviewCount
-        return VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-            WrapHStack(spacing: 6, lineSpacing: AppDesign.Spacing.xs) {
-                filterChip(nil, label: localization.L(L10n.Mods.diffStateAll), count: rows.count)
-                ForEach(TranslationCoverage.DiffRow.State.allCases, id: \.self) { state in
-                    if let count = counts[state], count > 0 {
-                        filterChip(.state(state), label: label(for: state), count: count)
+            if hasSections {
+                Button {
+                    isShowingSectionIndex = true
+                } label: {
+                    Label(localization.L(L10n.Mods.diffSections), systemImage: "list.bullet.indent")
+                }
+                .help("\(localization.L(L10n.Mods.diffSections)) (\(groups.count))")
+                .popover(isPresented: $isShowingSectionIndex, arrowEdge: .bottom) {
+                    TranslationSectionIndexView(
+                        groups: groups,
+                        searchPlaceholder: localization.L(L10n.Mods.diffSectionsSearch),
+                        noMatchLabel: localization.L(L10n.Mods.diffSectionsNoMatch),
+                        untitledLabel: localization.L(L10n.Mods.diffSectionUntitled),
+                        orphanLabel: localization.L(L10n.Mods.diffStateOrphan)
+                    ) { group in
+                        isShowingSectionIndex = false
+                        collapsed.remove(group.id)
+                        scrollTarget = group.id
                     }
                 }
-                if reviewCount > 0 {
-                    // Comme les autres : glyphe et compte dans le libellé, on
-                    // sait ce qu'on va trouver avant de cliquer.
-                    filterChip(.reviewNeeded,
-                               label: localization.L(L10n.Mods.translationReviewNeeded),
-                               count: reviewCount,
-                               glyph: "text.magnifyingglass",
-                               tint: .orange)
-                }
             }
-            SplitRow(spacing: AppDesign.Spacing.sm) {
-                TextField(localization.L(L10n.Mods.diffSearch), text: $searchText)
-                    .textFieldStyle(.roundedBorder).font(AppDesign.Font.footnote)
-                    .frame(minWidth: 180)
-                    .searchFieldShortcut($searchFocused)
-            } trailing: {
-                AdaptiveLabels { HStack(spacing: AppDesign.Spacing.sm) {
-                // Le lot : visible seulement s'il reste du travail pour lui
-                // et qu'une IA est configurée (spec §7) — sinon il n'aurait
-                // rien à proposer et cacher le bouton vaut mieux qu'un clic
-                // qui échoue.
+
+            if allGroups.count > 1 && fileHasTitledSections {
+                let title = localization.L(collapsed.isEmpty ? L10n.Mods.diffCollapseAll : L10n.Mods.diffExpandAll)
+                Button {
+                    collapsed = collapsed.isEmpty ? Set(allGroups.map(\.id)) : []
+                } label: {
+                    Label(title, systemImage: collapsed.isEmpty
+                          ? "rectangle.compress.vertical"
+                          : "rectangle.expand.vertical")
+                }
+                .help(title)
+            }
+
+            Menu {
                 if vm.isTranslationAssistAvailable && filterSummary.hasBatchWork {
                     Button {
                         isShowingBatch = true
                     } label: {
                         Label(localization.L(L10n.Mods.translationBatchButton), systemImage: "wand.and.rays")
-                            .font(AppDesign.Font.iconXS(.medium))
-                    }
-                    .buttonStyle(.plain).focusRing().pointingHandCursor()
-                    .help(localization.L(L10n.Mods.translationBatchButton))
-                    .accessibilityLabel(localization.L(L10n.Mods.translationBatchButton))
-                    .sheet(isPresented: $isShowingBatch) {
-                        TranslationBatchView(
-                            vm: vm,
-                            localization: localization,
-                            mod: mod, locale: vm.activeTranslationLanguage.smapiCode, rows: rows,
-                            onClose: {
-                                isShowingBatch = false
-                                // Recharger ce que le lot vient d'écrire, et
-                                // rouvrir cadré sur ce qu'il a produit :
-                                // c'est là qu'il faut relire.
-                                filter = .reviewNeeded
-                                Task {
-                                    rows = await vm.translationDiff(for: mod)
-                                    reviewNeededIDs = await vm.reviewNeededRowIDs(for: mod)
-                                    allGroups = TranslationCoverage.diffGroups(rows: rows)
-                                    rebuildGroups()
-                                }
-                            })
                     }
                 }
-                // Le lot JSON : l'export n'a rien à proposer une fois le mod
-                // fini (même condition que le bouton IA ci-dessus), mais
-                // l'import reste toujours possible — c'est comme ça qu'on
-                // rattrape un lot revenu d'un chat après que le mod a bougé
-                // entretemps, via le refus de `importTranslationLot`.
+
                 if filterSummary.hasBatchWork {
                     Button {
                         exportTranslationLot()
                     } label: {
                         Label(localization.L(L10n.Mods.translationLotExport), systemImage: "square.and.arrow.up")
-                            .font(AppDesign.Font.iconXS(.medium))
                     }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
-                    // Le mode d'emploi complet — export puis chat puis
-                    // réimport — tient ici plutôt que sur le bouton d'import :
-                    // c'est en exportant qu'on a besoin de savoir la suite.
-                    .help(localization.L(L10n.Mods.translationLotHint))
-                    .accessibilityLabel(localization.L(L10n.Mods.translationLotExport))
                 }
+
                 Button {
                     importTranslationLot()
                 } label: {
                     Label(localization.L(L10n.Mods.translationLotImport), systemImage: "square.and.arrow.down")
-                        .font(AppDesign.Font.iconXS(.medium))
                 }
-                .buttonStyle(.plain).focusRing().pointingHandCursor()
-                .help(localization.L(L10n.Mods.translationLotImport))
-                .accessibilityLabel(localization.L(L10n.Mods.translationLotImport))
-                .sheet(isPresented: $showArbitration) {
-                    TranslationArbitrationSheet(store: mergeStore, viewModel: vm,
-                                                localization: localization,
-                                                freshRows: { fresh in
-                                                    await vm.translationDiff(for: fresh)
-                                                },
-                                                onWrote: { written in
-                                                    // Le même motif que l'`onClose` du
-                                                    // lot IA : recharger ce que la fusion
-                                                    // vient d'écrire. Cadrer sur « À
-                                                    // relire » seulement si quelque
-                                                    // chose a effectivement été écrit —
-                                                    // sans cette garde, le filtre
-                                                    // pointerait vers un chip absent.
-                                                    if written > 0 { filter = .reviewNeeded }
-                                                    reloadRows()
-                                                },
-                                                onClose: { showArbitration = false })
-                }
-                if hasSections {
+
+                if isTopLevel {
+                    Divider()
                     Button {
-                        isShowingSectionIndex = true
+                        openCommunityTranslations(autoSearch: true)
                     } label: {
-                        Label {
-                            HStack(spacing: AppDesign.Spacing.xs) {
-                                Text(localization.L(L10n.Mods.diffSections))
-                            // `groups.count`, pas les seuls groupes titrés : c'est
-                            // exactement ce que le popover ci-dessous liste (blocs
-                            // sans titre et orphelin compris). Annoncer les titrés
-                            // pour une liste qui en montre plus serait un compte
-                            // faux — mesuré sur Ridgeside : 1878 annoncés pour 1881
-                            // lignes listées.
-                            Text("\(groups.count)")
-                                .font(AppDesign.Font.iconXS(.semibold).monospacedDigit())
-                                .foregroundColor(.secondary)
-                            }
-                        } icon: {
-                            Image(systemName: "list.bullet.indent")
-                        }
-                        .font(AppDesign.Font.iconXS(.medium))
+                        Label(localization.L(L10n.FrTranslations.worklistSearchNexus), systemImage: "globe")
                     }
-                    .buttonStyle(.plain).focusRing()
-                    .pointingHandCursor()
-                    .iconHelp(localization.L(L10n.Mods.diffSections)).accessibilityValue("\(groups.count)")
-                    .popover(isPresented: $isShowingSectionIndex, arrowEdge: .bottom) {
-                        TranslationSectionIndexView(
-                            groups: groups,
-                            searchPlaceholder: localization.L(L10n.Mods.diffSectionsSearch),
-                            noMatchLabel: localization.L(L10n.Mods.diffSectionsNoMatch),
-                            untitledLabel: localization.L(L10n.Mods.diffSectionUntitled),
-                            orphanLabel: localization.L(L10n.Mods.diffStateOrphan)
-                        ) { group in
-                            isShowingSectionIndex = false
-                            // Déplier avant de viser : dans une section repliée
-                            // les lignes ne sont pas dans la hiérarchie, mais
-                            // l'en-tête, lui, l'est toujours.
-                            collapsed.remove(group.id)
-                            scrollTarget = group.id
-                        }
-                    }
+                    .disabled(vm.searchingTranslations.contains(mod.folderName))
                 }
-                // `fileHasTitledSections` en plus de `allGroups.count > 1` : un
-                // fichier sans section titrée mais avec des orphelines forme deux
-                // groupes sans qu'aucun en-tête ne soit affiché (cf. `table`) —
-                // replier n'a de sens que là où quelque chose nomme ce qu'on replie.
-                if allGroups.count > 1 && fileHasTitledSections {
-                    let title = localization.L(collapsed.isEmpty ? L10n.Mods.diffCollapseAll : L10n.Mods.diffExpandAll)
-                    Button {
-                        // Sur `allGroups`, volontairement, pas `groups` : l'état de
-                        // repliage est indépendant du filtre — c'est tout l'intérêt
-                        // d'avoir des identités stables — donc « Tout replier » doit
-                        // aussi replier ce que le filtre masque. Sinon, replier sous
-                        // un filtre puis l'effacer ferait réapparaître des sections
-                        // dépliées pendant que le bouton proposerait encore
-                        // « Tout déplier ».
-                        collapsed = collapsed.isEmpty ? Set(allGroups.map(\.id)) : []
-                    } label: {
-                        Label(title, systemImage: collapsed.isEmpty ? "rectangle.compress.vertical"
-                                                                   : "rectangle.expand.vertical")
-                    }
-                    .buttonStyle(.link).focusRing(cornerRadius: 4).font(AppDesign.Font.iconXS)
-                    .help(title)
-                }
-                } }
+            } label: {
+                Label(localization.L(L10n.Mods.translationSection), systemImage: "ellipsis.circle")
             }
+            .help(localization.L(L10n.Mods.translationSection))
+            .disabled(rows.isEmpty && !isTopLevel)
+
+            Button {
+                showInspector.toggle()
+            } label: {
+                Label(localization.L(L10n.Mods.translationEditorTarget), systemImage: "sidebar.trailing")
+            }
+            .help(localization.L(L10n.Mods.translationEditorTarget))
         }
-        .padding(.bottom, 10)
+
+        if #available(macOS 26.0, *) {
+            DefaultToolbarItem(kind: .search, placement: .automatic)
+        }
     }
 
-    private func filterChip(_ criterion: DiffFilter?,
-                            label: String, count: Int,
-                            glyph: String? = nil,
-                            tint: Color? = nil) -> some View {
-        let isSelected = filter == criterion
-        return Button {
-            filter = isSelected ? nil : criterion
+    private var filterMenu: some View {
+        let counts = filterSummary.counts
+        let reviewCount = filterSummary.reviewCount
+        return Menu {
+            Button {
+                filter = nil
+            } label: {
+                HStack {
+                    Text("\(localization.L(L10n.Mods.diffStateAll)) (\(rows.count))")
+                    if filter == nil { Image(systemName: "checkmark") }
+                }
+            }
+
+            Divider()
+
+            ForEach(TranslationCoverage.DiffRow.State.allCases, id: \.self) { state in
+                if let count = counts[state], count > 0 {
+                    Button {
+                        filter = (filter == .state(state)) ? nil : .state(state)
+                    } label: {
+                        Label("\(label(for: state)) (\(count))", systemImage: DiffStateStyle.glyph(state))
+                    }
+                }
+            }
+
+            if reviewCount > 0 {
+                Divider()
+                Button {
+                    filter = (filter == .reviewNeeded) ? nil : .reviewNeeded
+                } label: {
+                    Label("\(localization.L(L10n.Mods.translationReviewNeeded)) (\(reviewCount))",
+                          systemImage: "text.magnifyingglass")
+                }
+            }
         } label: {
-            HStack(spacing: 4) {
-                if let glyph {
-                    Image(systemName: glyph).font(AppDesign.Font.iconXXS)
-                } else if case .state(let state) = criterion {
-                    Image(systemName: DiffStateStyle.glyph(state)).font(AppDesign.Font.iconXXS)
-                }
-                Text(label).font(AppDesign.Font.iconXS(.medium))
-                Text("\(count)")
-                    .font(AppDesign.Font.iconXS(.semibold).monospacedDigit())
-                    .foregroundColor(.secondary)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(
-                Capsule().fill(isSelected
-                               ? Color.accentColor.opacity(AppDesign.Opacity.strong)
-                               : Color.secondary.opacity(AppDesign.Opacity.light))
+            Label(
+                currentFilterLabel,
+                systemImage: filter == nil
+                    ? "line.3.horizontal.decrease.circle"
+                    : "line.3.horizontal.decrease.circle.fill"
             )
-            .foregroundColor(derivedTint(criterion, override: tint))
+            .foregroundStyle(filter == nil ? Color.primary : Color.accentColor)
         }
-        .buttonStyle(.plain).focusRing(cornerRadius: FocusRing.capsule)
-        .pointingHandCursor()
+        .help(currentFilterLabel)
     }
 
-    private func derivedTint(_ criterion: DiffFilter?, override: Color?) -> Color {
-        if let override { return override }
-        if case .state(let state) = criterion { return DiffStateStyle.tint(state) }
-        return .primary
+    private var currentFilterLabel: String {
+        switch filter {
+        case nil:
+            return localization.L(L10n.Mods.diffStateAll)
+        case .state(let state):
+            return label(for: state)
+        case .reviewNeeded:
+            return localization.L(L10n.Mods.translationReviewNeeded)
+        }
+    }
+
+    // MARK: - On-Demand Top Notices (Compact Single-Line Strips)
+
+    private var topNoticesBar: some View {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+            if hasCommunityUpdate {
+                HStack(spacing: AppDesign.Spacing.md) {
+                    Image(systemName: "arrow.down.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(Color.accentColor)
+                    Text(localization.L(L10n.Mods.translationUpdateAvailable))
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                    Spacer(minLength: AppDesign.Spacing.sm)
+                    Button(localization.L(L10n.Mods.translationUpdate)) {
+                        openCommunityTranslations(autoSearch: false)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            } else if hasUndeclaredTranslation {
+                HStack(spacing: AppDesign.Spacing.md) {
+                    Image(systemName: "questionmark.circle.fill")
+                        .font(.title3)
+                        .foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(localization.L(L10n.Mods.translationUndeclared))
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(.primary)
+                        Text(String(format: localization.L(L10n.Mods.translationUndeclaredHint),
+                                    vm.activeTranslationLanguage.smapiCode))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: AppDesign.Spacing.sm)
+                    Button(localization.L(L10n.Mods.translationDeclare)) {
+                        openCommunityTranslations(autoSearch: false)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+            }
+
+            ForEach(Array(unloadableLocaleFiles.enumerated()), id: \.offset) { _, file in
+                if let expected = file.expectedName {
+                    TranslationNote(String(format: localization.L(L10n.Mods.translationUnloadableExpected),
+                                           file.fileName, expected),
+                                    icon: AppDesign.Status.warning.symbol, color: .secondary)
+                } else {
+                    TranslationNote(String(format: localization.L(L10n.Mods.translationUnloadableUnknown),
+                                           file.fileName),
+                                    icon: AppDesign.Status.warning.symbol, color: .secondary)
+                }
+            }
+
+            if let backup = backupTranslation {
+                TranslationNote(String(format: localization.L(L10n.Mods.translationInBackup),
+                                       backup.modifiedAt.formatted(date: .abbreviated, time: .omitted)),
+                                icon: "clock.arrow.circlepath", color: AppDesign.Color.warning,
+                                link: localization.L(L10n.Recovery.openFromDetail)) {
+                    vm.navigationStore.editingModTranslation = nil
+                    vm.navigationStore.openRecoverableFiles(for: mod.folderName)
+                }
+            }
+        }
+        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.bar)
+    }
+
+    private func openCommunityTranslations(autoSearch: Bool) {
+        showCommunitySheet = true
+        if autoSearch,
+           vm.hasNexusApiKey,
+           !vm.searchingTranslations.contains(mod.folderName),
+           vm.translationHits[mod.folderName] == nil {
+            vm.searchTranslations(for: mod)
+        }
+    }
+
+    // MARK: - Right Inspector
+
+    @ViewBuilder
+    private var inspectorContent: some View {
+        if let row = selectedRow {
+            let shown = shownRows
+            let here = shown.firstIndex { $0.id == row.id }
+            TranslationEditorView(
+                viewModel: vm,
+                localization: localization,
+                mod: mod,
+                locale: vm.activeTranslationLanguage.smapiCode,
+                row: row,
+                previous: here.flatMap { $0 > 0 ? shown[$0 - 1] : nil },
+                next: here.flatMap { $0 + 1 < shown.count ? shown[$0 + 1] : nil },
+                onNavigate: { target in
+                    selectedRowID = target.id
+                    scrollTarget = target.id
+                },
+                onSaved: {
+                    reloadRows()
+                }
+            )
+        } else {
+            ContentUnavailableView {
+                Label(localization.L(L10n.Mods.translationEditorTarget), systemImage: "square.and.pencil")
+            } description: {
+                Text(localization.L(L10n.Mods.diffSelectRowHint))
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    // MARK: - Table
+
+    private var table: some View {
+        Group {
+            if groups.isEmpty {
+                ContentUnavailableView {
+                    Label(localization.L(L10n.Mods.diffNoMatch), systemImage: "magnifyingglass")
+                } actions: {
+                    Button(localization.L(L10n.Mods.diffClearFilters)) {
+                        searchText = ""
+                        filter = nil
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                            ForEach(groups) { group in
+                                Section {
+                                    if !collapsed.contains(group.id) {
+                                        ForEach(group.rows) { row in
+                                            let isSelected = selectedRowID == row.id
+                                            DiffRowView(
+                                                row: row,
+                                                emptyPlaceholder: localization.L(L10n.Mods.diffEmptyValue),
+                                                previousEnglishLabel: localization.L(L10n.Mods.diffPreviousEnglish),
+                                                needsReview: reviewNeededIDs.contains(row.id),
+                                                reviewLabel: localization.L(L10n.Mods.translationReviewNeeded),
+                                                isSelected: isSelected
+                                            )
+                                            .padding(.horizontal, AppDesign.Spacing.md)
+                                            .background {
+                                                if isSelected {
+                                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                                        .fill(Color.accentColor)
+                                                }
+                                            }
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 1)
+                                            .contentShape(Rectangle())
+                                            .onTapGesture {
+                                                selectedRowID = row.id
+                                            }
+                                            .onTapGesture(count: 2) {
+                                                selectedRowID = row.id
+                                                showInspector = true
+                                            }
+                                            .id(row.id)
+                                            Divider()
+                                        }
+                                    }
+                                } header: {
+                                    if fileHasTitledSections {
+                                        sectionHeader(group).id(group.id)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .onChange(of: scrollTarget) { _, target in
+                        guard let target else { return }
+                        withMotion { proxy.scrollTo(target, anchor: .center) }
+                        scrollTarget = nil
+                    }
+                }
+            }
+        }
+    }
+
+    private var columnHeader: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DiffMetrics.spacing) {
+            Color.clear.frame(width: DiffMetrics.glyphWidth, height: 1)
+            Text(localization.L(L10n.Mods.diffColKey))
+                .frame(width: DiffMetrics.keyWidth, alignment: .leading)
+            Text(localization.L(L10n.Mods.diffColEnglish))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(localization.L(L10n.Mods.diffColFrench))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.vertical, 6)
+        .background(.bar)
+    }
+
+    private func sectionHeader(_ group: TranslationCoverage.DiffGroup) -> some View {
+        let isCollapsed = collapsed.contains(group.id)
+        return HStack(spacing: 6) {
+            Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(title(of: group))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .help(group.firstKey)
+            Spacer(minLength: 8)
+            RemainderBadges(group: group)
+        }
+        .padding(.horizontal, AppDesign.Spacing.lg)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .overlay(alignment: .bottom) { Divider() }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if isCollapsed { collapsed.remove(group.id) } else { collapsed.insert(group.id) }
+        }
+    }
+
+    // MARK: - Bottom Status Bar
+
+    private var statusBar: some View {
+        let translatedCount = filterSummary.counts[.translated] ?? 0
+        let totalCount = rows.count
+        let percent = totalCount > 0 ? Int((Double(translatedCount) / Double(totalCount) * 100).rounded()) : 0
+        let visibleCount = shownRows.count
+        let isFiltered = filter != nil || !searchText.trimmingCharacters(in: .whitespaces).isEmpty
+
+        return VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: AppDesign.Spacing.sm) {
+                Spacer(minLength: 0)
+                Text(String(format: localization.L(L10n.Mods.diffStatusSummary),
+                            Int64(translatedCount), Int64(totalCount), Int64(percent)))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+
+                if isFiltered {
+                    Text("·")
+                        .foregroundStyle(.tertiary)
+                    Text("\(visibleCount) / \(totalCount)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                    Button(localization.L(L10n.Mods.diffClearFilters)) {
+                        filter = nil
+                        searchText = ""
+                    }
+                    .buttonStyle(.link)
+                    .font(.caption)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, AppDesign.Spacing.lg)
+            .padding(.vertical, 6)
+        }
+        .background(.bar)
     }
 
     // MARK: - Lot JSON
 
-    /// Écrit ce que rend `vm.exportTranslationLot` sur le disque choisi par
-    /// l'utilisateur. `rows` est l'état courant du mod — le même que celui
-    /// affiché à l'écran, rechargé par le `.task` initial et par chaque
-    /// sauvegarde — donc le lot exporté décrit exactement ce que le mod
-    /// contient à cet instant.
     private func exportTranslationLot() {
-        // F3 : construction + encodage hors fil principal ; le panneau
-        // reste sur main (Task hérite de l'acteur de la vue).
         Task {
             let data: Data
             switch await vm.exportTranslationLot(mod: mod, locale: vm.activeTranslationLanguage.smapiCode, rows: rows) {
@@ -416,7 +598,7 @@ struct TranslationDiffView: View {
             let panel = NSSavePanel()
             panel.title = localization.L(L10n.Mods.translationLotExport)
             panel.allowedContentTypes = [.json]
-            panel.nameFieldStringValue = "\(mod.folderName)-fr-lot.json"
+            panel.nameFieldStringValue = "\(mod.folderName)-\(vm.activeTranslationLanguage.smapiCode)-lot.json"
             guard panel.runModal() == .OK, let url = panel.url else { return }
             do {
                 try data.write(to: url)
@@ -427,33 +609,16 @@ struct TranslationDiffView: View {
         }
     }
 
-    /// Recharge ce qu'une écriture vient de changer — le motif partagé par
-    /// l'`onClose` du lot IA et l'après-fusion.
     private func reloadRows() {
         Task {
             rows = await vm.translationDiff(for: mod)
+            staleness = await vm.translationStaleness(for: mod)
             reviewNeededIDs = await vm.reviewNeededRowIDs(for: mod)
             allGroups = TranslationCoverage.diffGroups(rows: rows)
             rebuildGroups()
         }
     }
 
-    /// Lit un fichier choisi par l'utilisateur et le passe à la fusion
-    /// (`TranslationLotMergeStore`).
-    ///
-    /// **Le point qui protège tout le reste** : on ne réutilise **pas** le
-    /// `rows` affiché à l'écran, même s'il vient déjà d'un rechargement — le
-    /// temps passé dans le panneau, dans un chat, ou simplement ouvert sur cet
-    /// onglet pendant qu'une mise à jour Nexus réinstallait le mod, aurait pu
-    /// périmer ce `@State` sans que rien ici ne le sache
-    /// (`invalidateFrenchCoverage` ne touche pas les vues déjà ouvertes). On
-    /// relit donc `vm.translationDiff(for: mod)` **juste avant** l'appel, et
-    /// c'est cette lecture-là — pas une plus ancienne — qui reconstruit
-    /// l'état courant attendu du mod : un lot exporté avant un changement du
-    /// mod ne peut ainsi jamais écrire ses traductions sur des clés qui ont
-    /// bougé entretemps — chaque entrée rendue est appariée à cet état-là
-    /// (`.sourceAltered`, `.unknownKey`), et un fichier dont aucune clé ne
-    /// s'y retrouve est refusé en bloc.
     private func importTranslationLot() {
         let panel = NSOpenPanel()
         panel.title = localization.L(L10n.Mods.translationLotImport)
@@ -464,9 +629,6 @@ struct TranslationDiffView: View {
         do {
             data = try Data(contentsOf: url)
         } catch {
-            // Illisible avant même d'atteindre la fusion (droits, fichier
-            // disparu depuis le panneau) : le même message que pour un lot
-            // indéchiffrable — une seule phrase pour « ce fichier ne va pas ».
             vm.showModal(message: localization.L(L10n.Mods.translationLotUnreadable))
             return
         }
@@ -479,209 +641,21 @@ struct TranslationDiffView: View {
         }
     }
 
-    // MARK: - Table
+    // MARK: - Helpers
 
-    private var table: some View {
-        Group {
-            if groups.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    emptyRow(localization.L(L10n.Mods.diffNoMatch))
-                    // L'échappatoire : sans elle, un filtre trop étroit est une
-                    // impasse dont on ne voit pas la sortie.
-                    Button(localization.L(L10n.Mods.diffClearFilters)) {
-                        searchText = ""
-                        filter = nil
-                    }
-                    .buttonStyle(.link).focusRing(cornerRadius: 4)
-                    .font(AppDesign.Font.footnote)
-                }
-            } else {
-                // E6 : la table défile avec la page de la fiche — un seul
-                // ascenseur ; en-têtes épinglés et `scrollTo` visent celui-là.
-                ScrollViewReader { proxy in
-                    LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-                        ForEach(groups) { group in
-                            Section {
-                                if !collapsed.contains(group.id) {
-                                    ForEach(group.rows) { row in
-                                        Button { editing = row } label: { // bouton : atteignable au clavier (I-T6)
-                                        DiffRowView(row: row,
-                                                    emptyPlaceholder: localization.L(L10n.Mods.diffEmptyValue),
-                                                    previousEnglishLabel: localization.L(L10n.Mods.diffPreviousEnglish),
-                                                    needsReview: reviewNeededIDs.contains(row.id),
-                                                    reviewLabel: localization.L(L10n.Mods.translationReviewNeeded))
-                                            .contentShape(Rectangle())
-                                        }
-                                        .buttonStyle(.plain).focusRing()
-                                            .pointingHandCursor() // le curseur dit qu'une rangée s'ouvre
-                                        Divider()
-                                    }
-                                }
-                            } header: {
-                                // Rien pour un mod sans commentaire : avant ce
-                                // travail, un tel fichier n'affichait aucun
-                                // en-tête, et c'est la majorité du parc. Dès
-                                // qu'une section est titrée, tous les en-têtes
-                                // s'affichent — y compris celui du bloc sans
-                                // titre et celui de l'orphelin, qui séparent
-                                // alors utilement le contenu au lieu de mentir
-                                // sur une structure que le fichier n'a pas.
-                                if fileHasTitledSections {
-                                    sectionHeader(group).id(group.id)
-                                }
-                            }
-                        }
-                    }
-                    .onChange(of: scrollTarget) { _, target in
-                        guard let target else { return }
-                        withMotion { proxy.scrollTo(target, anchor: .top) }
-                        scrollTarget = nil
-                    }
-                    .sheet(item: $editing) { row in
-                        // L'ordre **affiché**, filtre compris : « suivant »
-                        // doit mener où l'œil irait, pas dans la liste
-                        // complète que le filtre vient d'écarter. Les groupes
-                        // repliés restent du voyage — replier est un confort
-                        // de lecture, pas une exclusion.
-                        let shown = groups.flatMap(\.rows)
-                        let here = shown.firstIndex { $0.id == row.id }
-                        TranslationEditorView(
-                            viewModel: vm,
-                            localization: localization,
-                            mod: mod, locale: vm.activeTranslationLanguage.smapiCode, row: row,
-                            previous: here.flatMap { $0 > 0 ? shown[$0 - 1] : nil },
-                            next: here.flatMap { $0 + 1 < shown.count ? shown[$0 + 1] : nil },
-                            onNavigate: { editing = $0 },
-                            // Reprend exactement la séquence du `.task` initial :
-                            // `rebuildGroups()` seul ne suffit pas, il filtre
-                            // `allGroups`, qui ne serait pas recalculé — la ligne
-                            // enregistrée garderait son ancien état à l'écran.
-                            // `staleness` aussi : sans ce recalcul, le bandeau
-                            // « l'anglais a changé après le français » pouvait
-                            // rester affiché sur une clé qu'on vient justement
-                            // de retraduire.
-                            onSaved: {
-                                Task {
-                                    rows = await vm.translationDiff(for: mod)
-                                    staleness = await vm.translationStaleness(for: mod)
-                                    // Le drapeau part à l'enregistrement : le
-                                    // badge et le compte du filtre suivent.
-                                    reviewNeededIDs = await vm.reviewNeededRowIDs(for: mod)
-                                    allGroups = TranslationCoverage.diffGroups(rows: rows)
-                                    rebuildGroups()
-                                }
-                            },
-                            isPresented: Binding(get: { editing != nil },
-                                                 set: { if !$0 { editing = nil } }))
-                    }
-                }
-            }
-        }
-    }
-
-    /// Le nom des colonnes. Reprend les métriques partagées, sans quoi
-    /// l'en-tête et les lignes dériveraient l'un de l'autre au premier
-    /// ajustement.
-    private var columnHeader: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DiffMetrics.spacing) {
-            Color.clear.frame(width: DiffMetrics.glyphWidth, height: 1)
-            Text(localization.L(L10n.Mods.diffColKey))
-                .frame(width: DiffMetrics.keyWidth, alignment: .leading)
-            Text(localization.L(L10n.Mods.diffColEnglish))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(localization.L(L10n.Mods.diffColFrench))
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .font(AppDesign.Font.iconXS(.semibold))
-        .foregroundColor(.secondary)
-        .padding(.vertical, 5)
-    }
-
-    /// L'en-tête d'une section : ce qui la nomme, et ce qu'il y reste à faire.
-    ///
-    /// Le reste à faire se lit par un glyphe **et** une teinte, jamais par la
-    /// couleur seule (`docs/audit-nana-ux.md` §1). Une section complète n'affiche
-    /// rien : l'œil doit tomber sur ce qui reste.
-    private func sectionHeader(_ group: TranslationCoverage.DiffGroup) -> some View {
-        let isCollapsed = collapsed.contains(group.id)
-        return Button {
-            if isCollapsed { collapsed.remove(group.id) } else { collapsed.insert(group.id) }
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                    .font(AppDesign.Font.iconXXS(.semibold))
-                    .foregroundColor(.secondary)
-                Text(title(of: group))
-                    .font(AppDesign.Font.footnote(.semibold))
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
-                    // Le titre est tronqué à une ligne : deux sections homonymes
-                    // (65 « Spring » sur Ridgeside) y restent indiscernables. La
-                    // première clé du groupe est le discriminant qui existe déjà
-                    // ailleurs (table des matières) ; l'offrir ici aussi en info-bulle.
-                    .help(group.firstKey)
-                Spacer(minLength: 8)
-                RemainderBadges(group: group)
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Opaque (E6) : épinglé, un voile seul laissait voir les clés passer dessous.
-            .background(Color.accentColor.opacity(AppDesign.Opacity.light).background(AppDesign.Color.windowBg))
-            .overlay(alignment: .bottom) { Divider() }
-        }
-        .buttonStyle(.plain).focusRing()
-        .pointingHandCursor()
-    }
-
-    /// Le nom du groupe : sa section, préfixée du composant quand le mod en a
-    /// plusieurs.
-    ///
-    /// Deux groupes n'ont pas de titre, et pour des raisons opposées : les clés
-    /// d'avant le premier commentaire, en tête du fichier, et les orphelines —
-    /// qui n'existent qu'en français et viennent après tout. Les coiffer du même
-    /// « Avant la première section » serait faux dans les deux sens.
-    ///
-    /// Règle de préfixe partagée avec la table des matières via
-    /// `DiffGroup.displayTitle` : deux copies avaient déjà divergé une fois
-    /// dans ce fichier (`DiffStateStyle`), pas de raison d'en ouvrir une
-    /// troisième.
     private func title(of group: TranslationCoverage.DiffGroup) -> String {
         group.displayTitle(fallback: localization.L(L10n.Mods.diffSectionUntitled),
-                            orphan: localization.L(L10n.Mods.diffStateOrphan))
+                           orphan: localization.L(L10n.Mods.diffStateOrphan))
     }
 
-    // MARK: - Données dérivées
-
-    /// Vrai si **le fichier** porte au moins une section titrée par l'auteur —
-    /// indépendant du filtre en cours. Gouverne l'affichage des en-têtes
-    /// eux-mêmes (`table`, ci-dessus) : un mod sans commentaire ne doit jamais
-    /// hériter d'un en-tête, filtre ou pas, sous peine d'une barre « Avant la
-    /// première section » cliquable et repliable sur un tableau qui n'a pas de
-    /// section — la régression corrigée dans cette passe.
-    ///
-    /// À dessein sur `allGroups`, pas `groups` : la présence des en-têtes ne
-    /// doit pas clignoter au gré d'une recherche, seulement dépendre de ce que
-    /// l'auteur a écrit dans le fichier.
     private var fileHasTitledSections: Bool {
         allGroups.contains { $0.title != nil }
     }
 
-    /// Vrai si le bouton « Sections » a quelque chose à proposer **dans le
-    /// filtre courant**. Porte sur `groups`, comme le popover qu'il ouvre : un
-    /// `hasSections` lu sur `allGroups` survivrait à un filtre qui a vidé
-    /// toutes les sections, pour ouvrir sur « aucune section ne correspond ».
-    /// Et une entrée de la table des matières ne peut viser qu'un en-tête
-    /// réellement présent dans la hiérarchie affichée — sinon le `scrollTo`
-    /// qu'elle déclenche n'a pas de cible.
     private var hasSections: Bool {
         groups.contains { $0.title != nil }
     }
 
-    /// Le filtre courant, appliqué rangée par rangée. `query` est calculée une
-    /// fois par `rebuildGroups()`, pas ici : la recomputer à chaque rangée
-    /// l'aurait fait jusqu'à ~17 910 fois par frappe, alors qu'une seule
-    /// suffit.
     private func matches(_ row: TranslationCoverage.DiffRow, query: String) -> Bool {
         switch filter {
         case .state(let state) where row.state != state: return false
@@ -694,17 +668,12 @@ struct TranslationDiffView: View {
             || row.french.lowercased().contains(query)
     }
 
-    /// Réduit les groupes du fichier à ce que le filtre laisse voir. Les groupes
-    /// eux-mêmes ne sont **pas** recalculés : leur identité vient du fichier, et
-    /// un repli doit désigner la même section avant et après une frappe.
     private func rebuildGroups() {
         let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
         groups = allGroups.compactMap { group in group.filtered { matches($0, query: query) } }
         filterSummary = FilterSummary(rows: rows, reviewNeededIDs: reviewNeededIDs)
     }
 
-    /// Ce que la barre de filtres a besoin de savoir des rangées : un compte
-    /// par état, le compte « À relire » et s'il reste du travail pour le lot.
     private struct FilterSummary {
         var counts: [TranslationCoverage.DiffRow.State: Int] = [:]
         var reviewCount = 0
@@ -714,15 +683,10 @@ struct TranslationDiffView: View {
 
         init(rows: [TranslationCoverage.DiffRow], reviewNeededIDs: Set<String>) {
             counts = Dictionary(grouping: rows, by: \.state).mapValues(\.count)
-            // « À relire » compte les clés du drapeau encore présentes dans
-            // les rangées : les drapeaux des clés disparues ne grossissent
-            // pas le filtre, elles ne mènent nulle part.
             reviewCount = rows.filter { reviewNeededIDs.contains($0.id) }.count
             hasBatchWork = !TranslationBatchPlanner.eligibleRows(rows).isEmpty
         }
     }
-
-    // MARK: - Vocabulaire des états
 
     private func label(for state: TranslationCoverage.DiffRow.State) -> String {
         let key: String
@@ -738,13 +702,7 @@ struct TranslationDiffView: View {
     }
 }
 
-/// Le vocabulaire visuel d'un état, partagé par la barre de filtres, les
-/// en-têtes de section, les lignes et la table des matières.
-///
-/// Un seul exemplaire : des copies divergentes de la même logique ont déjà
-/// coûté un bug d'affichage ici. Un état se lit par le glyphe **et** par la
-/// teinte, chacun suffisant seul — un diff dont le sens tiendrait à la couleur
-/// serait illisible pour un daltonien (`docs/audit-nana-ux.md` §1).
+/// Visual vocabulary for diff row states (shared across filters, headers, rows, and index).
 enum DiffStateStyle {
     static func glyph(_ state: TranslationCoverage.DiffRow.State) -> String {
         switch state {
@@ -762,34 +720,16 @@ enum DiffStateStyle {
         case .translated:
             return AppDesign.Color.success
         case .empty:
-            // Le seul état qui casse vraiment l'affichage : rien ne s'affiche
-            // en jeu, sans même retomber sur l'anglais.
             return .orange
         case .missing, .identicalToSource, .orphan:
-            // Une clé absente laisse l'anglais s'afficher — c'est du travail
-            // restant, pas une panne. La peindre en rouge crierait au loup.
             return .secondary
         case .outdated:
-            // Violet : ni alarmant comme le rouge — le mod fonctionne — ni
-            // satisfait comme le vert. Ce violet d'état ne paraît jamais dans
-            // le texte d'une valeur, où seul le violet des tokens a cours :
-            // deux teintes, deux significations, jamais sur la même surface.
             return Color(red: 0.55, green: 0.35, blue: 0.75)
         }
     }
 }
 
-/// Ce qu'il reste à faire dans un groupe : les vides d'abord — le seul état
-/// qui casse l'affichage en jeu —, puis les obsolètes, puis les manquantes.
-/// Ces trois-là seulement : ce sont les états qui représentent du travail
-/// restant, à la différence de « traduite » ou « identique à l'anglais ».
-/// Sans les obsolètes ici, une section entièrement dépassée par l'anglais
-/// s'afficherait comme si elle était finie — sur un fichier à 1 881 sections,
-/// c'est justement là qu'on repère où se trouve le travail. Partagé par
-/// l'en-tête de section et la table des matières : une même composition qui
-/// existait en double a déjà divergé une fois dans ce fichier
-/// (`DiffStateStyle`), pas de raison de reproduire l'erreur ici. Seul
-/// l'espacement extérieur varie d'un endroit à l'autre.
+/// Remaining work summary badges (empty, outdated, missing) for section headers and index.
 struct RemainderBadges: View {
     let group: TranslationCoverage.DiffGroup
     var spacing: CGFloat = 8
@@ -804,101 +744,79 @@ struct RemainderBadges: View {
                         Text("\(count)")
                             .font(AppDesign.Font.iconXS(.semibold).monospacedDigit())
                     }
-                    .foregroundColor(DiffStateStyle.tint(state))
+                    .foregroundStyle(DiffStateStyle.tint(state))
                 }
             }
         }
     }
 }
 
-/// Les largeurs de colonne, partagées par l'en-tête et les lignes. Deux jeux de
-/// nombres séparés auraient dérivé au premier ajustement, et l'en-tête aurait
-/// alors désigné la mauvaise colonne — pire que pas d'en-tête du tout.
 private enum DiffMetrics {
     static let spacing: CGFloat = 10
     static let glyphWidth: CGFloat = 14
-    static let keyWidth: CGFloat = 150
+    static let keyWidth: CGFloat = 160
 }
 
-/// Une ligne du diff : la clé, l'anglais, le français, et l'état marqué à la
-/// fois par un glyphe et par la teinte.
 private struct DiffRowView: View {
     let row: TranslationCoverage.DiffRow
     let emptyPlaceholder: String
     let previousEnglishLabel: String
-    /// « Écrit sans être relu » par le lot : un badge discret, jamais un
-    /// état — la rangée reste ce qu'elle est, le drapeau dit d'où vient sa
-    /// valeur.
     let needsReview: Bool
     let reviewLabel: String
+    let isSelected: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: DiffMetrics.spacing) {
-            // Aucun `.textSelection(.enabled)` sur cette rangée, et c'est
-            // délibéré : il couvrait la clé et les deux colonnes, donc presque
-            // toute la surface, et **avalait le clic** — seuls l'icône d'état
-            // et les marges ouvraient l'éditeur, le reste affichant un curseur
-            // de sélection. La rangée a une action principale, ouvrir
-            // l'éditeur ; copier un texte reste possible dans l'éditeur, où les
-            // deux valeurs sont sélectionnables.
-            Image(systemName: DiffStateStyle.glyph(row.state))
-                .font(AppDesign.Font.iconXS)
-                .foregroundColor(DiffStateStyle.tint(row.state))
-                .frame(width: DiffMetrics.glyphWidth)
+            Group {
+                if row.state != .missing {
+                    Image(systemName: DiffStateStyle.glyph(row.state))
+                        .font(AppDesign.Font.iconXS)
+                        .foregroundStyle(isSelected ? Color.white : DiffStateStyle.tint(row.state))
+                } else {
+                    Color.clear.frame(height: 1)
+                }
+            }
+            .frame(width: DiffMetrics.glyphWidth)
+
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(row.key)
                     .font(AppDesign.Font.monoIconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.secondary)
                 if needsReview {
-                    // Discret : un glyphe orange collé à la clé, nommé au
-                    // survol — le glyphe ET la teinte, comme pour les états.
-                    //
-                    // Cible 18×18 : à 8 pt, le glyphe est plus petit que ce
-                    // que le curseur peut tenir immobile deux secondes, et
-                    // `.help` ne s'affichait jamais — or c'est le seul moyen,
-                    // à la souris, d'apprendre ce que ce drapeau signale
-                    // (patron `ModListView.profileConfigSlot`).
-                    // `alignment: .bottom` : dans un HStack aligné sur la
-                    // ligne de base, c'est le bas de la zone qui fait
-                    // baseline — sans lui, le glyphe remonterait au-dessus
-                    // de la clé qu'il annote.
                     Image(systemName: "text.magnifyingglass")
                         .font(AppDesign.Font.iconXXS)
-                        .foregroundColor(.orange)
-                        .frame(width: 18, height: 18, alignment: .bottom)
+                        .foregroundStyle(isSelected ? Color.white : Color.orange)
+                        .frame(width: 16, height: 16, alignment: .bottom)
                         .contentShape(.rect)
                         .help(reviewLabel)
                         .accessibilityLabel(reviewLabel)
                 }
             }
             .frame(width: DiffMetrics.keyWidth, alignment: .leading)
+
             VStack(alignment: .leading, spacing: 2) {
                 tokenised(row.english)
-                // L'ancien anglais sous le nouveau, barré : c'est ce qui permet
-                // de juger si le français tient encore. Un simple « obsolète »
-                // obligerait à aller chercher soi-même ce qui a changé.
                 if let previous = row.previousEnglish {
                     Text(String(format: previousEnglishLabel, previous))
                         .font(AppDesign.Font.iconXS)
                         .strikethrough()
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(isSelected ? Color.white.opacity(0.75) : Color.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
             frenchColumn
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 5)
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Une valeur vide ne peut pas s'afficher comme une chaîne vide : la ligne
-    /// paraîtrait simplement non traduite, alors que c'est le cas le plus grave.
     @ViewBuilder
     private var frenchColumn: some View {
         if row.state == .empty {
             Text(emptyPlaceholder)
                 .font(AppDesign.Font.footnote.italic())
-                .foregroundColor(DiffStateStyle.tint(.empty))
+                .foregroundStyle(isSelected ? Color.white.opacity(0.85) : DiffStateStyle.tint(.empty))
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             tokenised(row.french)
@@ -906,21 +824,331 @@ private struct DiffRowView: View {
         }
     }
 
-    /// Rend la valeur en distinguant ce qui se traduit de ce qui doit être
-    /// repris tel quel.
-    ///
-    /// Un token n'est pas du texte : le montrer comme tel laisse un traducteur
-    /// le réécrire de bonne foi, et le mod cesse alors de fonctionner. La chasse
-    /// fixe et le fond le sortent de la phrase sans le masquer — il faut
-    /// pouvoir le recopier.
     private func tokenised(_ value: String) -> Text {
         TranslationTokens.split(value).reduce(Text("")) { accumulated, segment in
             let piece = segment.isCode
                 ? Text(segment.text)
                     .font(AppDesign.Font.monoIconXS)
-                    .foregroundColor(.purple)
-                : Text(segment.text).font(AppDesign.Font.footnote)
+                    .foregroundStyle(isSelected ? Color.white.opacity(0.9) : Color.purple)
+                : Text(segment.text)
+                    .font(AppDesign.Font.footnote)
+                    .foregroundStyle(isSelected ? Color.white : Color.primary)
             return accumulated + piece
         }
+    }
+}
+
+/// On-demand native macOS sheet for managing a mod's Nexus community
+/// translations (status, manual declaration, and search candidates) following
+/// macOS Sheet HIG (separate grouped sections + bottom-left refresh / bottom-right close).
+struct ModCommunityTranslationSheet: View {
+    var vm: StarHubViewModel
+    @ObservedObject var localization: LocalizationStore
+    let mod: ModItem
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var showDeclareSheet = false
+    @State private var declareModId = ""
+    @State private var declareName = ""
+    @State private var declareVersion = ""
+
+    private var installed: InstalledTranslation? { vm.translation(for: mod) }
+    private var declared: DeclaredTranslation? { vm.declaredTranslation(for: mod) }
+    private var isSearching: Bool { vm.searchingTranslations.contains(mod.folderName) }
+    private var isBusy: Bool { vm.busyTranslations.contains(mod.folderName) }
+    private var update: NexusModSearch.Hit? { vm.translationUpdateAvailable(for: mod) }
+    private var showUndeclared: Bool { installed == nil && vm.hasUndeclaredFrenchTranslation(for: mod) }
+
+    private var hits: [NexusModSearch.Hit]? {
+        let folder = mod.folderName
+        return FrenchTranslationSweep.shownHits(
+            own: vm.translationHits[folder],
+            entry: vm.translationSweep.entry(for: folder),
+            installed: installed ?? vm.declaredTracked(for: mod)
+        )
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(localization.L(L10n.Mods.translationSection))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(mod.name)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            Form {
+                if let installed {
+                    Section {
+                        HStack(spacing: AppDesign.Spacing.sm) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .foregroundStyle(AppDesign.Color.installed)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(installed.nexusName)
+                                    .font(.body.weight(.medium))
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Text(localization.L(L10n.Mods.translationInPlace))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if let newer = update {
+                                Button(localization.L(L10n.Mods.translationUpdate)) {
+                                    vm.installTranslation(newer, into: mod)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .disabled(isBusy || vm.nexusDirectDownloadUnavailable)
+                            }
+                            Button(localization.L(L10n.Mods.translationRemove), role: .destructive) {
+                                vm.removeTranslation(from: mod)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .disabled(isBusy)
+                        }
+                    }
+                } else if let declared {
+                    Section {
+                        HStack(spacing: AppDesign.Spacing.sm) {
+                            Image(systemName: "person.crop.rectangle.badge.checkmark")
+                                .foregroundStyle(.tint)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(declared.nexusName)
+                                    .font(.body.weight(.medium))
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Text(localization.L(L10n.Mods.translationDeclared))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if let newer = update {
+                                Button(localization.L(L10n.Mods.translationUpdate)) {
+                                    vm.installTranslation(newer, into: mod)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .disabled(isBusy || vm.nexusDirectDownloadUnavailable)
+                            }
+                            Button(localization.L(L10n.Mods.translationUndeclare), role: .destructive) {
+                                vm.undeclareTranslation(for: mod)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    }
+                }
+
+                if showUndeclared {
+                    Section {
+                        HStack(alignment: .top, spacing: AppDesign.Spacing.md) {
+                            Image(systemName: "questionmark.circle")
+                                .foregroundStyle(.orange)
+                                .padding(.top, 2)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(localization.L(L10n.Mods.translationUndeclared))
+                                    .font(.body.weight(.medium))
+                                Text(String(format: localization.L(L10n.Mods.translationUndeclaredHint),
+                                            vm.activeTranslationLanguage.smapiCode))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: AppDesign.Spacing.sm)
+                            Button(localization.L(L10n.Mods.translationDeclare)) {
+                                showDeclareSheet = true
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+
+                Section(localization.L(L10n.FrTranslations.segmentNexusShort)) {
+                    if !vm.hasNexusApiKey {
+                        NexusAccessNote(message: localization.L(L10n.Mods.nexusNoApiKey),
+                                        navigation: vm.navigationStore, localization: localization)
+                    } else if isSearching {
+                        HStack(spacing: AppDesign.Spacing.sm) {
+                            ProgressView().controlSize(.small)
+                            Text(localization.L(L10n.Mods.translationSearching))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                    } else if let hits {
+                        if hits.isEmpty {
+                            Text(localization.L(L10n.Mods.translationNoneFound))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(hits.prefix(6)) { hit in
+                                candidateRow(hit)
+                            }
+                        }
+                    } else {
+                        Text(localization.L(L10n.Mods.translationNoneFound))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+
+            Divider()
+            HStack {
+                Button {
+                    vm.searchTranslations(for: mod)
+                } label: {
+                    if isSearching {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Label(localization.L(L10n.FrTranslations.rescan), systemImage: "arrow.clockwise")
+                    }
+                }
+                .disabled(isSearching || isBusy || !vm.hasNexusApiKey)
+
+                Spacer()
+
+                Button(localization.L(L10n.Main.close)) {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+        }
+        .frame(minWidth: 520, idealWidth: 580, minHeight: 340, idealHeight: 440)
+        .sheet(isPresented: $showDeclareSheet) {
+            declareSheet
+        }
+    }
+
+    @ViewBuilder
+    private func candidateRow(_ hit: NexusModSearch.Hit) -> some View {
+        let openNexusURL = {
+            if let url = URL(string: "https://www.nexusmods.com/stardewvalley/mods/\(hit.modId)?tab=files") {
+                NSWorkspace.shared.open(url)
+            }
+        }
+        HStack(spacing: AppDesign.Spacing.md) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(hit.name)
+                    .font(.body.weight(.medium))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text(String(format: localization.L(L10n.Mods.translationFromNexus), hit.uploader,
+                            hit.updatedAt.map { $0.formatted(date: .abbreviated, time: .omitted) } ?? "—"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: AppDesign.Spacing.sm)
+            if vm.nexusDirectDownloadUnavailable {
+                Button(action: openNexusURL) {
+                    Label(localization.L(L10n.Mods.translationOpenNexus), systemImage: "arrow.up.right.square")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help(localization.L(L10n.Mods.premiumOnlyHint))
+            } else {
+                let actionTitle = localization.L(installed?.nexusModId == hit.modId
+                                                 ? L10n.Mods.translationUpdate : L10n.Mods.translationInstall)
+                Menu {
+                    Button(action: openNexusURL) {
+                        Label(localization.L(L10n.Mods.translationOpenNexus), systemImage: "arrow.up.right.square")
+                    }
+                } label: {
+                    Text(actionTitle)
+                } primaryAction: {
+                    vm.installTranslation(hit, into: mod)
+                }
+                .menuStyle(.borderedButton)
+                .controlSize(.small)
+                .fixedSize()
+                .disabled(isBusy)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private var declareSheet: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(localization.L(L10n.Mods.translationDeclareTitle))
+                    .font(.headline)
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            Form {
+                Section {
+                    LabeledContent(localization.L(L10n.Mods.translationDeclareNexusId)) {
+                        TextField("", text: $declareModId)
+                            .labelsHidden()
+                    }
+                    LabeledContent(localization.L(L10n.Mods.translationDeclareName)) {
+                        TextField("", text: $declareName)
+                            .labelsHidden()
+                    }
+                    LabeledContent(localization.L(L10n.Mods.translationDeclareVersion)) {
+                        TextField("", text: $declareVersion)
+                            .labelsHidden()
+                    }
+                } footer: {
+                    Text(localization.L(L10n.Mods.translationDeclareExplainer))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+
+            Divider()
+            HStack {
+                Spacer()
+                Button(localization.L(L10n.Saves.cancel)) {
+                    showDeclareSheet = false
+                }
+                .keyboardShortcut(.cancelAction)
+
+                Button(localization.L(L10n.Mods.translationDeclareConfirm)) {
+                    if let modId = Int(declareModId.trimmingCharacters(in: .whitespaces)), modId > 0 {
+                        let version = declareVersion.trimmingCharacters(in: .whitespaces)
+                        vm.declareTranslation(
+                            modId: modId,
+                            name: declareName.trimmingCharacters(in: .whitespaces),
+                            version: version.isEmpty ? nil : version,
+                            updatedAt: nil,
+                            for: mod)
+                    }
+                    showDeclareSheet = false
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+                .disabled(Int(declareModId.trimmingCharacters(in: .whitespaces)) ?? 0 <= 0
+                          || declareName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+        }
+        .frame(width: 440, height: 300)
     }
 }

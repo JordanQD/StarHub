@@ -321,28 +321,28 @@ struct TranslationSection: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(localization.L(L10n.Mods.translationUndeclared))
                     .font(AppDesign.Font.caption(.medium))
-                Text(localization.L(L10n.Mods.translationUndeclaredHint))
+                Text(String(format: localization.L(L10n.Mods.translationUndeclaredHint),
+                            vm.activeTranslationLanguage.smapiCode))
                     .font(AppDesign.Font.iconXS)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     Button(localization.L(L10n.Mods.translationDeclare)) {
                         showDeclareSheet = true
                     }
-                    .buttonStyle(.bordered).focusRing(cornerRadius: 5)
+                    .buttonStyle(.bordered)
                     .controlSize(.small)
                     Button(localization.L(L10n.Mods.translationOpenNexus)) {
                         vm.searchTranslations(for: mod)
                     }
-                    .buttonStyle(.borderless).focusRing(cornerRadius: 4)
+                    .buttonStyle(.borderless)
                     .controlSize(.small)
                     .disabled(isBusy)
                 }
             }
         }
-        .padding(8)
-        .background(Color.orange.opacity(0.08))
-        .cornerRadius(AppDesignCore.Radius.sm)
+        .padding(10)
+        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     /// Déclaration manuelle : id, nom, version ; date Nexus laissée `nil`.
@@ -509,30 +509,35 @@ struct TranslationSection: View {
                     .font(AppDesign.Font.iconXS).foregroundColor(.secondary)
             }
             Spacer()
-            // Même paire que les mises à jour : direct (Premium) et Nexus, onglet
-            // **Files** (téléchargement gratuit par gestionnaire).
-            Button {
-                if let url = URL(string:
-                    "https://www.nexusmods.com/stardewvalley/mods/\(hit.modId)?tab=files") {
+            let openNexusURL = {
+                if let url = URL(string: "https://www.nexusmods.com/stardewvalley/mods/\(hit.modId)?tab=files") {
                     NSWorkspace.shared.open(url)
                 }
-            } label: {
-                Label(localization.L(L10n.Mods.translationOpenNexus), systemImage: "arrow.up.right.square")
-                    .font(AppDesign.Font.footnote)
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
-            .controlSize(.small)
-            .pointingHandCursor()
-
-            Button(localization.L(installed?.nexusModId == hit.modId
-                        ? L10n.Mods.translationUpdate : L10n.Mods.translationInstall)) {
-                vm.installTranslation(hit, into: mod)
+            if vm.nexusDirectDownloadUnavailable {
+                Button(action: openNexusURL) {
+                    Label(localization.L(L10n.Mods.translationOpenNexus), systemImage: "arrow.up.right.square")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .help(localization.L(L10n.Mods.premiumOnlyHint))
+            } else {
+                let actionTitle = localization.L(installed?.nexusModId == hit.modId
+                                                 ? L10n.Mods.translationUpdate : L10n.Mods.translationInstall)
+                Menu {
+                    Button(action: openNexusURL) {
+                        Label(localization.L(L10n.Mods.translationOpenNexus), systemImage: "arrow.up.right.square")
+                    }
+                } label: {
+                    Text(actionTitle)
+                } primaryAction: {
+                    vm.installTranslation(hit, into: mod)
+                }
+                .menuStyle(.borderedButton)
+                .controlSize(.small)
+                .fixedSize()
+                .disabled(isBusy)
             }
-            .buttonStyle(.bordered).focusRing(cornerRadius: 5)
-            .controlSize(.small)
-            // Sans Premium, lien direct refusé : le bouton Nexus relaie.
-            .disabled(isBusy || vm.nexusDirectDownloadUnavailable)
-            .help(vm.nexusDirectDownloadUnavailable ? localization.L(L10n.Mods.premiumOnlyHint) : "")
         }
         .padding(.vertical, 2)
     }

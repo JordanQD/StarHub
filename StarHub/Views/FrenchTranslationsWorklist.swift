@@ -1,81 +1,58 @@
 import SwiftUI
 
-/// Native grouped `Form` sections for the Worklist tab inside `TranslationsView`.
+/// Native grouped `Form` section for the local translation worklist inside `TranslationsView`.
 struct FrenchTranslationsWorklist: View {
     @ObservedObject var localization: LocalizationStore
     let items: [TranslationWorkItem]
-    let order: TranslationWorklist.Order
-    let untranslated: Int
-    let unmeasured: Int
-    let targetLanguageName: String
-    let open: (String) -> Void
-    let showNexus: () -> Void
+    let openTranslation: (String) -> Void
+    let openModDetail: (String) -> Void
 
     var body: some View {
-        Group {
-            if untranslated > 0 {
-                Section {
-                    HStack(spacing: AppDesign.Spacing.md) {
-                        Image(systemName: "globe")
-                            .foregroundStyle(.secondary)
-                            .frame(width: 20, alignment: .center)
-                        Text(String(format: localization.L(L10n.FrTranslations.worklistUntranslated),
-                                    untranslated, targetLanguageName))
-                            .font(AppDesign.Font.body)
-                            .foregroundStyle(.secondary)
-                        Spacer(minLength: AppDesign.Spacing.sm)
-                        Button(localization.L(L10n.FrTranslations.worklistSearchNexus), action: showNexus)
-                            .buttonStyle(.bordered)
-                    }
+        if !items.isEmpty {
+            Section {
+                ForEach(items.sorted(by: TranslationWorklist.Order.remainingKeys.precedes)) { item in
+                    row(item)
                 }
-            }
-
-            if !items.isEmpty {
-                Section {
-                    ForEach(items.sorted(by: order.precedes)) { item in
-                        row(item)
-                    }
-                }
+            } header: {
+                Text(String(format: localization.L(L10n.FrTranslations.segmentWorklist), items.count))
+                    .foregroundStyle(.primary)
             }
         }
     }
 
     private func row(_ item: TranslationWorkItem) -> some View {
         let openTitle = localization.L(L10n.Profiles.translationOpen)
+        let detailTitle = localization.L(L10n.FrTranslations.openMod)
         return HStack(alignment: .center, spacing: AppDesign.Spacing.md) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: AppDesign.Spacing.xs) {
                     Text(item.name)
-                        .font(AppDesign.Font.body(.medium))
+                        .font(.body.weight(.medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if !item.isEnabled { pill(localization.L(L10n.FrTranslations.paused), .secondary) }
                     if item.isStale { pill(localization.L(L10n.Mods.frTranslationStale), AppDesign.Color.warning) }
                 }
                 if let coverage = item.coverage {
-                    Text(String(format: localization.L(L10n.Profiles.translationRowCounts),
-                                Int64(coverage.translated), Int64(coverage.total), Int64(item.missingCount)))
-                        .font(AppDesign.Font.footnote)
+                    Text("\(coverage.displayPercent)%")
+                        .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
 
             Spacer(minLength: AppDesign.Spacing.sm)
 
-            if let coverage = item.coverage {
-                Text("\(coverage.displayPercent)%")
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.tint)
-            }
-
-            Button(openTitle) { open(item.folderName) }
+            Button(openTitle) { openTranslation(item.folderName) }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
                 .fixedSize()
         }
         .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) { openTranslation(item.folderName) }
         .contextMenu {
-            Button(openTitle) { open(item.folderName) }
+            Button(openTitle) { openTranslation(item.folderName) }
+            Button(detailTitle) { openModDetail(item.folderName) }
         }
     }
 

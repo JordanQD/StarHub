@@ -16,9 +16,6 @@ struct TranslationLotShuttleView: View {
     @Binding var mergeStore: TranslationLotMergeStore
     /// Appelé quand une session de fusion est prête : `true` ouvre la feuille.
     let onMergeReady: (Bool) -> Void
-    /// Optional Nexus-tab "Force rescan all" action merged into the same toolbar More menu.
-    var onForceRescan: (() -> Void)? = nil
-    var forceRescanDisabled: Bool = false
     @State private var showingPicker = false
     @State private var building = false
     @State private var message: String?
@@ -35,14 +32,6 @@ struct TranslationLotShuttleView: View {
 
     private var shuttleRow: some View {
         Menu {
-            if let onForceRescan {
-                Button(action: onForceRescan) {
-                    Label(localization.L(L10n.FrTranslations.rescanAll),
-                          systemImage: "arrow.clockwise")
-                }
-                .disabled(forceRescanDisabled)
-                Divider()
-            }
             Button {
                 showingPicker = true
             } label: {
@@ -61,7 +50,7 @@ struct TranslationLotShuttleView: View {
             .help(localization.L(L10n.FrTranslations.shuttleImportHint))
         } label: {
             Label(localization.L(L10n.FrTranslations.shuttleTitle),
-                  systemImage: onForceRescan != nil ? "ellipsis.circle" : "shippingbox")
+                  systemImage: "ellipsis.circle")
         }
         .help(localization.L(L10n.FrTranslations.shuttleTitle))
         .sheet(isPresented: $showingPicker) {
@@ -171,26 +160,43 @@ struct TranslationLotShuttleView: View {
         }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(localization.L(L10n.FrTranslations.shuttlePickTitle))
-                    .font(.system(size: 15, weight: .semibold))
-                TextField(localization.L(L10n.Mods.diffSearch), text: $searchText)
-                    .textFieldStyle(.roundedBorder)
+            VStack(spacing: 0) {
                 HStack {
-                    Button(localization.L(L10n.FrTranslations.shuttleCheckAll)) {
-                        checked = Set(visible.map(\.folderName))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(localization.L(L10n.FrTranslations.shuttlePickTitle))
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(String(format: localization.L(L10n.FrTranslations.shuttleChecked),
+                                    Int64(TranslationLotPickerScope.checkedCount(
+                                        in: visible, checked: checked)),
+                                    Int64(visible.count)))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
+                    Spacer()
+                }
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
+                Divider()
+
+                HStack(spacing: AppDesign.Spacing.sm) {
+                    TextField(localization.L(L10n.Mods.searchMods), text: $searchText)
+                        .textFieldStyle(.roundedBorder)
+                    Button(localization.L(L10n.FrTranslations.shuttleCheckAll)) {
+                        checked.formUnion(visible.map(\.folderName))
+                    }
+                    .controlSize(.small)
                     Button(localization.L(L10n.FrTranslations.shuttleCheckNone)) {
                         checked.subtract(visible.map(\.folderName))
                     }
-                    Spacer()
-                    Text(String(format: localization.L(L10n.FrTranslations.shuttleChecked),
-                                Int64(TranslationLotPickerScope.checkedCount(
-                                    in: visible, checked: checked)),
-                                Int64(visible.count)))
-                        .font(AppDesign.Font.caption)
-                        .foregroundColor(.secondary)
+                    .controlSize(.small)
                 }
+                .padding(.horizontal, AppDesign.Spacing.lg)
+                .padding(.vertical, AppDesign.Spacing.sm)
+
+                Divider()
+
                 List(visible) { mod in
                     Toggle(isOn: Binding(
                         get: { checked.contains(mod.folderName) },
@@ -198,21 +204,25 @@ struct TranslationLotShuttleView: View {
                             if on { checked.insert(mod.folderName) }
                             else { checked.remove(mod.folderName) }
                         })) {
-                        Text(mod.name).lineLimit(1).truncationMode(.middle)
+                        Text(mod.name)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                 }
-                .listStyle(.inset)
-                HStack {
+                .listStyle(.inset(alternatesRowBackgrounds: true))
+
+                Divider()
+                HStack(spacing: AppDesign.Spacing.sm) {
                     if !excluded.isEmpty {
                         Text(String(format:
                                 localization.L(L10n.FrTranslations.shuttleExcluded),
                                 Int64(excluded.count), excluded.prefix(3).joined(separator: ", ")))
-                            .font(AppDesign.Font.caption)
-                            .foregroundColor(.secondary)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                     Spacer()
-                    Button(localization.L(L10n.Mods.translationBatchCancel)) {
+                    Button(localization.L(L10n.Saves.cancel)) {
                         onDone(nil)
                     }
                     .keyboardShortcut(.cancelAction)
@@ -226,12 +236,14 @@ struct TranslationLotShuttleView: View {
                         }
                     }
                     .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent).focusRing()
+                    .buttonStyle(.borderedProminent)
                     .disabled(building || checked.isEmpty)
                 }
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
             }
-            .padding(20)
-            .frame(minWidth: 480, minHeight: 520)
+            .frame(minWidth: 480, idealWidth: 520, minHeight: 480, idealHeight: 540)
             .onAppear { checked = Set(mods.map(\.folderName)) }
         }
 

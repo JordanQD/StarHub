@@ -250,9 +250,6 @@ struct ModTranslationPageView: View {
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
 
-    @State private var backupTranslation: TranslationBackupFinder.Found?
-    @State private var unloadableLocaleFiles: [I18nLocaleResolver.UnloadableLocaleFile] = []
-
     private var live: ModItem {
         vm.scanStore.mods.first { $0.folderName == mod.folderName } ?? mod
     }
@@ -262,99 +259,7 @@ struct ModTranslationPageView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.lg) {
-                if isTopLevel {
-                    TranslationSection(vm: vm, localization: localization, mod: live)
-                }
-                translationCoverageSummary
-                TranslationDiffView(vm: vm, localization: localization, mod: mod)
-            }
-            .padding(AppDesign.Spacing.xl)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(AppDesign.Color.windowBg)
-        .navigationSubtitle(localization.L(L10n.Mods.diffTab))
-        .task {
-            unloadableLocaleFiles = await vm.unloadableLocaleFiles(for: mod)
-            guard !vm.activeTranslationLanguage.matchesModLanguages(mod.languages) else { return }
-            backupTranslation = await vm.backupTranslation(for: mod)
-        }
-    }
-
-    @ViewBuilder
-    private var translationCoverageSummary: some View {
-        if vm.activeTranslationLanguage.matchesModLanguages(mod.languages) || backupTranslation != nil
-            || !unloadableLocaleFiles.isEmpty {
-            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-                Text(localization.L(L10n.Mods.translationSection))
-                    .font(AppDesign.Font.body(.semibold))
-
-                ForEach(Array(unloadableLocaleFiles.enumerated()), id: \.offset) { _, file in
-                    if let expected = file.expectedName {
-                        TranslationNote(String(format: localization.L(L10n.Mods.translationUnloadableExpected),
-                                               file.fileName, expected),
-                                        icon: AppDesign.Status.warning.symbol, color: .secondary)
-                    } else {
-                        TranslationNote(String(format: localization.L(L10n.Mods.translationUnloadableUnknown),
-                                               file.fileName),
-                                        icon: AppDesign.Status.warning.symbol, color: .secondary)
-                    }
-                }
-
-                if let backup = backupTranslation {
-                    TranslationNote(String(format: localization.L(L10n.Mods.translationInBackup),
-                                           backup.modifiedAt.formatted(date: .abbreviated, time: .omitted)),
-                                    icon: "clock.arrow.circlepath", color: AppDesign.Color.warning,
-                                    link: localization.L(L10n.Recovery.openFromDetail)) {
-                        vm.navigationStore.editingModTranslation = nil
-                        vm.navigationStore.openRecoverableFiles(for: mod.folderName)
-                    }
-                }
-
-                if vm.outdatedKeyCount(for: mod) > 0 {
-                    TranslationNote(String(format: localization.L(L10n.Mods.translationOutdatedKeys),
-                                           vm.outdatedKeyCount(for: mod)),
-                                    icon: "clock.badge.exclamationmark",
-                                    color: DiffStateStyle.tint(.outdated))
-                }
-
-                if vm.activeTranslationLanguage.matchesModLanguages(mod.languages),
-                   let coverage = vm.frenchCoverageDetail(for: mod) {
-                    TranslationProgressBar(percent: coverage.displayPercent)
-                    Text(String(format: localization.L(L10n.Mods.translationCounts),
-                                coverage.translated, coverage.total))
-                        .font(AppDesign.Font.footnote.monospacedDigit())
-                        .foregroundStyle(.secondary)
-
-                    if !coverage.empty.isEmpty {
-                        TranslationNote(String(format: localization.L(L10n.Mods.translationEmpty),
-                                               coverage.empty.count),
-                                        icon: "exclamationmark.triangle.fill",
-                                        color: AppDesign.Color.warning)
-                    }
-                    if !coverage.missing.isEmpty {
-                        TranslationNote(String(format: localization.L(L10n.Mods.translationMissing),
-                                               coverage.missing.count),
-                                        icon: "text.badge.minus", color: .secondary)
-                    }
-                    if coverage.total > 0,
-                       Double(coverage.identicalToSource.count) / Double(coverage.total) > 0.2 {
-                        TranslationNote(String(format: localization.L(L10n.Mods.translationIdentical),
-                                               coverage.identicalToSource.count),
-                                        icon: "equal.circle", color: .secondary)
-                    }
-                    if !coverage.orphan.isEmpty {
-                        TranslationNote(String(format: localization.L(L10n.Mods.translationOrphan),
-                                               coverage.orphan.count),
-                                        icon: "questionmark.circle", color: .secondary)
-                    }
-                } else if vm.activeTranslationLanguage.matchesModLanguages(mod.languages) {
-                    Text(localization.L(L10n.Mods.translationPending))
-                        .font(AppDesign.Font.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
+        TranslationDiffView(vm: vm, localization: localization, mod: live, isTopLevel: isTopLevel)
+            .navigationSubtitle(localization.L(L10n.Mods.diffTab))
     }
 }

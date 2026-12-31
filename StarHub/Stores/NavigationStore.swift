@@ -184,8 +184,22 @@ final class NavigationStore {
     /// pas écrire `currentTab` (onglet Performances) : l'intention traverse le
     /// changement d'onglet et `MainView` la consomme (patron B3-T4).
     func openModDetail(folderName: String, door: DetailDoor) {
+        editingModTranslation = nil
+        editingModTranslationReturnTab = nil
+        pendingModTranslationFocus = nil
         pendingModDetailFocus = folderName
         pendingDetailTab = DetailArrival.tab(for: door)
+        requestTab(.mods)
+    }
+
+    /// Pending mod folder to open directly in the secondary Translation page on tab switch.
+    var pendingModTranslationFocus: String?
+    /// Optional tab to return to when pressing Back from the secondary Translation page.
+    var editingModTranslationReturnTab: SidebarDestination?
+
+    func openModTranslation(folderName: String, returnTo tab: SidebarDestination) {
+        editingModTranslationReturnTab = tab
+        pendingModTranslationFocus = folderName
         requestTab(.mods)
     }
 

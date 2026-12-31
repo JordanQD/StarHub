@@ -90,9 +90,21 @@ struct MainView: View {
             forwardDiscoverySection = nil
             navigation.setEditingSave(nil)
             navigation.setEditingModConfig(nil)
+            navigation.editingModTranslation = nil
             navigation.setViewingModDetail(nil)
             navigation.setViewingOnlineMod(nil)
             navigation.presentedReleaseNotes = nil
+
+            if currentTab == .mods, let folder = navigation.pendingModTranslationFocus {
+                navigation.pendingModTranslationFocus = nil
+                if let mod = vm.scanStore.mods.first(where: { $0.folderName == folder }) {
+                    navigation.editingModTranslation = mod
+                } else {
+                    navigation.editingModTranslationReturnTab = nil
+                }
+            } else {
+                navigation.editingModTranslationReturnTab = nil
+            }
 
             // …sauf ce qu'une intention en attente demande d'ouvrir. Les
             // trois n'ont pas le même sort — la traduction survit (la vue la
@@ -198,7 +210,12 @@ struct MainView: View {
             return
         }
         if navigation.editingModTranslation != nil {
+            let returnTab = navigation.editingModTranslationReturnTab
             navigation.editingModTranslation = nil
+            navigation.editingModTranslationReturnTab = nil
+            if let returnTab {
+                currentTab = returnTab
+            }
             return
         }
         if navigation.popOnlineMod() { return }

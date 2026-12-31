@@ -38,9 +38,9 @@
     - 仅对含 `i18n` 的 Mod 显示翻译入口；「管理（分类 / Nexus ID / 笔记 / 方案独立配置）」与健康体检详情收进 `…` 菜单 Sheet。
 - [x] **MD-2：模组详情页视觉统一与文件拆分**
   - 拆除旧版 `GroupBox` + 手动 `Divider()`、`.cardSurface()` 与渐变 `IconTile`，统一改用 `Form(.grouped)` + `LabeledContent` + `.toggleStyle(.switch)`；拆分 1500+ 行巨型视图并清除死代码。
-- [ ] **MD-5：模组翻译页（`TranslationsView`）合并为单页上下分栏**
+- [x] **MD-5：模组翻译页（`TranslationsView`）合并为单页上下分栏**
   - 参考「模组更新」页，取消顶栏「待翻 | Nexus」标签切换，合并为同一滚动页内的两个分区（`待处理翻译` + `社区翻译更新`），并按 macOS HIG 统一卡片与列表样式。
-- [ ] **MD-13：单模组翻译编辑器（`ModTranslationPageView` / `TranslationDiffView`）HIG 重构**
+- [x] **MD-13：单模组翻译编辑器（`ModTranslationPageView` / `TranslationDiffView`）HIG 重构**
   - 将页面内搜索框、筛选胶囊、导入批次与折叠按钮迁入原生窗口顶栏（`.searchable` + `.toolbar`）；
   - 用原生 `Table` / `List` 与底部 `.bar` 状态栏替换手绘表格头、长绿条与自定义分组折行，并修复残留的 `i18n/fr.json` 提示错位问题。
 - [ ] **MD-7：模组备份与存储页（`BackupsView` / `MaintenanceView`）重新规划 + 原生 Inspector**
@@ -54,6 +54,10 @@
 ### 阶段 C：全应用列表规范统一与遗留控件清零
 - [ ] **MD-6：全应用列表/表格页视觉与交互规范统一**
   - 统一 **模组管理**、**模组方案**、**游戏存档**、**模组备份** 的列宽节奏、行高、状态徽章、底部状态条、搜索/排序与右键菜单规范。
+- [ ] **MD-14：全应用隐藏弹窗、次级分支与边缘状态的 Apple HIG 全面审查**
+  - 逐页拉网排查所有页面及其平时难以触发的隐藏弹窗（Sheet / Alert / Popover）、空状态、错误态与批量操作流程，确保全部符合 macOS HIG（标准 `.bar` 顶/底栏、按钮顺序与尺寸、文案准确、无遗留自定义外壳）：
+    - 已完成全面审查与重构：**模组翻译页 & 单模组翻译编辑器**（含社区翻译、手动登记、导出/导入翻译批次、AI 批量预翻译、译文恢复对比弹窗）。
+    - 待逐页审查：**主页、模组管理、发现、模组更新、模组方案、游戏存档、诊断、模组备份与存储、设置**。
 - [ ] **CL-2：清除全项目遗留自定义控件与非原生模式**
   - 移除 `BackToTopScrollView`（10 处，改用原生滚动容器）、`PageHeader`（死代码）、`StandardSection`（2 处）、`IconTile`（8 处）、`StateCard`（9 处 → `ContentUnavailableView`）、`.cardSurface()`（17 处 → `Form(.grouped)` / `Table`）；
   - 清理非 macOS 习惯的 `.pointingHandCursor()`（89 处，仅保留超链接）、多余 `.focusRing()`（166 处）及已软弃用的 `.foregroundColor()`（354 处 → `.foregroundStyle()`）。

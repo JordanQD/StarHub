@@ -1,21 +1,13 @@
 import SwiftUI
 
-/// Le dialogue de pré-traduction par lot (tâche 14 du plan P2b, spec §7).
-///
-/// Trois temps : le récapitulatif avant lancement — on sait ce qui va être
-/// traduit, avec quel modèle, et que chaque résultat sera marqué « À
-/// relire » —, la progression avec l'arrêt coopératif, puis le rapport.
-/// Fermer en cours de route ne perd rien : chaque résultat est persisté dès
-/// qu'il arrive, avant tout le reste (spec §8.4).
+/// Native macOS Sheet for AI batch pre-translation of a mod's untranslated keys:
+/// header bar + recap / live progress / completion report + standard `.bar` footer.
 struct TranslationBatchView: View {
     var vm: StarHubViewModel
     @ObservedObject var localization: LocalizationStore
     let mod: ModItem
     let locale: String
-    /// Les rangées à jour au moment de l'ouverture : le lot ne traite que
-    /// ce qui reste (absent ou vide), jamais une valeur française existante.
     let rows: [TranslationCoverage.DiffRow]
-    /// Appelée à la fermeture : le diff se rouvre cadré sur « À relire ».
     let onClose: () -> Void
 
     @State private var started = false
@@ -25,54 +17,137 @@ struct TranslationBatchView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if !started {
-                recap
-            } else if let report = vm.batchReport {
-                reportView(report)
-            } else if let progress = vm.batchProgress {
-                progressView(progress)
-            } else {
-                // Le lot vient d'être lancé et l'état n'est pas encore posé
-                // — ou il n'a pas pu partir du tout (l'IA dé-réglée entre
-                // l'ouverture et le clic, un lot déjà en cours). Sans ce
-                // bouton la feuille restait sans aucune sortie.
-                VStack(alignment: .leading, spacing: 12) {
-                    ProgressView().controlSize(.small)
-                    HStack {
-                        Spacer()
-                        Button(localization.L(L10n.Mods.translationBatchCancel)) { onClose() }.keyboardShortcut(.cancelAction)
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(localization.L(L10n.Mods.translationBatchButton))
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(mod.name)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .padding(.vertical, AppDesign.Spacing.md)
+            .background(.bar)
+            Divider()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+                    if !started {
+                        Text(String(format: localization.L(L10n.Mods.translationBatchRecap),
+                                    Int64(eligible.count), engineName))
+                            .font(.callout)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if let report = vm.batchReport {
+                        reportContent(report)
+                    } else if let progress = vm.batchProgress {
+                        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+                            ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
+                            Text(String(format: localization.L(L10n.Mods.translationBatchProgress),
+                                        Int64(progress.done), Int64(progress.total)))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                    } else {
+                        HStack(spacing: AppDesign.Spacing.sm) {
+                            ProgressView().controlSize(.small)
+                            Text(localization.L(L10n.Mods.translationEditorPretranslating))
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
+                .padding(AppDesign.Spacing.xl)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+
+            Divider()
+            footerBar
+                .padding(.horizontal, AppDesign.Spacing.xl)
+                .padding(.vertical, AppDesign.Spacing.md)
+                .background(.bar)
         }
-        .padding(20)
-        .frame(minWidth: 420, minHeight: 180)
+        .frame(minWidth: 440, idealWidth: 480, minHeight: 200, idealHeight: 240)
     }
 
-    // MARK: - Avant lancement
-
-    private var recap: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(String(format: localization.L(L10n.Mods.translationBatchRecap),
-                        Int64(eligible.count), engineName))
-                .font(AppDesign.Font.caption)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Spacer()
-                Button(localization.L(L10n.Mods.translationBatchCancel)) { onClose() }.keyboardShortcut(.cancelAction)
+    @ViewBuilder
+    private var footerBar: some View {
+        HStack {
+            Spacer()
+            if !started {
+                Button(localization.L(L10n.Saves.cancel)) { onClose() }
+                    .keyboardShortcut(.cancelAction)
                 Button(localization.L(L10n.Mods.translationBatchButton)) {
                     started = true
                     vm.startBatch(mod: mod, locale: locale, rows: rows)
                 }
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
                 .disabled(eligible.isEmpty)
+            } else if vm.batchReport != nil {
+                Button(localization.L(L10n.Main.close)) { onClose() }
+                    .buttonStyle(.borderedProminent)
+                    .keyboardShortcut(.defaultAction)
+            } else if vm.batchProgress != nil {
+                Button(localization.L(L10n.Mods.translationBatchCancel)) {
+                    vm.cancelBatch()
+                }
+                .keyboardShortcut(.cancelAction)
+            } else {
+                Button(localization.L(L10n.Saves.cancel)) { onClose() }
+                    .keyboardShortcut(.cancelAction)
             }
         }
     }
 
-    /// Trois causes de coupure, trois phrases : un quota épuisé se règle chez
-    /// DeepL, un rythme refusé en attendant, une clé refusée dans les réglages.
+    @ViewBuilder
+    private func reportContent(_ report: StarHubViewModel.BatchReport) -> some View {
+        Text(String(format: localization.L(L10n.Mods.translationBatchReport),
+                    Int64(report.translated), Int64(report.refusedRowIDs.count),
+                    Int64(report.errors)))
+            .font(.callout)
+            .fixedSize(horizontal: false, vertical: true)
+        if report.softGlossaryIgnored > 0 {
+            Text(String(format: localization.L(L10n.Mods.translationBatchSoftIgnored),
+                        Int64(report.softGlossaryIgnored)))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if report.translatedByFallback > 0 {
+            Text(String(format: localization.L(L10n.Mods.translationBatchFallback),
+                        Int64(report.translatedByFallback)))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if let stop = report.fallbackStop {
+            Text(localization.L(batchStopMessage(stop)))
+                .font(.caption)
+                .foregroundStyle(.orange)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if !report.refusedRowIDs.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(report.refusedRowIDs.prefix(20), id: \.self) { id in
+                    Text(id)
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+                if report.refusedRowIDs.count > 20 {
+                    Text("…")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private func batchStopMessage(_ stop: StarHubViewModel.BatchReport.FallbackStop) -> String {
         switch stop {
         case .quotaExhausted: L10n.Mods.translationBatchQuota
@@ -81,85 +156,10 @@ struct TranslationBatchView: View {
         }
     }
 
-    /// Ce qui va traduire, tel quel : le modèle local, « DeepL » quand il est
-    /// seul, les deux quand le secours doublera le local. Le nom du modèle
-    /// seul mentait dès qu'aucun n'était réglé — le récapitulatif annonçait
-    /// « à traduire avec  », sans rien après.
     private var engineName: String {
         let model = UserDefaults.standard.string(forKey: UDKey.localAIModel) ?? ""
         guard vm.isLocalAIConfigured, !model.isEmpty else { return "DeepL" }
         guard vm.isFallbackEnabled else { return model }
         return String(format: localization.L(L10n.Mods.translationBatchEngineBoth), model)
-    }
-
-    // MARK: - En cours
-
-    private func progressView(_ progress: StarHubViewModel.BatchProgress) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ProgressView(value: Double(progress.done), total: Double(max(progress.total, 1)))
-            Text(String(format: localization.L(L10n.Mods.translationBatchProgress),
-                        Int64(progress.done), Int64(progress.total)))
-                .font(AppDesign.Font.monoFootnote)
-                .foregroundColor(.secondary)
-            HStack {
-                Spacer()
-                Button(localization.L(L10n.Mods.translationBatchCancel)) { vm.cancelBatch() }
-            }
-        }
-    }
-
-    // MARK: - Rapport
-
-    private func reportView(_ report: StarHubViewModel.BatchReport) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(String(format: localization.L(L10n.Mods.translationBatchReport),
-                        Int64(report.translated), Int64(report.refusedRowIDs.count),
-                        Int64(report.errors)))
-                .font(AppDesign.Font.caption)
-                .fixedSize(horizontal: false, vertical: true)
-            if report.softGlossaryIgnored > 0 {
-                Text(String(format: localization.L(L10n.Mods.translationBatchSoftIgnored),
-                            Int64(report.softGlossaryIgnored)))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if report.translatedByFallback > 0 {
-                // La provenance doit être visible : une traduction venue d'un
-                // service en ligne n'a pas le même statut qu'une locale.
-                Text(String(format: localization.L(L10n.Mods.translationBatchFallback),
-                            Int64(report.translatedByFallback)))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let stop = report.fallbackStop {
-                // Deux causes, deux phrases : un quota épuisé se règle chez
-                // DeepL, un rythme refusé se règle en attendant.
-                Text(localization.L(batchStopMessage(stop)))
-                    .font(AppDesign.Font.footnote)
-                    .foregroundColor(.orange)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !report.refusedRowIDs.isEmpty {
-                // Les clés refusées pour écart de marques : c'est la liste
-                // de ce qu'il reste à faire à la main, le rapport ne la
-                // résume pas en un chiffre.
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(report.refusedRowIDs.prefix(20), id: \.self) { id in
-                        Text(id).font(AppDesign.Font.monoIconXS)
-                            .foregroundColor(.secondary)
-                    }
-                    if report.refusedRowIDs.count > 20 {
-                        Text("…").font(AppDesign.Font.iconXS).foregroundColor(.secondary)
-                    }
-                }
-            }
-            HStack {
-                Spacer()
-                Button(localization.L(L10n.Mods.translationBatchClose)) { onClose() }
-                    .keyboardShortcut(.defaultAction)
-            }
-        }
     }
 }

@@ -89,6 +89,16 @@
         }
       }
     },
+    "%@ (%@%%)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (%2$@%%)"
+          }
+        }
+      }
+    },
     "%@ / %@": {
       "localizations": {
         "en": {
@@ -10062,19 +10072,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Translations to install (%lld)"
+            "value": "Untranslated · Available on Nexus (%lld)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traductions à installer (%lld)"
+            "value": "Non traduits · Disponibles sur Nexus (%lld)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要安装的翻译（%lld）"
+            "value": "未翻译 · 可用社区译文 (%lld)"
           }
         }
       }
@@ -29309,6 +29319,29 @@
         }
       }
     },
+    "mods_diff_select_row_hint": {
+      "extractionState": "stale",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a key to edit its translation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez une clé pour modifier sa traduction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一条译文以在右侧编辑"
+          }
+        }
+      }
+    },
     "mods_diff_state_all": {
       "extractionState": "manual",
       "localizations": {
@@ -32479,6 +32512,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "请先应用一个模组方案。备注将保存在该方案中。"
+          }
+        }
+      }
+    },
+    "mods_note_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a note for this mod…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une note pour ce mod…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为此模组添加备注…"
           }
         }
       }
@@ -38331,19 +38387,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "An i18n/fr.json is on disk but the app did not install it. Declare it so we can check for updates — the app will not write anything until you do."
+            "value": "An i18n/%@.json is on disk but the app did not install it. Declare it so we can check for updates — the app will not write anything until you do."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un i18n/fr.json est sur le disque mais l'app ne l'a pas installé. Déclarez-le pour qu'on suive ses mises à jour — l'app n'écrit rien tant que vous ne le faites pas."
+            "value": "Un i18n/%@.json est sur le disque mais l’app ne l’a pas installé. Déclarez-le pour qu’on suive ses mises à jour — l’app n’écrit rien tant que vous ne le faites pas."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检测到 i18n/fr.json，但该文件并非通过应用安装。登记后可检查更新，登记前应用不会写入文件。"
+            "value": "检测到 i18n/%@.json，但该文件并非通过应用安装。登记后可检查更新，登记前应用不会写入文件。"
           }
         }
       }
@@ -69081,25 +69137,68 @@
         }
       }
     },
-    "mods_note_placeholder": {
-      "extractionState": "manual",
+    "mods_diff_status_summary": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a note for this mod…"
+            "value": "%lld of %lld translated (%lld%%)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter une note pour ce mod…"
+            "value": "%lld sur %lld traduits (%lld%%)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为此模组添加备注…"
+            "value": "已翻译 %lld 个，共 %lld 个（%lld%%）"
+          }
+        }
+      }
+    },
+    "frtr_hits_found": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld available on Nexus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld disponibles sur Nexus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nexus 找到 %lld 个译文"
+          }
+        }
+      }
+    },
+    "frtr_get_translation": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Translation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取译文"
           }
         }
       }
